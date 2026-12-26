@@ -97,6 +97,20 @@ def testar() -> list[str]:
 
         def torto(ds):
             ds[grafico]["linhas"][0][-1] = -999999.0
+        dados()
+        ls = digita(lambda r: "560")
+
+        def guarda(xs):
+            with (pasta / "CONFERENCIA.csv").open("w", encoding="utf-8-sig", newline="") as a:
+                w = csv.DictWriter(a, list(ls[0]), delimiter=";")
+                w.writeheader()
+                w.writerows(xs)
+            return M.comparar(pasta)[1]
+        faltas = [(guarda([r for r in ls if r is not x]), parecer()) for x in ls]
+        ok("apagar qualquer linha da planilha impede a homologação e diz qual", all(len(f) == 1 and "não está no CONFERENCIA.csv" in f[0] and p == H.NAO_CONCLUSIVO for f, p in faltas))
+        ok("linha que não é da última consulta também impede", any("não é da última consulta" in x for x in guarda([*ls, {**ls[0], "valor": "Outra"}])) and parecer() == H.NAO_CONCLUSIVO)
+        guarda([{**r, "databricks": "1", "power_bi": "1"} for r in ls])
+        ok("vale o número consultado, e não o que está escrito na planilha", parecer() == H.REPROVADO_P)
         dados(torto)
         digita(lambda r: "560")
         ok("gráfico com o número errado reprova", parecer() == H.REPROVADO_P)
@@ -126,6 +140,9 @@ def testar() -> list[str]:
         ok("recorte mal digitado é recusado e diz qual", "RECORTES.csv" in T.erro(R.comparar, pasta))
         f.write_text(limpo.replace(";77;", ";77;77"), encoding="utf-8")
         bom = R.comparar(pasta)[0]
+        f.write_text(limpo.replace(";77;", ";77;vazio"), encoding="utf-8")
+        ok("recorte vazio no Power BI reprova, sem derrubar o comando", not T.erro(R.comparar, pasta) and any(c["diferentes"] for c in R.comparar(pasta)[0]))
+        f.write_text(limpo.replace(";77;", ";77;77"), encoding="utf-8")
         x["datasets"][com_filtro]["linhas"].append(x["datasets"][com_filtro]["linhas"][-1])
         (pasta / "dados.json").write_text(json.dumps(x), encoding="utf-8")
         ok("recorte com o cartão em duas linhas reprova", bom and not bom[0]["diferentes"] and any(c["diferentes"] for c in R.comparar(pasta)[0]))
@@ -152,6 +169,38 @@ def testar() -> list[str]:
     ok("CPF dentro de uma medida de outro nome não vai ao HTML, nem por outra medida", not leva("Detalhe", "123.456.789-00") and not leva("Indireta", "123.456.789-00"))
     ok("CPF guardado como número também não vai", not leva("Detalhe", "12345678901"))
     ok("contagem de pessoas e valor filtrado por documento continuam indo", leva("Pessoas", "1234") and leva("Com documento", "34300000"))
+    novo = lambda tp, **k: {**cols["cpf"], "tipo": tp, "fonte": None, **k}      # noqa: E731
+    cols.update(cod_doc=novo("string", dax="Lojas[cpf]"), de_novo=novo("string", dax="UPPER('Lojas'[cod_doc])"), Doc=novo("string", fonte="cpf"), Chave=novo("string", fonte="Chave"), cliente_id=novo("int64", fonte="cliente_id"))
+    inv["modelo"]["tabelas"]["Lojas"]["origem"]["renomes"] = {"Chave": "cpf"}
+    for n, f in (("Calculada", "SELECTEDVALUE(Lojas[cod_doc])"), ("Duas voltas", "MAX(Lojas[de_novo])"), ("Renomeada", "MAX(Lojas[Chave])"), ("Codigo", "MAX(Lojas[cliente_id])"), ("Aninhada", "MAXX(FILTER(Lojas, Lojas[id] > 0), Lojas[cliente_id])"),
+                 ("Variavel", "VAR x = MAX(Lojas[cliente_id]) RETURN x + 0"), ("Quantos", "COUNTROWS(VALUES(Lojas[cliente_id]))"), ("Por pessoa", "SUMX(VALUES(Lojas[cliente_id]), [V])"), ("Tem um", "IF(HASONEVALUE(Lojas[cliente_id]), [V], 0)")):
+        meds[n] = {"dax": f, "formato": None, "descricao": "", "oculta": False}
+    ok("CPF por coluna calculada, também em duas voltas, e por coluna renomeada na carga não vai", not any(leva(n, "123.456.789-00") for n in ("Calculada", "Duas voltas", "Renomeada")))
+    ok("código de cliente pequeno não vai, também aninhado ou numa variável", not any(leva(n, "48291") for n in ("Codigo", "Aninhada", "Variavel")))
+    ok("contar clientes e somar por cliente continuam indo", leva("Quantos", "48291") and not Q._mostra(inv["modelo"], ("col", None, "Por pessoa"), {("Lojas", "cliente_id")}) and leva("Tem um", "34300000"))
+
+    def lista(coluna):
+        """O valor do filtro chega ao HTML, na lista ou como filtro salvo?"""
+        i = copy.deepcopy(inv)
+        i["relatorio"]["paginas"][0]["visuais"].append({"id": "s", "tipo": "slicer", "x": 0, "y": 600, "w": 200, "h": 80, "z": 9, "titulo": "F", "subtitulo": None, "oculto": False, "texto": [],
+                                                        "papeis": {"Values": [{"t": "col", "tabela": "Lojas", "nome": coluna}]}, "filtros": [], "ordem": [], "rotulos": [], "apoio": [], "estilo": {}, "selecao": None})
+        with tempfile.TemporaryDirectory() as t:
+            p = pathlib.Path(t)
+            M.gerar(i, p, {})
+            pl = json.loads((p / "plano.json").read_text(encoding="utf-8"))
+            for e in pl["escolhas"].values():
+                if e["campo"]["nome"] == coluna:
+                    e["padrao"] = "salvo-987"
+            minhas = [e["sql"] for e in pl["escolhas"].values() if e["campo"]["nome"] == coluna]
+            (p / "plano.json").write_text(json.dumps(pl), encoding="utf-8")
+
+            def executa(s):
+                d = next((d for d in pl["datasets"].values() if d["sql_html"] == s), None)
+                return "SUCCEEDED", "", [{**{f"filtro_{k + 1}": X.TODOS for k in range(len(d["filtros"]))}, **{c: "1" for c in d["colunas"]}}] if d else [{"valor": X.TODOS}, {"valor": "987.654.321-00" if s in minhas else "SP"}]
+            M.consultar(p, executa)
+            h = (p / "html/relatorio.html").read_text(encoding="utf-8")
+            return "987.654.321-00" in h, "salvo-987" in h
+    ok("filtro numa coluna que vem de CPF não leva a lista nem o valor salvo ao HTML", [lista(c) for c in ("Doc", "cod_doc", "Chave")] == [(False, False)] * 3 and lista("uf") == (True, True))
     p = Q.Plano(inv, {"fontes": {"Lojas": {"sql": "SELECT id, c.cpf AS uf FROM c", "motivo": "t"}}})
     ok("coluna que o SQL próprio renomeia é achada pela origem", "cpf" in p._na_fonte("Lojas", "uf"))
     s = p._do_sql({"sql": "SELECT c.cpf AS codigo, c.cpf AS doc, SUM(v) AS total FROM c", "colunas": [{"nome": "codigo", "papel": "grupo"}, {"nome": "doc", "papel": "valor"}, {"nome": "total", "papel": "valor"}]})
@@ -169,7 +218,16 @@ def testar() -> list[str]:
     ve = lambda a, b: {x["situacao"] for x in C.pela_imagem(pg, {"P": a}, {"P": b})}      # noqa: E731
     branco = TL.png(300, 120, lambda x, y: (255, 255, 255))
     ok("visual em branco onde o original tem texto não passa, e o contrário também não", ve(texto(0), branco) == {C.OLHAR} == ve(branco, texto(0)))
+    trama = TL.png(300, 120, lambda x, y: (34, 34, 34) if (x + y) % 30 < 3 else (255, 255, 255))
+    ok("desenho espalhado por igual também não some em silêncio", ve(trama, branco) == {C.OLHAR})
     ok("texto fino quase no mesmo lugar continua parecido", ve(texto(0), texto(4)) == {C.IGUAL} and ve(branco, branco) == {C.IGUAL})
+
+    dois = lambda y0=55, h=20, w=160, borda=False, num=True: TL.png(300, 120, lambda x, y: (34, 34, 34) if (10 <= x <= 150 and 10 <= y <= 20) or (num and 40 <= x <= 40 + w and y0 <= y <= y0 + h)      # noqa: E731
+                                                                    or (borda and (x < 4 or x > 295 or y < 3 or y > 116)) else (255, 255, 255))
+    ok("cartão com título em que só o número sumiu não passa, com moldura ou sem, nos dois sentidos", ve(dois(), dois(num=False)) == {C.OLHAR} == ve(dois(num=False), dois()) == ve(dois(borda=True), dois(borda=True, num=False)))
+    ok("número em outra altura, menor ou mais estreito continua parecido", all(ve(dois(), x) == {C.IGUAL} for x in (dois(y0=62), dois(h=14), dois(w=120))) and ve(dois(w=60), dois(y0=85, w=60)) == {C.IGUAL})
+    lado = lambda num: TL.png(300, 120, lambda x, y: (34, 34, 34) if 40 <= y <= 60 and (20 <= x <= 90 or num and 180 <= x <= 270) else (255, 255, 255))      # noqa: E731
+    ok("dois números lado a lado: se um some, não passa", ve(lado(True), lado(False)) == {C.OLHAR})
 
     # ---- vazio não é erro nem deixa de ser um valor
     col = lambda f, tp: {"tipo": tp, "fonte": f, "dax": None, "chave": False, "ordenar_por": None, "oculta": False, "descricao": ""}      # noqa: E731
@@ -181,6 +239,11 @@ def testar() -> list[str]:
     m["tabelas"]["T"]["medidas"]["dentro"] = {"dax": "IFERROR(SUM(T[n]) + SUM(T[n]) / 0, 99)", "formato": None, "descricao": "", "oculta": False}
     m["tabelas"]["T"]["medidas"]["duas"] = {"dax": "IFERROR(DIVIDE(SUM(T[n]), 0) / SUM(T[n]), 99)", "formato": None, "descricao": "", "oculta": False}
     ok("IFERROR em volta de conta que esconde a divisão fica pendente", all("IFERROR" in T.erro(traduz, x) for x in ("dentro", "duas")))
+    for n, f in (("no_divide", "IFERROR(DIVIDE(1 / 0, 1), 99)"), ("na_medida", "IFERROR(DIVIDE([bruta], 1), 99)"), ("bruta", "SUM(T[n]) / 0"), ("na_var", "VAR x = SUM(T[n]) / 0 RETURN IFERROR(DIVIDE(x, 1), 99)"),
+                 ("segura", "DIVIDE(SUM(T[n]), 2)"), ("boa", "IFERROR(DIVIDE([segura], 1), 99)"), ("var_boa", "VAR x = SUM(T[n]) RETURN IFERROR(DIVIDE(x, 2), 99)")):
+        m["tabelas"]["T"]["medidas"][n] = {"dax": f, "formato": None, "descricao": "", "oculta": False}
+    ok("IFERROR em volta de DIVIDE que esconde uma divisão, na conta, na medida ou na variável, fica pendente", all("IFERROR" in T.erro(traduz, x) for x in ("no_divide", "na_medida", "na_var")))
+    ok("DIVIDE dentro de DIVIDE continua traduzido", "NULLIF" in traduz("boa", "var_boa")["sql"])
     try:
         import duckdb
     except ImportError:

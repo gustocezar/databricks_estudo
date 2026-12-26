@@ -269,8 +269,12 @@ def comparar(pasta: pathlib.Path, perguntar=None) -> tuple[list[dict], list[str]
                 for k, q in M.repetidas(d, ls).items():
                     por.setdefault(r["id"], (M.limpa(nome(so, n, r)), []))[1].extend(M._repetida(n, d, j, k, q, 1) for j in range(d["chaves"], len(d["colunas"])))
         for x in _pontos(so, dados, rs):
+            v = dito.get(tuple(M.limpa(z) for z in _chave(x)), "")
+            if v.strip().casefold() in M.VAZIOS:      # aqui o Databricks sempre tem número
+                por.setdefault(x["id"], (x["recorte"], []))[1].append({"rotulo": x["valor"], "chave": [], "databricks": x["x"], "power_bi": None, "igual": False})
+                continue
             try:
-                y, casas = M.numero(dito.get(tuple(M.limpa(z) for z in _chave(x)), ""))
+                y, casas = M.numero(v)
             except M.leitor.Erro as e:
                 raise M.leitor.Erro(f"RECORTES.csv, {x['recorte']} · {x['valor']}: {e}") from None
             if y is not None:

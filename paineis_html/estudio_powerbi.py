@@ -395,7 +395,7 @@ def _lidos(ls, valores) -> list[dict]:
     for r, v in zip(ls, valores):
         v = v.strip()
         texto = not NUMERO.fullmatch(r["databricks"])           # medida que mostra palavra, como "Sim"
-        if v and ((texto and not re.fullmatch(r"[^=+\-@;\s][^;\r\n]{0,59}", v)) or (not texto and (not NUMERO.fullmatch(v) or not _entende(v)))):
+        if v and v.casefold() not in M.VAZIOS and ((texto and not re.fullmatch(r"[^=+\-@;\s][^;\r\n]{0,59}", v)) or (not texto and (not NUMERO.fullmatch(v) or not _entende(v)))):
             raise Recusado(f"Não entendi o valor de {r['visual'] or r['pagina']} · {r['valor']}{' (' + r['recorte'] + ')' if r.get('recorte') else ''}. " + (
                 "O número está abreviado: no Power BI, passe o mouse sobre o visual e escreva o valor completo." if ABREVIADO.search(v) else "Escreva como aparece no Power BI, por exemplo 1.234,56 ou 12,3%."))
         r["power_bi"] = v
@@ -704,6 +704,7 @@ def casos_dos_recortes(caso, pasta, pedir, recusa, banco):
     dito = recusa(pedir, "homologar", valores=["5"] * len(tela), recortes=["abc"] + [""] * (len(rs) - 1))
     caso("power bi: recorte fora do formato é recusado, diz qual, e nada é gravado", "Não entendi" in dito and ": SP" in dito and plan.read_bytes() == antes)
     caso("power bi: número com vírgulas demais é recusado com frase, e não com erro", "Não entendi" in recusa(pedir, "homologar", valores=["1,2,3"] + [""] * (len(tela) - 1)))
+    caso("power bi: a tela aceita vazio quando só o Databricks tem número", not recusa(_lidos, [{"pagina": "P", "visual": "V", "valor": "T", "databricks": "560"}], [" Vazio "]))
     caso("power bi: número abreviado na tela diz o que fazer", "passe o mouse" in recusa(pedir, "homologar", valores=["34,30 Mi"] + [""] * (len(tela) - 1)))
     caso("power bi: lista de recortes de outro tamanho é recusada", "mudaram" in recusa(pedir, "homologar", valores=tela, recortes=["77"] * (len(rs) + 1)))
     e = pedir("numeros", banco)

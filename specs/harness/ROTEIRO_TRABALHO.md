@@ -97,7 +97,7 @@ O `--modelo` só é preciso quando o relatório veio separado do modelo. O `cons
    no original e escreve esse período na tela: confira se é o que o Power BI mostra.
 2. No `CONFERENCIA.csv` da mesma pasta, preencha a coluna `power_bi` com o que o original mostra, deixando os filtros dele como na coluna `filtros`. Comece pelos cartões.
    Desde 25/12, cada gráfico tem ao menos uma linha, e linha em branco impede o `HOMOLOGADO`. Escreva o valor completo: se o Power BI mostra `34,30 Mi`, passe o mouse
-   sobre o visual. Se ele não mostra número nenhum, escreva `vazio`. Pelo link, nada disso é preciso.
+   sobre o visual. Se ele não mostra número nenhum, escreva `vazio`. Não apague linhas da planilha: linha que falta também impede. Pelo link, nada disso é preciso.
 3. Anote a data da última atualização do Power BI: ela explica a maioria das diferenças.
 4. Rode a comparação e a homologação:
 

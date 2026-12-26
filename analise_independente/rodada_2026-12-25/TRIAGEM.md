@@ -14,3 +14,17 @@ em 25/12. Os casos estão em `powerbi_migracao/testes_revisao.py`, com dado fict
 | 7 | `34,30 Mi` vira 34,3; número mal digitado derruba o comando | procede, prioridade 2: quase sempre reprovava sem explicar | corrigido: recusa com a explicação, nas duas planilhas |
 | 8 | Travas no Windows | `.PBIP` e a publicação com `$(cat ...)` procedem | corrigidos, com o `python` nas skills e na guarda e o UTF-8 nas chamadas ao CLI de 13 arquivos. Falta provar no Windows |
 | 9 | Texto do conversor, listas de dado pessoal diferentes, documentação grande | melhoria, prioridade 3 | depois da v2.0.0; a parte do conversor não foi conferida a fundo |
+
+## Reavaliação do mesmo dia
+
+O revisor confirmou as 8 correções no `b105151` e achou 5 brechas novas ([REAVALIACAO.md](REAVALIACAO.md)). As 5 se repetiram aqui, no `578fd27`. O dono autorizou a correção.
+
+| # | Brecha | Conclusão | Situação |
+|---|---|---|---|
+| R1 | Apagar linhas do `CONFERENCIA.csv` ainda homologa | procede, prioridade 1 | corrigido: linha que falta, ou que é de outra consulta, conta como não conferida. Também passou a valer o número consultado, e não o escrito na planilha |
+| R2 | Dado pessoal no HTML por filtro renomeado, coluna calculada e código pequeno | procede, prioridade 1 | corrigido. Ao corrigir, mais três caminhos foram fechados: coluna renomeada na carga, valor salvo no filtro e soma ou média de um código |
+| R3 | `IFERROR(DIVIDE(1 / 0, 1), 99)` dá vazio | procede, mas é fórmula rara: prioridade 2 | corrigido: fica pendente, também quando a divisão está numa medida ou variável |
+| R4 | Cartão com título e sem o número sai como parecido | procede, prioridade 2: os valores se conferem à parte | corrigido: uma faixa ou coluna de desenho que some, sem reaparecer em outro lugar, vira "olhar" |
+| R5 | A tela recusa `vazio` quando o Databricks tem número | procede, prioridade 2 | corrigido, também no `RECORTES.csv` |
+
+O achado 8, citado lá como aberto, já tinha sido corrigido no `578fd27`.

@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 25/12/2026
 
+### Cinco brechas da reavaliação fechadas na migração do Power BI
+- **O que mudou:** linha apagada ou de outra consulta no `CONFERENCIA.csv` impede o `HOMOLOGADO`, e vale o número consultado, não o escrito na planilha; dado pessoal não vai ao HTML por filtro renomeado, valor salvo no filtro, coluna calculada, renome na carga nem código de cliente pequeno; `IFERROR` em volta de `DIVIDE` que esconde outra divisão fica pendente; cartão que perdeu só o número aparece como "olhar"; a tela e o `RECORTES.csv` aceitam `vazio`.
+- **Por quê:** o revisor confirmou as correções anteriores e reproduziu 5 brechas novas, que se repetiram aqui.
+- **Onde:** `powerbi_migracao/` (`migrar.py`, `desenho.py`, `dax.py`, `conferir_layout.py`, `recortes.py`, `testes_revisao.py`), `paineis_html/estudio_powerbi.py`, `governanca/mutantes.py` e `analise_independente/rodada_2026-12-25/`.
+- **Alcance:** coluna calculada a partir de dado pessoal passa a ser barrada no HTML mesmo quando só diz "válido" ou "inválido"; contar pessoas e somar por pessoa continuam indo. No React, só o valor salvo de um filtro de dado pessoal deixa de ir; no AI/BI nada mudou nessa trava.
+- **Conferência:** 68 de 68 testes sem rede; `testes_revisao.py` 45/45; mutantes `revisao_*` 34 de 34 e `tela_powerbi` 24 de 24; o script do revisor não reproduz mais nenhuma das 5.
+- **Não verificado:** relatório real, Power BI de verdade e Windows. A regra nova do layout só foi testada com imagens desenhadas no teste.
+- **Docs atualizadas:** triagem e reavaliação da rodada · 09 · roteiro do trabalho · situação · inventário
+
 ### Skills, guarda e chamadas ao CLI ficam prontas para o Windows
 - **O que mudou:** as 5 skills avisam que no Windows o comando é `python`; os lembretes da guarda usam o nome certo em cada sistema; as chamadas a programas externos de 13 arquivos leem UTF-8, sem depender da configuração da máquina.
 - **Por quê:** resto do achado 8 da revisão independente. No Windows, `python3` pode não existir e a saída com acento pode quebrar a leitura.

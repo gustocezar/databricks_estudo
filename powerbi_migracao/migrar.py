@@ -284,7 +284,7 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
     ds, bloq, tempos = {}, {}, {}
     import time
     tarefa, guardado = conexao.atual(), {} if guardado is None else guardado
-    listas = [p for p, e in plano["escolhas"].items() if not e["periodo"] and not pessoal(p)]
+    listas = [p for p, e in plano["escolhas"].items() if not e["periodo"] and not any(map(pessoal, (p, *e.get("campos", []))))]
 
     def rodar(sql):
         if sql in guardado:
@@ -309,7 +309,7 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         if len(linhas) > MAX_LINHAS:
             bloq[n] = f"{len(linhas)} linhas, acima do limite de {MAX_LINHAS} do HTML: use o React ou o AI/BI"
             continue
-        pess = [c for c in d["colunas"][d["chaves"]:] if (pessoal(c) or c in d.get("de_pessoal", {})) and any(_mostra_pessoa(valor(ln[c]), pessoal(c) or d["de_pessoal"][c]) for ln in linhas)]
+        pess = [c for c in d["colunas"][d["chaves"]:] if (pessoal(c) or c in d.get("de_pessoal", {})) and any(_mostra_pessoa(valor(ln[c]), d.get("de_pessoal", {}).get(c, False)) for ln in linhas if pessoal(c) or d["de_pessoal"][c] or isinstance(valor(ln[c]), str))]
         if pess:                           # contagem de CPF inválido é número pequeno e passa; texto ou o próprio documento, não
             bloq[n] = f"mostra dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
@@ -341,8 +341,9 @@ def pessoal(nome: str) -> bool:
 
 
 def _mostra_pessoa(v, direto: bool) -> bool:
-    """direto: a coluna, ou a medida, devolve o próprio campo pessoal. Uma receita filtrada por CPF é número grande e não é documento."""
-    return isinstance(v, str) or direto and isinstance(v, (int, float)) and v == int(v) and abs(v) >= DOCUMENTO
+    """direto: a medida devolve o próprio campo pessoal, e aí qualquer número conta, também o código pequeno. Se só o nome da coluna avisa,
+    pode ser contagem: conta o número do tamanho de um documento. Uma receita filtrada por CPF não é nem um nem outro."""
+    return isinstance(v, str) or isinstance(v, (int, float)) and (direto or v == int(v) and abs(v) >= DOCUMENTO)
 
 
 def valor(v, chave=False):
@@ -522,8 +523,14 @@ def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) ->
             for k, q in repetidas(d, _todos(dados["datasets"][n])).items() if n in dados["datasets"] else ():
                 comps += [_repetida(n, d, j, k, q, 1) for j in range(d["chaves"], len(d["colunas"]))]
         with (pasta / "CONFERENCIA.csv").open(encoding="utf-8-sig", newline="") as a:
+            achadas = set()
             for r in csv.DictReader(a, delimiter=";"):
-                onde = linha.get((r["pagina"], r["visual"], r["valor"]), {"dataset": f"{r['pagina']}/{r['visual']}", "coluna": r["valor"], "chave": [], "x": 0})
+                k = (r["pagina"], r["visual"], r["valor"])
+                onde = linha.get(k)
+                if not onde:                   # planilha de outra leitura
+                    fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: esta linha não é da última consulta; rode consultar de novo")
+                    continue
+                achadas.add(k)
                 base, dig = {"dataset": onde["dataset"], "coluna": onde["coluna"], "chave": onde["chave"], "rotulo": r["valor"]}, (r["power_bi"] or "").strip()
                 if dig.casefold() in VAZIOS:
                     comps.append({**base, "databricks": onde["x"], "power_bi": None, "igual": onde["x"] is None})
@@ -544,7 +551,8 @@ def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) ->
                 if y is None:
                     fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: sem valor anotado")
                 else:              # até o arredondamento do que foi digitado
-                    comps.append({**base, "databricks": numero(r["databricks"])[0], "power_bi": y, "igual": _bate(numero(r["databricks"])[0], y, 0.5000001 * 10 ** -casas)})
+                    comps.append({**base, "databricks": onde["x"], "power_bi": y, "igual": _bate(onde["x"], y, 0.5000001 * 10 ** -casas)})
+        fora += [f"{p}/{v} · {x}: a linha não está no CONFERENCIA.csv; rode consultar para ela voltar" for p, v, x in linha if (p, v, x) not in achadas]
     return comps, fora
 
 

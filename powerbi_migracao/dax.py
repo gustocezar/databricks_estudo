@@ -185,6 +185,8 @@ NIVEIS = {"year": "ano", "ano": "ano", "quarter": "tri", "trimestre": "tri", "mo
 MESES = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(),
          "en": "January February March April May June July August September October November December".split()}
 AGREGA = {"SUM": "SUM", "MIN": "MIN", "MAX": "MAX", "AVERAGE": "AVG", "COUNT": "COUNT", "COUNTA": "COUNT", "DISTINCTCOUNT": "DISTINCT", "DISTINCTCOUNTNOBLANK": "DISTINCTNB"}
+SEM_ERRO = {"DIVIDE", "COUNTROWS", "COUNTBLANK", "CALCULATE", "FILTER", "ALL", "ALLSELECTED", "ALLEXCEPT", "REMOVEFILTERS", "KEEPFILTERS", "VALUES", "DISTINCT", "SUMX", "MINX", "MAXX", "AVERAGEX", "COUNTX", "IF",
+            "COALESCE", "BLANK", "ISBLANK", "ABS", "ROUND", "INT", "TRUE", "FALSE", "AND", "OR", "NOT", "SAMEPERIODLASTYEAR", "DATEADD", "DATESYTD", "DATESMTD", "DATESQTD", "TOTALYTD", "TOTALMTD", "TOTALQTD", "PREVIOUSMONTH", "PREVIOUSYEAR", "TODAY"}
 ITERA = {"SUMX": "SUM", "AVERAGEX": "AVG", "MINX": "MIN", "MAXX": "MAX", "COUNTX": "COUNT"}
 DATAS = {"DATEADD", "DATESYTD", "DATESMTD", "DATESQTD", "SAMEPERIODLASTYEAR", "PREVIOUSMONTH", "PREVIOUSYEAR", "PREVIOUSDAY", "PARALLELPERIOD", "DATESBETWEEN", "DATESINPERIOD"}
 
@@ -487,6 +489,25 @@ class Tradutor:
             raise v.erro
         return v
 
+    def _nao_da_erro(self, e, var, visto=()) -> bool:
+        """Nada na conta pode dar erro no DAX: nem uma divisão com "/" lá dentro, nem dentro da medida que ela chama."""
+        if isinstance(e, list):
+            return all(self._nao_da_erro(x, var, visto) for x in e)
+        if not isinstance(e, tuple) or not e or e[0] in ("num", "txt", "tab"):
+            return True
+        if e[0] == "nome":
+            return e[1].upper() in ("TRUE", "FALSE") or isinstance(var.get(e[1].upper()), V) and "NULLIF" not in var[e[1].upper()].sql
+        if e[0] == "op" and e[1] == "/" or e[0] == "fn" and e[1] not in SEM_ERRO and e[1] not in AGREGA:
+            return False
+        if e[0] == "col":
+            n = e[2].lower()
+            if n not in self.medidas or n in visto or e[1] is not None and self._col(e[1], e[2]) is not None:
+                return True
+            t, m = self.medidas[n]
+            x = self.m["tabelas"][t]["medidas"][m]
+            return self._nao_da_erro(ler(x.get("dax_trocado") or x["dax"]), {}, (*visto, n))
+        return all(self._nao_da_erro(x, var, visto) for x in e[1:])
+
     def _coluna(self, e, ctx, var, linha) -> V:
         _, t, c = e
         achada = self.medidas.get(c.lower())
@@ -613,7 +634,7 @@ class Tradutor:
                 x, y, z = self._sem_erro(rec(e[2])), self._sem_erro(rec(e[3])), arg(1)
                 if "NULLIF" not in x.sql + y.sql:
                     return V(f"(CASE WHEN {x.sql} IS NULL AND {y.sql} IS NULL THEN NULL WHEN COALESCE({y.sql}, 0) = 0 THEN {z.sql} ELSE CAST({x.sql} AS DOUBLE) / {y.sql} END)", "num")
-            elif e[0] == "fn" and (e[1] == "DIVIDE" or e[1] in AGREGA or e[1] == "COUNTROWS"):
+            elif e[0] == "fn" and (e[1] == "DIVIDE" or e[1] in AGREGA or e[1] == "COUNTROWS") and self._nao_da_erro(e, var):
                 return arg(0)               # nenhuma destas dá erro com número
             raise NaoTraduz("IFERROR em volta de uma conta em que não dá para separar erro de vazio: use DIVIDE em decisoes.yml/medidas")
         if n == "SWITCH":

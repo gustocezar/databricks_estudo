@@ -110,7 +110,9 @@ def contexto(plano: dict, dataset: str, recorte: dict | None = None) -> str:
 
 
 def _escolha_magra(e: dict) -> dict:
-    return {x: e[x] for x in ("rotulo", "periodo", "padrao", "de", "ate") if e.get(x) is not None}
+    import migrar as M
+    so = {x: e[x] for x in ("rotulo", "periodo", "padrao", "de", "ate") if e.get(x) is not None}
+    return {**so, "padrao": X.TODOS} if any(map(M.pessoal, e.get("campos", []))) else so      # o filtro salvo pode ser o CPF de alguém
 
 
 MARCA_RECORTE = "/*recorte*/"
@@ -170,6 +172,7 @@ class Plano:
         e = {"chave": k, "rotulo": rotulo or campo.get("rotulo") or campo.get("nivel") or campo["nome"], "campo": campo, "periodo": tipo == "data", "padrao": padrao or X.TODOS, **(periodo or {})}
         if campo["t"] == "col":
             e["dax"] = {"ref": _ref(campo), "tipo": tipo}
+            e["campos"] = sorted({campo["nome"], *self._na_fonte(campo["tabela"], campo["nome"])})      # por onde se acha dado pessoal
         if tipo != "data":
             r = X.traduzir_visual(self.m, [campo], [], fontes=self.fontes)
             v = r["colunas"][0]["nome"]
@@ -512,7 +515,7 @@ class Plano:
 
     def _campos(self, a) -> list[str]:
         """Nomes, no modelo e na tabela, das colunas que aparecem com o próprio valor: é por eles que se acha dado pessoal."""
-        cs = [g for g in a["grupos"] if g["t"] == "col"] + [m for m in a["medidas"] if m.get("func") in ("MIN", "MAX")]
+        cs = [g for g in a["grupos"] if g["t"] == "col"] + [m for m in a["medidas"] if m.get("func") in ("MIN", "MAX", "SUM", "AVERAGE")]
         return sorted({x for c in cs for x in (c["nome"], *self._na_fonte(c["tabela"], c["nome"]))})
 
     def _de_pessoal(self, a, colunas) -> dict:
@@ -522,18 +525,26 @@ class Plano:
         for m, c in zip(a["medidas"], [c for c in colunas if c["papel"] != "grupo"]):
             if m["t"] != "med":
                 continue
-            d = dependencias(self.m, m["nome"])
-            alvo = [y for t, _, y in (x[:-1].partition("[") for x in d["colunas"]) if any(M.pessoal(x) for x in (y, *self._na_fonte(t, y)))]
+            d = dependencias(self.m, m["nome"], trocado=True)
+            alvo = {(t, y) for t, _, y in (x[:-1].partition("[") for x in d["colunas"]) if any(M.pessoal(x) for x in (y, *self._na_fonte(t, y)))}
             if alvo:
-                nomes = "|".join(re.escape(y) for y in alvo)
-                textos = [x["medidas"][n]["dax"] or "" for x in self.m["tabelas"].values() for n in x["medidas"] if n in {m["nome"], *d["medidas"]}]
-                out[c["nome"]] = any(re.search(rf"\b(?:SELECTEDVALUE|VALUES|DISTINCT|MINX?|MAXX?|SUMX?|LOOKUPVALUE|FIRSTNONBLANK|LASTNONBLANK)\s*\([^()]*\[(?:{nomes})\]", t, re.I) for t in textos)
+                out[c["nome"]] = _mostra(self.m, ("col", None, m["nome"]), alvo)
         return out
 
-    def _na_fonte(self, tabela, coluna) -> list[str]:
-        """Como a coluna do modelo se chama na tabela de origem e no SQL próprio (`cpf AS codigo`)."""
+    def _na_fonte(self, tabela, coluna, visto=None) -> list[str]:
+        """De onde a coluna do modelo vem: o nome na tabela de origem, antes do renome da carga, no SQL próprio (`cpf AS codigo`) e, na
+        coluna calculada, as colunas que a fórmula lê."""
+        visto = visto if visto is not None else set()
+        if (tabela, coluna) in visto:
+            return []
+        visto.add((tabela, coluna))
         t = self.m["tabelas"].get(tabela, {})
-        f = (t.get("colunas", {}).get(coluna) or {}).get("fonte")
+        c = t.get("colunas", {}).get(coluna) or {}
+        if c.get("dax"):
+            lidas = [(a or b or tabela, y.replace("]]", "]")) for a, b, y in re.findall(r"(?:'([^']+)'|(\w+))?\s*\[((?:[^\]]|\]\])+)\]", c["dax"])]
+            return sorted({x for a, y in lidas for x in (y, *self._na_fonte(a, y, visto))})
+        f = c.get("fonte")
+        f = (t.get("origem") or {}).get("renomes", {}).get(f or coluna, f)
         sql = self.fontes.get(tabela) or (t.get("origem") or {}).get("sql") or ""
         return [x for x in (f, *(a for n in {coluna, f} - {None} for a in _apelidado(sql, n))) if x]
 
@@ -582,8 +593,52 @@ def _apelidado(sql, nome) -> list[str]:
     return [x.strip("`").split(".")[-1].strip("`") for x in re.findall(rf"([\w.`]+)\W{{0,3}}\s+AS\s+`?{re.escape(nome)}`?(?!\w)", sql or "", re.I)]
 
 
-def dependencias(modelo: dict, medida: str, visto=None) -> dict:
-    """Medidas, tabelas e colunas de que uma medida depende, seguindo as medidas que ela chama."""
+NAO_MOSTRA = {"COUNT", "COUNTA", "COUNTX", "COUNTAX", "COUNTROWS", "COUNTBLANK", "DISTINCTCOUNT", "DISTINCTCOUNTNOBLANK", "HASONEVALUE", "HASONEFILTER", "ISBLANK", "ISEMPTY", "ISFILTERED", "ISCROSSFILTERED",
+              "ISINSCOPE", "CONTAINS", "CONTAINSSTRING", "LEN", "RANKX"}
+
+
+def _mostra(modelo, e, alvo, var=None, visto=()) -> bool:
+    """A conta devolve o próprio valor de uma das colunas `alvo`? Contar pessoas ou filtrar por documento não mostra ninguém."""
+    var = var or {}
+    vai = lambda *xs: any(_mostra(modelo, x, alvo, var, visto) for x in xs)      # noqa: E731
+    if not isinstance(e, tuple) or not e:
+        return isinstance(e, list) and vai(*e)
+    if e[0] == "col":
+        if (e[1], e[2]) in alvo or e[1] is None and any(y == e[2] for _, y in alvo):
+            return True
+        med = next((x["medidas"][n] for x in modelo["tabelas"].values() for n in x["medidas"] if n.lower() == e[2].lower()), None)
+        if not med or e[2].lower() in visto:
+            return False
+        try:
+            return _mostra(modelo, X.ler(med.get("dax_trocado") or med["dax"]), alvo, {}, (*visto, e[2].lower()))
+        except X.NaoTraduz:
+            return True                        # não deu para ler: na dúvida, é pessoal
+    if e[0] == "var":
+        for n, x in e[1]:
+            var = {**var, n: _mostra(modelo, x, alvo, var, visto)}
+        return _mostra(modelo, e[2], alvo, var, visto)
+    if e[0] == "nome":
+        return bool(var.get(e[1].upper()))
+    if e[0] == "op":
+        return e[1] in ("+", "-", "*", "/", "&", "^") and vai(*e[2:])
+    if e[0] == "fn":
+        n, a = e[1], e[2]
+        if n in NAO_MOSTRA:
+            return False
+        if n in ("CALCULATE", "CALCULATETABLE", "FILTER", "LOOKUPVALUE"):
+            return vai(*a[:1])
+        if n in ("SUMX", "MINX", "MAXX", "AVERAGEX", "CONCATENATEX", "PRODUCTX", "MEDIANX", "TOPN"):
+            return vai(*a[1:2])
+        if n == "IF":
+            return vai(*a[1:])
+        if n == "SWITCH":
+            return vai(*a[2::2], *(a[-1:] if len(a) % 2 == 0 else []))
+        return vai(*a)
+    return vai(*e[1:])
+
+
+def dependencias(modelo: dict, medida: str, visto=None, trocado=False) -> dict:
+    """Medidas, tabelas e colunas de que uma medida depende, seguindo as medidas que ela chama. trocado: com a fórmula que o dono pôs no lugar."""
     visto = visto if visto is not None else set()
     out = {"medidas": [], "tabelas": [], "colunas": []}
     achada = next(((t, n) for t, x in modelo["tabelas"].items() for n in x["medidas"] if n.lower() == medida.lower()), None)
@@ -592,7 +647,8 @@ def dependencias(modelo: dict, medida: str, visto=None) -> dict:
     visto.add(achada[1])
     out["medidas"].append(achada[1])
     try:
-        arv = X.ler(modelo["tabelas"][achada[0]]["medidas"][achada[1]]["dax"])
+        med = modelo["tabelas"][achada[0]]["medidas"][achada[1]]
+        arv = X.ler(trocado and med.get("dax_trocado") or med["dax"])
     except X.NaoTraduz:
         return out
     minha = {n.lower() for x in modelo["tabelas"].values() for n in x["medidas"]}
@@ -601,7 +657,7 @@ def dependencias(modelo: dict, medida: str, visto=None) -> dict:
         if isinstance(e, (list, tuple)):
             if len(e) == 3 and e[0] == "col" and isinstance(e[2], str):
                 if e[2].lower() in minha and (e[1] is None or e[2] not in modelo["tabelas"].get(e[1], {"colunas": {}})["colunas"]):
-                    d = dependencias(modelo, e[2], visto)
+                    d = dependencias(modelo, e[2], visto, trocado)
                     for k in out:
                         out[k] += [x for x in d[k] if x not in out[k]]
                 elif e[1]:

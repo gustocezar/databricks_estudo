@@ -27,6 +27,7 @@ import desenho as Q
 IGUAL, DETALHE, OLHAR, SEM = "parecido", "detalhe", "olhar", "não conferido"
 COR_LIMITE, TINTA_LIMITE, FOLGA = 28, 0.16, 1.0        # diferença por canal (0 a 255); parte da área com desenho diferente; pixels
 TINTA_MINIMA, VAZIO = 0.005, 0.05                      # parte da área que já é conteúdo; quanto do outro lado ainda conta como vazio
+SOBRA, PERDA = 0.25, 0.5                               # da faixa que sumiu: quanto ainda pode haver em volta; quanto o total tem de cair
 MAX_PNG = 60_000_000                                   # pontos: acima disso não é foto de tela
 
 
@@ -153,6 +154,25 @@ def _hex(c) -> str:
     return "#%02x%02x%02x" % c
 
 
+def _sumiu(tem, falta) -> bool:
+    """Uma faixa inteira de desenho de `tem` não existe em `falta`, nem ali nem em outro lugar: o que só mudou de posição mantém a quantidade
+    de desenho. A moldura, que passa por todas as linhas, não conta."""
+    n, area = len(tem), len(tem) * len(tem[0])
+    ha, hb = ([sum(l) for l in t] for t in (tem, falta))
+    ha, hb = ([x - min(h) for x in h] for h in (ha, hb))
+    i = 0
+    while i < n:
+        j = i
+        while j < n and ha[j]:
+            j += 1
+        if j > i:
+            q, f = sum(ha[i:j]), max(1, n // 10)
+            if q >= TINTA_MINIMA * area and sum(hb[max(0, i):j]) <= VAZIO * q and sum(hb[max(0, i - f):j + f]) <= SOBRA * q and sum(ha) - sum(hb) >= PERDA * q:
+                return True
+        i = j + 1
+    return False
+
+
 def comparar_area(original, nossa, caixa, lado) -> list[str]:
     """O que muda numa área: a cor do fundo, a cor do desenho e onde há desenho. Lista vazia = parecido."""
     a, b = _amostra(original, caixa, lado), _amostra(nossa, caixa, lado)
@@ -172,6 +192,11 @@ def comparar_area(original, nossa, caixa, lado) -> list[str]:
     qa, qb = (sum(map(sum, t)) / (nx * ny) for t in tinta)
     if max(qa, qb) >= TINTA_MINIMA and min(qa, qb) <= VAZIO * max(qa, qb):       # texto fino ocupa pouco, mas sumir não é detalhe
         out.append("tem conteúdo no original e está vazio aqui" if qa > qb else "está vazio no original e tem conteúdo aqui")
+    for eixo in ("faixa", "coluna") if not out else ():      # o título continua lá e o número sumiu: a área não está vazia, mas uma parte dela está
+        ta, tb = tinta if eixo == "faixa" else [list(zip(*t)) for t in tinta]
+        if _sumiu(ta, tb) or _sumiu(tb, ta):
+            out.append(f"uma {eixo} com conteúdo {'no original' if qa > qb else 'aqui'} está vazia {'aqui' if qa > qb else 'no original'}")
+            break
     ca, cb = (_moda([p for l, tl in zip(m, t) for p, q in zip(l, tl) if q and max(p) - min(p) > 40]) for m, t in zip((a, b), tinta))
     if ca and cb and _longe(ca, cb) > COR_LIMITE * 2:
         out.append(f"cor do desenho {_hex(ca)} no original e {_hex(cb)} aqui")
