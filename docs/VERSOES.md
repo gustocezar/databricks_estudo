@@ -51,7 +51,7 @@ defeitos que já vinham de versões anteriores. É a versão do [teste no trabal
 ### Como foi conferida
 
 - Sem rede, em 26/12: 70 de 70 testes no Mac; as contraprovas da revisão deixaram de reproduzir os três defeitos.
-- Mutantes: 622 de 622 pegos, no Mac.
+- Mutantes: 623 de 623 pegos, no Mac.
 - A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
 
 ### Limitações conhecidas

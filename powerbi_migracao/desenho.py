@@ -521,7 +521,7 @@ class Plano:
     def _so_conta(self, tabela, coluna) -> bool:
         """`cpf_invalido` e `qtd_email` são marca ou quantidade: somar não mostra ninguém. Número do tamanho de um documento continua barrado."""
         import migrar as M
-        return all(CONTA.search(apelido(x)) for x in (coluna, *self._na_fonte(tabela, coluna)) if M.pessoal(x))
+        return all(M.padroes_pii.so_conta(x) or NUMERO_DE.search(apelido(x)) for x in (coluna, *self._na_fonte(tabela, coluna)) if M.pessoal(x))
 
     def _de_pessoal(self, a, colunas) -> dict:
         """{coluna: mostra o próprio campo?} das medidas que leem dado pessoal, também por outra medida: o nome da medida não avisa."""
@@ -604,7 +604,7 @@ def _apelidado(sql, nome) -> list[str]:
     return [x.strip("`").split(".")[-1].strip("`") for x in re.findall(rf"([\w.`]+)\W{{0,3}}\s+AS\s+`?{re.escape(nome)}`?(?!\w)", sql or "", re.I)]
 
 
-CONTA = re.compile(r"^(qtde?|quantidade|total|contagem|num|numero)_(de_)?|_(in)?valid[oa]s?$|_ausentes?$|_faltantes?$|_duplicad[oa]s?$|_vazi[oa]s?$|_preenchid[oa]s?$", re.I)
+NUMERO_DE = re.compile(r"^(num|numero)_", re.I)      # somado, é quantidade; o número do tamanho de um documento continua barrado. O resto é padroes_pii.so_conta
 
 
 def _escrito(nomes, nome):

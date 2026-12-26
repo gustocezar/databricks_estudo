@@ -24,13 +24,9 @@ BRUTA = re.compile(r"(bronze|raw|landing|stag|bruta|fonte|origem)", re.I)
 NOME3 = r"`?([\w$-]+)`?\s*\.\s*`?([\w$-]+)`?\s*\.\s*`?([\w$-]+)`?"
 
 
-CONTAGEM = re.compile(r"(_valid[oa]s?|_ausentes?|_invalid[oa]s?)$", re.I)      # cpf_invalido é contagem ou sinal, não o CPF
-
-
 def pessoal(coluna) -> bool:
-    import desenho as Q
     import migrar as M
-    return M.pessoal(coluna) and not CONTAGEM.search(Q.apelido(coluna))
+    return M.pessoal(coluna) and not M.padroes_pii.so_conta(coluna)      # cpf_invalido é contagem ou sinal, não o CPF
 
 
 def _norma(s) -> str:

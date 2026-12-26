@@ -260,6 +260,10 @@ def testar() -> list[str]:
         return bool(r["bloqueados"]), valor in h, "cada pessoa via só a sua parte" in h
     ok("nome de cliente, de corretor, CEP e logradouro não vão ao HTML", all(saida("Lojas", c, "Fulano de Teste")[:2] == (True, False) for c in ("cliente_nome", "corretor_nome", "titular_nome", "cep", "logradouro", "nome_completo", "ClienteNome")))
     ok("Nome numa tabela de clientes não vai ao HTML; o nome da loja vai", saida("Clientes", "Nome", "Fulano de Teste", "ds_nome")[:2] == (True, False) and saida("Lojas", "loja_nome", "Loja Centro")[:2] == (False, True))
+    marcas = copy.deepcopy(base)
+    marcas["modelo"]["tabelas"]["Vendas"]["colunas"] |= {c: {**marcas["modelo"]["tabelas"]["Vendas"]["colunas"]["valor"], "fonte": c} for c in ("cep_malformado", "cpf_nulo", "cep")}
+    pm = Q.Plano(marcas)
+    ok("contar CEP malformado ou CPF nulo vai ao HTML; somar o próprio CEP, não", [pm._so_conta("Vendas", c) for c in ("cep_malformado", "cpf_nulo", "cep")] == [True, True, False])
     ok("o HTML avisa quando no original cada pessoa via só a sua parte", saida("Lojas", "uf", "SP", papeis=[{"papel": "Regional", "tabela": "Lojas", "regra": "[uf] = \"SP\""}])[2] and not saida("Lojas", "uf", "SP")[2])
 
     # ---- vazio não é erro nem deixa de ser um valor

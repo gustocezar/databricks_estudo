@@ -497,7 +497,7 @@ PORTOES = {
         ("dimensao-vira-medida", 'if meta.get("metric_view.type") == "measure":', "if True:", "dimensão da metric view vira medida candidata"),
         ("pessoal-sem-tag", 'g is not None and "dado_pessoal" not in g', "False", "dado pessoal sem a tag no catálogo passa calado"),
         ("tag-nao-lida", 'g is not None and "dado_pessoal" not in g', '"dado_pessoal" not in (g or {})', "tag que não deu para ler vira acusação"),
-        ("contagem-vira-pessoal", " and not CONTAGEM.search(Q.apelido(coluna))", "", "contagem de CPF inválido é apontada como dado pessoal"),
+        ("contagem-vira-pessoal", " and not M.padroes_pii.so_conta(coluna)", "", "contagem de CPF inválido é apontada como dado pessoal"),
         ("outro-workspace", 'if r["mesmo_workspace"] is False:', "if False:", "tabela de outro workspace passa pela mesma"),
         ("queda-vira-ausencia", "    if f:\n        raise f from None", "    if False:\n        raise f from None", "a conexão cai, e as tabelas aparecem como não achadas"),
         ("corte-calado", "                        cortou = True", "                        cortou = False", "linhagem cortada no limite parece completa"),
@@ -550,6 +550,7 @@ PORTOES = {
     ], "powerbi_migracao/testes_revisao.py"),
     "revisao_desenho": ("powerbi_migracao/desenho.py", [
         ("nome-da-tabela", "for a in _apelidado(sql, n)), *dono) if x]", "for a in _apelidado(sql, n))) if x]", "Clientes[Nome] vai ao HTML"),
+        ("contagem-barrada", "M.padroes_pii.so_conta(x) or NUMERO_DE", "NUMERO_DE", "contar CEP malformado deixa de aparecer no HTML"),
         ("sem-aviso-de-acesso", "{POR_PESSOA if plano.get('por_pessoa') else ''}", "", "quem recebe o HTML não sabe que o filtro por pessoa não veio"),
         ("so-direto", "alvo = {(t, y) for t, _, y in", "alvo = {} and {(t, y) for t, _, y in", "medida que lê CPF não é marcada"),
         ("coluna-calculada", '        if c.get("dax"):\n            lidas', '        if False:\n            lidas', "CPF por coluna calculada vai ao HTML"),

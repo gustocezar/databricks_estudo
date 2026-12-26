@@ -128,7 +128,7 @@ def cmd_testar():
         ("outra coluna da tabela de clientes continua indo", not any(identifica_pessoa(c, "Clientes") for c in ("UF", "Faixa etária", "Nome do produto", "Segmento"))),
         ("num SQL, a palavra cliente é a tabela", not identifica_pessoa("cliente", sozinho=False) and identifica_pessoa("cliente_nome", sozinho=False)),
         ("marca e quantidade se reconhecem; número do documento não é quantidade",
-         all(map(so_conta, ("cpf_invalido", "pct_cpf_invalido", "email_ausente", "qtd_email", "Taxa de CPF"))) and not any(map(so_conta, ("cpf", "numero_documento", "num_cpf", "cliente_nome")))),
+         all(map(so_conta, ("cpf_invalido", "pct_cpf_invalido", "email_ausente", "cep_malformado", "qtd_email", "Taxa de CPF"))) and not any(map(so_conta, ("cpf", "numero_documento", "num_cpf", "cliente_nome")))),
     ]
     # paridade: coluna do projeto que a auditoria chama de pessoal também não sai num arquivo; marcas ficam com `so_conta`
     contratos = {c for f in (raiz / "contratos").rglob("*.y*ml") for c in re.findall(r"^\s*-?\s*name:\s*['\"]?(\w+)", f.read_text(encoding="utf-8"), re.M)}
