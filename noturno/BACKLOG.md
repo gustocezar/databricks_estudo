@@ -39,7 +39,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (207)
+## Fechados (209)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -73,6 +73,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | FT-699c1e84 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/jobs (200:4ec042160e40a956 → 200:5681c9a185c48a38) | 2026-12-23: veredito registrar: seção de acesso com as visões lakeflow_by_principal |
 | FT-6be26ac8 | descartado | Fonte mudou: cli:databricks (v1.31.0 → v1.32.0) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-a2f4dad1 |
 | FT-6cf0d6c4 | feito | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → ec81f3dae00237c2) | 2026-12-23: veredito descartar: unity-gateway-budgets governa gasto de modelos no Unity Gateway, que o projeto não usa |
+| FT-78032ce2 | feito | Fonte mudou: plugin:databricks (04951404eb9b1cc94f7717ca178576817af65f90 → c61d17f5a939328dc0bb4befd66920cd5146ff22) | 2026-12-26: registrar: destino de Auto CDC se lê por readChangeFeed, não por skipChangeCommits; o projeto não lê destino de Auto CDC em stream |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-7ff96420 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:ce426c1378276c27 → 200:b433a72fa36211aa) | 2026-12-25: descartar: seção sobre o e-mail da primeira varredura; o projeto não usa a Data Classification |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
@@ -136,6 +137,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CLI-v1.31.0 | feito | Databricks CLI local (Databricks CLI v1.30.0) atrás da v1.31.0 | 2026-12-11: notas da v1.31.0 lidas; nada quebra no projeto; recomendação de atualizar no item C38 (o loop não instala) |
 | CLI-v1.32.0 | descartado | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.32.0 | 2026-12-23: a fonte andou de novo antes da triagem; vale o CLI-v1.33.0 |
 | CLI-v1.33.0 | feito | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.33.0 | 2026-12-23: recomendação no item C43 |
+| N-MUTANTES-PAR | feito | mutantes.py checar roda em paralelo: em fila, leva quase 9 minutos a cada checar do loop e do CI | 2026-12-26: 594 de 594 com a saída idêntica à da versão em fila; Mac de 8min49 para 3min05; CI do commit dedc6fa verde |
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
 | N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: aprovado pelo dono em 30/11 sem ajuste e gravado: 47 registros dado_ruim em triagem_regras; v_triagem_pendente de 69 para 0 |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |

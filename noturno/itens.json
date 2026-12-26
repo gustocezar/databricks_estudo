@@ -890,6 +890,22 @@
    ]
   },
   {
+   "id": "FT-78032ce2",
+   "titulo": "Fonte mudou: plugin:databricks (04951404eb9b1cc94f7717ca178576817af65f90 → c61d17f5a939328dc0bb4befd66920cd5146ff22)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-26",
+   "atualizado": "2026-12-26",
+   "notas": [
+    "2026-12-26: registrar: destino de Auto CDC se lê por readChangeFeed, não por skipChangeCommits; o projeto não lê destino de Auto CDC em stream"
+   ]
+  },
+  {
    "id": "FT-78fd82fc",
    "titulo": "Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1912,6 +1928,22 @@
    "atualizado": "2026-12-23",
    "notas": [
     "2026-12-23: recomendação no item C43"
+   ]
+  },
+  {
+   "id": "N-MUTANTES-PAR",
+   "titulo": "mutantes.py checar roda em paralelo: em fila, leva quase 9 minutos a cada checar do loop e do CI",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Dividir os mutantes em lotes, cada lote numa cópia própria do repositório, com o mesmo julgamento e a saída na mesma ordem",
+   "conferir": "os vereditos iguais aos da versão em fila, mutante a mutante; mutantes.py testar com os casos do lote; CI verde",
+   "tentativas": 1,
+   "criado": "2026-12-26",
+   "atualizado": "2026-12-26",
+   "notas": [
+    "2026-12-26: 594 de 594 com a saída idêntica à da versão em fila; Mac de 8min49 para 3min05; CI do commit dedc6fa verde"
    ]
   },
   {
