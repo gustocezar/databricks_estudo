@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 26/12/2026
 
+### v1.18.0 preparada, antes do teste no trabalho
+- **O que mudou:** as notas da v1.18.0 estão escritas, com o que entrou de 23 a 26/12. Ela toma o lugar da v1.17.0 no teste no trabalho.
+- **Por quê:** o dono decidiu publicar sem esperar o teste. A v1.17.0 ainda aprova migração que ninguém conferiu e pode levar dado pessoal ao HTML. A v2.0.0 continua esperando o teste.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md` e `README.md`.
+- **Alcance:** só texto. Nenhum código e nada no workspace mudou.
+- **Conferência:** 70 de 70 testes sem rede; os 9 painéis publicados, só pela API, sem erro nem aviso.
+- **Não verificado:** as tags dos jobs e o commit do último deploy de cada bundle não foram relidos, porque nenhum bundle mudou desde a v1.17.0. Relatório real, Power BI Desktop, Copilot e máquina da empresa continuam sem prova.
+- **Docs atualizadas:** versões · README · situação · inventário
+
 ### O README mostra a situação de 26/12
 - **O que mudou:** a situação e os limites conhecidos do README, que paravam em 23/12 e diziam que o Windows não tinha sido provado.
 - **Por quê:** é a primeira página que se lê, e as checagens da documentação não percebem frase velha.

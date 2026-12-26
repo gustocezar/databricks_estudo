@@ -23,9 +23,57 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.18.0 · 26/12/2026 · a migração do Power BI que não aprova o que ninguém conferiu
+
+Versão menor sobre a v1.17.0. Junta o que entrou de 23 a 26/12: a migração compara período, filtros e desenho com o original, o projeto funciona numa máquina
+Windows do GitHub e as brechas achadas por uma revisão independente foram fechadas. Sai **antes** do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md),
+por decisão do dono; é o resultado dele que decide se a `v2.0.0` pode sair.
+
+### O que entra
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Período do original | o relatório migrado abre e é comparado no período salvo no filtro de datas do Power BI | [migração](../powerbi_migracao/README.md) |
+| Comparação em vários recortes | além da tela inicial, `migrar.py recortes` e `homologar` comparam filtros, meses e uma combinação; pelo arquivo, os valores se digitam na tela do estúdio | [migração](../powerbi_migracao/README.md) |
+| Aparência do original | HTML e React usam as cores, as fontes e as posições do arquivo; `migrar.py layout` confere o desenho pelo arquivo e, com uma foto do original, pela imagem | [migração](../powerbi_migracao/README.md) |
+| `.pbix` e `.pbit` viram projeto | `converter.py` monta um projeto `.pbip` com o modelo em TMDL, para mudar por código | [MUDAR](../powerbi_migracao/MUDAR.md) |
+| Melhorias com aprovação | cada achado tem situação e quem aprovou; a releitura da origem diz se foi resolvido | [migração](../powerbi_migracao/README.md) |
+| Tela guiada | o estúdio começa com seis caminhos em palavras simples e explica cada decisão | [manual do estúdio](../paineis_html/MANUAL.md) |
+| Ensaio no Windows | a cada push, o CI ensaia o roteiro do teste numa máquina Windows, com dado fictício | `.github/workflows/windows.yml` |
+
+### O que foi corrigido
+
+- **Aprovação falsa na migração, até a v1.17.0:** pela planilha, um relatório podia sair `HOMOLOGADO` com valor que ninguém preencheu ou com linha apagada. Agora
+  falta de conferência impede a aprovação. **Quem aprovou uma migração pela planilha deve atualizar, rodar `consultar` e homologar de novo.**
+- **Dado pessoal no HTML da migração:** medida, filtro ou coluna renomeada podia levar CPF, e-mail ou código de cliente ao arquivo. As formas achadas na revisão são
+  barradas. **Quem distribuiu um HTML gerado pela migração até a v1.17.0 deve conferir o arquivo e gerar outro.**
+- A regressão reprova a fórmula trocada sem pedido que deixou de calcular, e `IFERROR`, `HASONEVALUE` e `SELECTEDVALUE` tratam o vazio como o DAX.
+- A sugestão de apresentação também recusa dado com linha repetida.
+- No Windows, 10 de 70 testes falhavam, por causa de caminhos e de arquivos temporários (L168).
+
+### O que mudou no workspace
+
+- Nada: nenhum bundle, painel ou tabela mudou, e nenhum deploy foi feito.
+
+### Como foi conferida
+
+- Sem rede, em 26/12: 70 de 70 testes no Mac, no Linux e no Windows do GitHub, e todos os mutantes pegos no Linux.
+- No Windows, com dado fictício: preparação da máquina, migração de um relatório e uma mudança de indicador aplicada e desfeita, com os arquivos de volta iguais.
+- Só pela API, em 26/12: os 9 painéis publicados, sem erro nem aviso.
+- A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
+
+### Limitações conhecidas
+
+- **Nenhum relatório real foi migrado do começo ao fim com os dados do Databricks.** A comparação com o Power BI pelo link só rodou com respostas simuladas.
+- Não foram provados: o projeto mudado ou convertido aberto no Power BI Desktop, um `.pbix` real no Windows, o Copilot, o app React compilado com o layout novo e
+  uma máquina com os bloqueios da empresa.
+- A comparação de imagem só foi testada com casos fictícios, e o relatório lido pelo link vem sem as imagens.
+- Mudar o Power BI por código não cria página, tabela, coluna nem relação, e não publica.
+- A regressão usa dado fictício: mostra o que a mudança alcança, não se o valor está certo.
+
 ## v1.17.0 · 23/12/2026 · saber o que mais mudou no Power BI
 
-Versão menor sobre a v1.16.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md) no lugar dela. Mudar um indicador por código
+Versão menor sobre a v1.16.0, preparada para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md); a v1.18.0 tomou o lugar dela. Mudar um indicador por código
 agora mostra o que mais mudou, e linha repetida não vira mais total errado. **O resultado do teste decide se a `v2.0.0` pode sair.**
 
 ### O que entra
