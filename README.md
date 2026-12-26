@@ -4,8 +4,9 @@ Um framework para Databricks e Power BI: lê uma base ou um relatório, mostra o
 O caso de referência é o **pós-venda de seguro de vida** (parcelas pendentes de pagamento), feito de ponta a ponta no **Databricks Free Edition** com dados
 **sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen).
 
-**Situação em 23/12/2026:** pronto para o teste numa empresa, na [v1.17.0](docs/VERSOES.md). A v2.0.0 sai depois desse teste. A lista
-de melhorias entrou depois da v1.17.0 e, por enquanto, só está no `main`. O que está provado e o que falta está no
+**Situação em 26/12/2026:** pronto para o teste numa empresa. Use o `main`, que já tem o que entrou depois da [v1.17.0](docs/VERSOES.md): a
+lista de melhorias, a conferência do layout e dos recortes, as correções da revisão independente e o funcionamento no Windows
+([CHANGELOG](docs/CHANGELOG.md)). A v2.0.0 sai depois desse teste. O que está provado e o que falta está no
 [quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
 
 ## Como funciona
@@ -93,7 +94,8 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 
 ## Limites conhecidos
 
-- O Power BI Desktop, o Windows e um relatório real, com a homologação completa, ainda não foram provados.
+- No Windows, os testes passam numa máquina do GitHub, só com dado fictício. O Power BI Desktop, uma máquina de empresa e um relatório real, com a
+  homologação completa, ainda não foram provados.
 - Mudar o Power BI por código não cria página, tabela, coluna nem relação, e não publica.
 - A regressão usa dado fictício: mostra até onde a mudança chega, não se o valor está certo.
 

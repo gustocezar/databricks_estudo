@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 26/12/2026 09:23. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 26/12/2026 14:50. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -255,10 +255,10 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
-| fabrica-dge-portal-dev | STOPPED |
+| dqx-studio | STOPPED |
+| fabrica-dge-portal-dev | ACTIVE |
 | painel-carteira | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 26/12/2026 09:12: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 16/12/2026 15:51: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

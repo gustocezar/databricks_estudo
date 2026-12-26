@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 26/12/2026
 
+### O README mostra a situação de 26/12
+- **O que mudou:** a situação e os limites conhecidos do README, que paravam em 23/12 e diziam que o Windows não tinha sido provado.
+- **Por quê:** é a primeira página que se lê, e as checagens da documentação não percebem frase velha.
+- **Onde:** `README.md`.
+- **Conferência:** `validar_docs.py` e `gerados.py checar` sem falha.
+- **Não verificado:** nada
+- **Docs atualizadas:** README · inventário
+
 ### O CI roda também numa máquina Windows, e os erros que ela achou foram corrigidos
 - **O que mudou:** o CI ganhou uma etapa em Windows, no PowerShell, que ensaia o roteiro do teste no trabalho: prepara a máquina, roda as checagens do `bootstrap.py conferir` e os testes sem rede do CI, migra um relatório e muda, compara, aplica e desfaz uma mudança no Power BI, com dado fictício. Os erros achados foram corrigidos: caminho com barra invertida, arquivo temporário lido ainda aberto e caminho relativo entre dois discos.
 - **Por quê:** o projeto só tinha sido testado no Mac e no Linux. Na primeira rodada, 10 de 70 testes falharam. No trabalho, o `bootstrap.py conferir` teria reprovado 3 das 6 checagens, e um `.pbix` de dentro de um `.zip` não abriria.
