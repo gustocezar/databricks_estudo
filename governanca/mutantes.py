@@ -23,10 +23,15 @@ trava do código numa cópia do repositório e roda o `testar` do script: o test
 
 Quem muda um portão escreve aqui o mutante da trava nova **antes** do código, e vê o `VIVO` virar `pego`. O mutante só
 prova contra o afrouxamento que alguém escreveu na lista; trava sem mutante continua sem prova.
+
+Os mutantes rodam em lotes paralelos, cada lote na sua cópia do repositório: dois mutantes nunca dividem a mesma cópia ao
+mesmo tempo. O resultado sai na ordem da lista.
 """
+import concurrent.futures
 import importlib.util
 import os
 import pathlib
+import queue
 import re
 import shutil
 import subprocess
@@ -35,6 +40,8 @@ import tempfile
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 LIMITE_S = 120
+LOTE = 8                                                # mutantes por lote; cada lote roda antes o `testar` sem mutante
+COPIAS = max(2, min(6, (os.cpu_count() or 2) - 1))      # lotes ao mesmo tempo, cada um na sua cópia do repositório
 
 # portão -> (script, [(id, trecho original, trecho afrouxado, o que passaria sem a trava)])
 PORTOES = {
@@ -889,6 +896,37 @@ def avaliar(raiz, script, mutantes, teste=None):
     return out
 
 
+def em_lotes(mutantes, tamanho=LOTE):
+    return [mutantes[i:i + tamanho] for i in range(0, len(mutantes), tamanho)]
+
+
+def juntar(resultados):
+    """O resultado de um portão a partir dos lotes, na ordem. `testar` que falha sem mutante invalida o portão inteiro."""
+    linhas = [x for lote in resultados for x in lote]
+    base = [x for x in linhas if x[1] == "BASE"]
+    return base[:1] or linhas
+
+
+def avaliar_portoes(portoes, copias):
+    """Gera (nome, resultado de `avaliar`) de cada portão, na ordem; cada lote usa sozinho uma das `copias`."""
+    livres = queue.Queue()
+    for c in copias:
+        livres.put(c)
+
+    def um_lote(script, lote, teste):
+        copia = livres.get()
+        try:
+            return avaliar(copia, script, lote, *teste)
+        finally:
+            livres.put(copia)
+
+    with concurrent.futures.ThreadPoolExecutor(len(copias)) as ex:
+        pedidos = [(nome, [ex.submit(um_lote, script, lote, teste) for lote in em_lotes(mutantes)])
+                   for nome, (script, mutantes, *teste) in portoes.items()]
+        for nome, lotes in pedidos:
+            yield nome, juntar([f.result() for f in lotes])
+
+
 def cmd_checar(argv):
     nomes = list(PORTOES)
     if argv:
@@ -897,17 +935,23 @@ def cmd_checar(argv):
         nomes = [argv[1]]
     total, ruins, pulados = 0, 0, []
     with tempfile.TemporaryDirectory() as tmp:
-        copiar(pathlib.Path(tmp))
+        avaliados = {}
         for nome in nomes:
-            script, mutantes, *teste = PORTOES[nome]
+            mutantes = PORTOES[nome][1]
             if (b := PRECISA.get(nome)) and not (shutil.which(b) if b == "node" else importlib.util.find_spec(b)):
                 print(f"AVISO    {nome}: NÃO AVALIADO, falta {b} ({len(mutantes)} mutantes)")
                 pulados.append(nome)
                 continue
-            for mid, veredito, detalhe in avaliar(tmp, script, mutantes, *teste):
+            avaliados[nome] = PORTOES[nome]
+        lotes = sum(len(em_lotes(p[1])) for p in avaliados.values())
+        copias = [pathlib.Path(tmp) / str(i) for i in range(min(COPIAS, lotes))]
+        for c in copias:
+            copiar(c)
+        for nome, resultado in avaliar_portoes(avaliados, copias) if copias else ():
+            for mid, veredito, detalhe in resultado:
                 total += 1
                 ruins += veredito != "pego"
-                print(f"{veredito:<8} {nome}/{mid}: {detalhe[:150]}")
+                print(f"{veredito:<8} {nome}/{mid}: {detalhe[:150]}", flush=True)
     print(f"{total - ruins} de {total} mutantes pegos" + (f"; não avaliado: {', '.join(pulados)}" if pulados else ""))
     return 1 if ruins or not total else 0
 
@@ -951,6 +995,23 @@ def cmd_testar(_argv):
         caso("trecho repetido: OBSOLETO", veredito("pronto(", "x(") == "OBSOLETO")
         caso("teste que já falha sem mutante: BASE",
              veredito("if not prova:", "if False:", BRINQUEDO.replace("return False", "return True")) == "BASE")
+    # os lotes em paralelo dão o mesmo que a fila, na mesma ordem, e nenhum defeito se perde num lote do fim
+    pega, passa = ("if not prova:", "if False:", "risco"), ("def pronto(prova):", "def pronto(prova):  # nada muda", "risco")
+    muitos = [(f"m{i}", *(passa if i == LOTE + 1 else pega)) for i in range(2 * LOTE + 1)]
+    caso("nenhum mutante se perde na divisão em lotes", [m for lote in em_lotes(muitos) for m in lote] == muitos)
+    with tempfile.TemporaryDirectory() as tmp:
+        copias = [pathlib.Path(tmp) / str(i) for i in range(2)]
+        for c in copias:
+            c.mkdir()
+            (c / "b.py").write_text(BRINQUEDO, encoding="utf-8")
+            (c / "ruim.py").write_text(BRINQUEDO.replace("return False", "return True"), encoding="utf-8")
+        fila = avaliar(copias[0], "b.py", muitos)
+        saida = list(avaliar_portoes({"a": ("b.py", muitos), "ruim": ("ruim.py", muitos), "z": ("b.py", muitos[:1])}, copias))
+        caso("em paralelo, os portões saem na ordem da lista", [n for n, _ in saida] == ["a", "ruim", "z"])
+        caso("em paralelo, o resultado é o da fila, com o VIVO do segundo lote",
+             saida[0][1] == fila and [m for m, v, _ in fila if v == "VIVO"] == [f"m{LOTE + 1}"])
+        caso("teste que já falha sem mutante sai uma vez só, não uma por lote", [v for _, v, _ in saida[1][1]] == ["BASE"])
+        caso("as cópias voltam ao original", all((c / "b.py").read_text(encoding="utf-8") == BRINQUEDO for c in copias))
     ids = [(p, m[0]) for p, (_, ms, *_t) in PORTOES.items() for m in ms]
     caso("identificador de mutante não se repete no portão", len(ids) == len(set(ids)))
     obsoletos = [f"{p}/{m[0]}" for p, (s, ms, *_t) in PORTOES.items() for m in ms

@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 26/12/2026
+
+### Mutantes dos portões rodam em paralelo
+- **O que mudou:** `mutantes.py checar` divide os mutantes em lotes de 8 e roda até 6 lotes ao mesmo tempo, cada um na sua cópia do repositório. O julgamento e a ordem da saída são os mesmos.
+- **Por quê:** com 594 mutantes em fila, o comando levava quase 9 minutos, e era quase todo o tempo do `checar` do loop.
+- **Onde:** `governanca/mutantes.py`.
+- **Alcance:** o número de cópias depende dos núcleos da máquina (um fica livre). Se o `testar` já falha sem mutante, o portão continua reprovado por inteiro, com uma linha só.
+- **Conferência:** no Mac, de 8min49 para 3min05, com a saída das duas versões idêntica nos 594 mutantes; `mutantes.py testar` com 5 casos novos (lote que não perde mutante, ordem, `VIVO` no segundo lote, falha sem mutante e cópia restaurada).
+- **Não verificado:** Windows.
+- **Docs atualizadas:** inventário
+
 ## 25/12/2026
 
 ### Dado pessoal renomeado é achado com qualquer escrita na fórmula
