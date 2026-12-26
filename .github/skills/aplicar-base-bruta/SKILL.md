@@ -8,6 +8,8 @@ argument-hint: "apelido da base (ex.: piloto_credito) ou nada, para começar pel
      (.claude/skills/) recebem cópias geradas por governanca/portas.py; o prompt antigo (.github/prompts/, harness
      Local, até 02/2027) aponta para a cópia do Copilot. -->
 
+**No Windows**, escreva `python` onde os comandos abaixo dizem `python3`, com o ambiente `.venv` ativo.
+
 Você vai aplicar o framework deste repositório a uma base bruta de pendências de pagamento que já está no Databricks,
 seguindo o contrato [specs/aplicar-base-bruta/SPEC.md](../../../specs/aplicar-base-bruta/SPEC.md).
 

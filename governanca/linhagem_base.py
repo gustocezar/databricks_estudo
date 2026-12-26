@@ -82,7 +82,7 @@ def get_api(caminho, corpo=None, tentativas=7):
     cmd = ["databricks", "api", "get", caminho, "--profile", PERFIL] + (["--json", json.dumps(corpo)] if corpo else [])
     for i in range(tentativas):
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         except subprocess.TimeoutExpired:
             time.sleep(3 * 2 ** i)
             continue

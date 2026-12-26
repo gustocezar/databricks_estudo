@@ -23,6 +23,7 @@ pessoa; não os substitui. Só usa o que vem com o Python: se faltar biblioteca,
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
@@ -204,6 +205,9 @@ def antes(pedido: dict, lista=None) -> dict:
     return {**d, "hookSpecificOutput": {"hookEventName": "PreToolUse", **d}}          # o harness Local do VS Code lê daqui
 
 
+PY = "python" if os.name == "nt" else "python3"          # no Windows, o ambiente .venv só tem python
+
+
 def fim(pedido: dict) -> dict:
     """Pede o fechamento uma vez, e só se esta rodada mudou arquivo. Transcrição que não abre libera: o formato não é contrato."""
     if pedido.get("stop_hook_active"):
@@ -226,11 +230,11 @@ def fim(pedido: dict) -> dict:
     if not mudou or fechou:
         return {}
     d = {"decision": "block", "reason": "Você mudou arquivos. Antes de terminar, siga a skill /fechar-entrega e feche com o Outcome Brief, conferido por "
-                                        "`python3 noturno/brief.py validar -`. Diga o que não foi verificado."}
+                                        f"`{PY} noturno/brief.py validar -`. Diga o que não foi verificado."}
     return {**d, "hookSpecificOutput": {"hookEventName": "Stop", **d}}
 
 
-LEMBRETE = ("Antes de consertar, procure no histórico: `python3 governanca/licoes.py buscar \"<mensagem de erro>\"` (P55). "
+LEMBRETE = (f"Antes de consertar, procure no histórico: `{PY} governanca/licoes.py buscar \"<mensagem de erro>\"` (P55). "
             "Se o mesmo erro voltar igual, pare e pergunte à pessoa; não afrouxe a verificação para passar.")
 SAIU_COM_ERRO = re.compile(r"exit(?:ed with)?(?: exit)? code:? [1-9]", re.I)
 MENSAGEM_DE_ERRO = re.compile(r"\b(?:error|erro|falha|traceback|exception|can't open|not found|denied|refused|timed? ?out)\b", re.I)

@@ -217,7 +217,7 @@ def cmd_evidencia(argv, executar=None):
     r = provar(tarefa, executar)
 
     def git(*a):
-        s = subprocess.run(["git", *a], cwd=RAIZ, capture_output=True, text=True)
+        s = subprocess.run(["git", *a], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return s.stdout.strip() if s.returncode == 0 else ""
     prova = {"tarefa": tid, **r, "pedidos": comandos_pedidos(tarefa), "quando": time.strftime("%Y-%m-%d %H:%M"), "commit": git("rev-parse", "--short", "HEAD"),
              "com_mudanca_sem_commit": bool(git("status", "--porcelain", "-uno"))}
@@ -234,7 +234,7 @@ def cmd_evidencia(argv, executar=None):
 def nomes_no_repositorio():
     """Nomes de arquivo versionados (git ls-files); sem git, os nomes da árvore."""
     try:
-        saida = subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+        saida = subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
         return frozenset(pathlib.Path(l).name for l in saida.split())
     except (OSError, subprocess.CalledProcessError):
         return frozenset(p.name for p in RAIZ.rglob("*") if p.is_file())

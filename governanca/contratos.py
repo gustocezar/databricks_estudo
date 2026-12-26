@@ -223,7 +223,7 @@ def get_api(caminho, tentativas=6):
     import subprocess
     import time
     for i in range(tentativas):
-        r = subprocess.run(["databricks", "api", "get", caminho, "--profile", "dbx-workshop"], capture_output=True, text=True)
+        r = subprocess.run(["databricks", "api", "get", caminho, "--profile", "dbx-workshop"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0:
             return json.loads(r.stdout or "{}")
         if "429" in r.stderr or "rate" in r.stderr.lower() or "TEMPORARILY_UNAVAILABLE" in r.stderr:

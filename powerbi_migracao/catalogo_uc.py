@@ -316,7 +316,7 @@ def mesmo_host(inv: dict, perfil: str) -> bool | None:
     import subprocess
     hosts = {re.sub(r"^https?://|/.*$", "", (t.get("origem") or {}).get("host") or "").lower() for t in inv["modelo"]["tabelas"].values()} - {""}
     try:
-        r = subprocess.run(["databricks", "auth", "profiles", "--skip-validate", "-o", "json"], capture_output=True, text=True, timeout=60)
+        r = subprocess.run(["databricks", "auth", "profiles", "--skip-validate", "-o", "json"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         meu = next((p["host"] for p in json.loads(r.stdout)["profiles"] if p["name"] == perfil), None)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         return None

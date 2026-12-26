@@ -448,7 +448,7 @@ def cli(args, corpo=None):
     cmd = ["databricks"] + args + ["--profile", PERFIL, "-o", "json"]
     if corpo is not None:
         cmd += ["--json", json.dumps(corpo)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip()[:600])
     return json.loads(r.stdout or "{}", strict=False)   # o SQL gerado pela Genie vem com quebras de linha cruas

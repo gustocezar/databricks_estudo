@@ -8,6 +8,8 @@ argument-hint: o link do relatório ou o caminho do arquivo, e um apelido
      (.claude/skills/) recebem cópias geradas por governanca/portas.py. O contrato é o powerbi_migracao/migrar.py:
      a leitura, a tradução, as travas e a conferência rodam igual em qualquer agente. -->
 
+**No Windows**, escreva `python` onde os comandos abaixo dizem `python3`, com o ambiente `.venv` ativo.
+
 Você recebeu o link ou o arquivo de um relatório do Power BI. Siga sozinho até o passo 4, e no passo 6 até homologar, e só pare nos pontos marcados com
 **PARE**. O porquê e os limites estão em [powerbi_migracao/README.md](../../../powerbi_migracao/README.md).
 

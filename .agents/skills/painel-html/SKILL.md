@@ -8,6 +8,8 @@ argument-hint: o pedido em texto livre e um nome curto para a pasta
      (.claude/skills/) recebem cópias geradas por governanca/portas.py. O contrato é o paineis_html/painel_html.py:
      as regras H01 a H16 e a conferência rodam igual em qualquer agente, e o testar roda no CI. -->
 
+**No Windows**, escreva `python` onde os comandos abaixo dizem `python3`, com o ambiente `.venv` ativo.
+
 Você recebeu um pedido de painel em texto livre. Siga os passos nesta ordem. **Você nunca escreve um número no painel:
 todo número vem do warehouse, e a conferência prova isso.** Desenho e motivos em
 [referencias/fabrica_agentica/PAINEL_HTML.md](../../../referencias/fabrica_agentica/PAINEL_HTML.md); o formato da

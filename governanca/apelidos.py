@@ -58,7 +58,7 @@ def anonimizar(texto, mapa):
 
 def arquivos_do_git():
     saida = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=RAIZ,
-                           capture_output=True, text=True, check=True).stdout
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     return [RAIZ / p for p in saida.splitlines() if p]
 
 

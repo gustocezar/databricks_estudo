@@ -236,7 +236,7 @@ class TransporteCLI:
         if corpo is not None:
             args += ["--json", json.dumps(corpo)]
         try:
-            out = subprocess.run(args, capture_output=True, text=True, timeout=self.prazo)
+            out = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=self.prazo)
         except subprocess.TimeoutExpired:
             return False, "i/o timeout"
         if out.returncode != 0:
@@ -520,7 +520,7 @@ def provar(T, destino, base=None, warehouse=None):
 
 
 def conta_id(perfil):
-    out = subprocess.run(["databricks", "auth", "describe", "--profile", perfil, "-o", "json"], capture_output=True, text=True)
+    out = subprocess.run(["databricks", "auth", "describe", "--profile", perfil, "-o", "json"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     try:
         return json.loads(out.stdout)["details"]["configuration"]["account_id"]["value"]
     except (KeyError, TypeError, json.JSONDecodeError):

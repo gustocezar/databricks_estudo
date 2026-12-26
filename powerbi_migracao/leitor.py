@@ -751,7 +751,7 @@ def token_az(recurso: str) -> str | None:
         return None
     try:
         r = subprocess.run([az, "account", "get-access-token", "--resource", recurso, "--query", "accessToken", "-o", "tsv"],
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return (r.stdout.strip() or None) if r.returncode == 0 else None

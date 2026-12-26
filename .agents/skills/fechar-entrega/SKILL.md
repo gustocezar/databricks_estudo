@@ -8,6 +8,8 @@ argument-hint: nada, ou o assunto da mudança
      (.claude/skills/) recebem cópias geradas por governanca/portas.py. Não depende de plugin nem de hook instalado na máquina:
      o contrato está aqui e quem confere é o noturno/brief.py, que também roda no CI. -->
 
+**No Windows**, escreva `python` onde os comandos abaixo dizem `python3`, com o ambiente `.venv` ativo.
+
 Você terminou uma mudança neste repositório. Feche-a assim, nesta ordem.
 
 1. **CHANGELOG** ([docs/CHANGELOG.md](../../../docs/CHANGELOG.md)): uma entrada no topo do dia, pelo modelo do próprio

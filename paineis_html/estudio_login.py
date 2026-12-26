@@ -46,7 +46,7 @@ class CLI:
 
     def perfis(self) -> dict:
         """{perfil: endereço} da configuração desta máquina, sem usar a rede."""
-        r = subprocess.run(["databricks", "auth", "profiles", "--skip-validate", "-o", "json"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["databricks", "auth", "profiles", "--skip-validate", "-o", "json"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         return {p["name"]: p.get("host", "") for p in (json.loads(r.stdout or "{}").get("profiles") or [])}
 
     def entrar(self, host: str):

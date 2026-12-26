@@ -71,7 +71,7 @@ Feche o VS Code e abra por esta janela, com `code .`, para ele usar o mesmo Pyth
 
 Para terminar, apague o `teste_trava.txt` e confira com `git status` que nada mudou.
 
-**Se o agente falhar por causa de `python3`:** no Windows, o comando do ambiente é `python`. Diga isso a ele e anote: é um defeito nosso.
+**Se o agente falhar por causa de `python3`:** no Windows, o comando do ambiente é `python`. As skills dizem isso desde 25/12; se ele errar mesmo assim, avise e anote.
 
 ## 3 · Power BI com os números de verdade
 

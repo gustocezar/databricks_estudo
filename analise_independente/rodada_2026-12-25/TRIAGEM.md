@@ -12,5 +12,5 @@ em 25/12. Os casos estão em `powerbi_migracao/testes_revisao.py`, com dado fict
 | 5 | Layout aprova visual em branco e visual pendente | o visual em branco procede. O pendente já reprovava a homologação em outra etapa | os dois corrigidos. As caixas de filtro continuam fora da comparação por imagem: o controle é outro, de propósito |
 | 6 | `HASONEVALUE`, `SELECTEDVALUE` e `IFERROR` erram com vazio | procede, prioridade 1 | corrigido. `IFERROR` em volta de conta que esconde uma divisão fica pendente, com a orientação de usar `DIVIDE` |
 | 7 | `34,30 Mi` vira 34,3; número mal digitado derruba o comando | procede, prioridade 2: quase sempre reprovava sem explicar | corrigido: recusa com a explicação, nas duas planilhas |
-| 8 | Travas no Windows | `.PBIP` e a publicação com `$(cat ...)` procedem | os dois corrigidos. **Em aberto:** `python3` nas skills e na guarda, e a codificação das chamadas ao CLI. O roteiro do trabalho já contorna os dois (`python` e `PYTHONUTF8`) |
+| 8 | Travas no Windows | `.PBIP` e a publicação com `$(cat ...)` procedem | corrigidos, com o `python` nas skills e na guarda e o UTF-8 nas chamadas ao CLI de 13 arquivos. Falta provar no Windows |
 | 9 | Texto do conversor, listas de dado pessoal diferentes, documentação grande | melhoria, prioridade 3 | depois da v2.0.0; a parte do conversor não foi conferida a fundo |

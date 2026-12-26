@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 25/12/2026
 
+### Skills, guarda e chamadas ao CLI ficam prontas para o Windows
+- **O que mudou:** as 5 skills avisam que no Windows o comando é `python`; os lembretes da guarda usam o nome certo em cada sistema; as chamadas a programas externos de 13 arquivos leem UTF-8, sem depender da configuração da máquina.
+- **Por quê:** resto do achado 8 da revisão independente. No Windows, `python3` pode não existir e a saída com acento pode quebrar a leitura.
+- **Onde:** `.agents/skills/` e as cópias geradas, `governanca/guarda.py`, mais 9 scripts de `governanca/`, `governanca/conexao.py`, `paineis_html/estudio_login.py` e 2 de `powerbi_migracao/`.
+- **Alcance:** nenhuma trava da guarda mudou, só o texto dos lembretes.
+- **Conferência:** 68 de 68 testes sem rede; mutantes `guarda`, `conexao` e `portas` todos pegos.
+- **Não verificado:** Windows. Os scripts fora do caminho do Power BI e da fábrica não foram alterados.
+- **Docs atualizadas:** roteiro do trabalho · triagem da rodada · situação · inventário
+
 ### A migração do Power BI deixa de aprovar o que ninguém conferiu
 - **O que mudou:** corrigidos os achados 1 a 7 e parte do 8 da revisão independente. Pelo arquivo, cada valor de cada visual tem ao menos um ponto na planilha, e linha em branco impede o `HOMOLOGADO`; linha repetida e dois horários do mesmo dia reprovam; número abreviado ou mal digitado é recusado com a explicação; a regressão reprova a fórmula trocada sem pedido que deixou de calcular e a linha que some levando número de outra medida; medida que mostra CPF não vai ao HTML, e `recortes.json` sai do pacote; visual em branco não passa no layout; `HASONEVALUE`, `SELECTEDVALUE` e `IFERROR` tratam o vazio como o DAX; `.PBIP` em maiúsculas funciona; a publicação usa um arquivo, e não `$(cat ...)`.
 - **Por quê:** outra LLM reproduziu 7 aprovações ou resultados errados. As contraprovas se repetiram aqui.

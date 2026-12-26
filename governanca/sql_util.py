@@ -32,7 +32,7 @@ def executar(sql, catalogo=None, schema=None, espera=600):
         corpo.update({"catalog": catalogo, "schema": schema})
     for tentativa in range(4):
         out = subprocess.run(["databricks", "api", "post", "/api/2.0/sql/statements", "--profile", PERFIL, "--json", json.dumps(corpo)],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if out.stdout.strip():
             break
         msg = (out.stderr or "").strip()
@@ -46,7 +46,7 @@ def executar(sql, catalogo=None, schema=None, espera=600):
     while r.get("status", {}).get("state") in ("PENDING", "RUNNING") and time.time() - t0 < espera:
         time.sleep(3)
         o = subprocess.run(["databricks", "api", "get", f"/api/2.0/sql/statements/{r['statement_id']}", "--profile", PERFIL],
-                           capture_output=True, text=True).stdout
+                           capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
         if o.strip():
             r = json.loads(o)
     estado = r.get("status", {}).get("state", "FAILED")
@@ -72,7 +72,7 @@ def paginas(resultado):
     dados, prox = list(resultado.get("data_array") or []), resultado.get("next_chunk_internal_link")
     while prox:
         for tentativa in range(3):
-            o = subprocess.run(["databricks", "api", "get", prox, "--profile", PERFIL], capture_output=True, text=True)
+            o = subprocess.run(["databricks", "api", "get", prox, "--profile", PERFIL], capture_output=True, text=True, encoding="utf-8", errors="replace")
             if o.stdout.strip():
                 break
             time.sleep(3 * (tentativa + 1))

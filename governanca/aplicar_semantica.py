@@ -91,11 +91,11 @@ def paginar(caminho, chave, params=None):
 # ---------------------------------------------------------------------------------------------------- governed tags
 def garantir_tag_policy(tag_key, descricao):
     r = subprocess.run(["databricks", "tag-policies", "get-tag-policy", tag_key, "--profile", PERFIL, "-o", "json"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode == 0:
         return "existente"
     r = subprocess.run(["databricks", "tag-policies", "create-tag-policy", tag_key, "--description", descricao,
-                        "--profile", PERFIL, "-o", "json"], capture_output=True, text=True)
+                        "--profile", PERFIL, "-o", "json"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(f"tag policy {tag_key}: {r.stderr.strip()[:300]}")
     return "criada"
@@ -106,13 +106,13 @@ def garantir_valores_tag(tag_key, valores):
 
     Só acrescenta: a mesma tag (domain, data_owner...) serve a vários domínios, e um domínio não apaga o valor do outro."""
     r = subprocess.run(["databricks", "tag-policies", "get-tag-policy", tag_key, "--profile", PERFIL, "-o", "json"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     atuais = {v.get("name") for v in json.loads(r.stdout or "{}").get("values", [])}
     if set(valores) <= atuais:
         return "valores ok"
     corpo = {"tag_key": tag_key, "values": [{"name": v} for v in sorted(atuais | set(valores))]}
     r = subprocess.run(["databricks", "tag-policies", "update-tag-policy", tag_key, "values", "--json", json.dumps(corpo),
-                        "--profile", PERFIL, "-o", "json"], capture_output=True, text=True)
+                        "--profile", PERFIL, "-o", "json"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(f"valores da tag {tag_key}: {r.stderr.strip()[:300]}")
     return f"valores definidos {sorted(valores)}"

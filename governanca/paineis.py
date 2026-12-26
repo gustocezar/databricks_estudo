@@ -427,7 +427,7 @@ def _rel(p):
 
 # ------------------------------------------------------------------------------------------------ API do Lakeview
 def cli_json(*args):
-    out = subprocess.run(["databricks", *args, "--profile", PERFIL, "-o", "json"], capture_output=True, text=True)
+    out = subprocess.run(["databricks", *args, "--profile", PERFIL, "-o", "json"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode:
         return None, (out.stderr or out.stdout).strip().splitlines()[-1][:300] if (out.stderr or out.stdout).strip() else "falhou"
     return json.loads(out.stdout or "null"), ""

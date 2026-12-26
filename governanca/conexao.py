@@ -126,7 +126,7 @@ class Tarefas:
 def _rodar(cmd: list, prazo: float, folga: float = 0) -> tuple[int | None, str, str]:
     """(código, saída, erro) do CLI; código None: passou do prazo. Cancelar na tela encerra o comando na hora, ou depois da folga."""
     t, t0, pediu = atual(), time.monotonic(), None
-    with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
+    with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace") as p:
         try:
             while True:
                 try:
