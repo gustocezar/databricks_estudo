@@ -945,3 +945,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L167** O que não entrou na comparação precisa aparecer, senão o silêncio vira aprovação. Em 25/12, uma revisão independente mostrou relatório homologado com
   gráfico errado: a planilha só pedia cartões e alguns pontos, e ninguém dizia o que ficou de fora. O mesmo valia para a segunda linha de uma chave repetida e para a
   fórmula que deixou de calcular. **Faça assim:** o teste compara a lista do que foi conferido com a lista do que existe, e quem escreve o caso errado não é só quem escreveu o código.
+- **L168** Imitar outra máquina não prova que funciona nela. Em 26/12, a primeira rodada numa máquina Windows de verdade reprovou 10 dos 70 testes que passavam no Mac,
+  entre eles 3 das 6 checagens do `bootstrap.py conferir`: o caminho saía com barra invertida e não batia com o esperado, e um arquivo temporário ainda aberto não se lê
+  de novo. O mesmo defeito impediria abrir um `.pbix` de dentro de um `.zip`. **Faça assim:** caminho que se compara ou se grava usa `as_posix()`; arquivo temporário se
+  escreve, se fecha e só então se abre; e o CI roda também em Windows. (`.github/workflows/windows.yml`)

@@ -207,3 +207,4 @@ simples:
   L165: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_relacoes.py, trecho: "muitos para muitos: com tudo em Todos, o painel dá o mesmo total de sem filtro"}}
   L166: {parecidas: [], trava: {tipo: teste, arquivo: bootstrap.py, trecho: "o clone no Windows mantém o fim de linha, e as cópias das skills batem"}}
   L167: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_revisao.py, trecho: "todo valor de todo visual tem o que conferir, também o que não usa medida"}}
+  L168: {parecidas: [L166], trava: {tipo: teste, arquivo: powerbi_migracao/testes.py, trecho: ".pbix de dentro de um .zip abre de um arquivo já fechado, que some no fim (L168)"}}

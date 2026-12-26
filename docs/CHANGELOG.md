@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 26/12/2026
 
+### O CI roda também numa máquina Windows, e os erros que ela achou foram corrigidos
+- **O que mudou:** o CI ganhou uma etapa em Windows, no PowerShell, que ensaia o roteiro do teste no trabalho: prepara a máquina, roda as checagens do `bootstrap.py conferir` e os testes sem rede do CI, migra um relatório e muda, compara, aplica e desfaz uma mudança no Power BI, com dado fictício. Os erros achados foram corrigidos: caminho com barra invertida, arquivo temporário lido ainda aberto e caminho relativo entre dois discos.
+- **Por quê:** o projeto só tinha sido testado no Mac e no Linux. Na primeira rodada, 10 de 70 testes falharam. No trabalho, o `bootstrap.py conferir` teria reprovado 3 das 6 checagens, e um `.pbix` de dentro de um `.zip` não abriria.
+- **Onde:** `.github/workflows/windows.yml`, `governanca/testes_sem_rede.py` (novo; lê a lista do `ci.yml`), `powerbi_migracao/leitor.py` e `mudar.py`, `noturno/noturno.py`, `paineis_html/estudio_guia.py` e, em `governanca/`, `portas.py`, `regressao_ensaios.py`, `deriva_deploy.py`, `cenario.py`, `antes_depois.py`, `fabrica.py`, `modulos.py`, `paineis.py` e `tags_obrigatorias.py`.
+- **Alcance:** a etapa não usa segredo nem Databricks. O `mutantes.py checar` fica só no Linux. No Windows, o teste da permissão 600 do arquivo de perfil do loop não se aplica, porque lá não existe essa permissão.
+- **Conferência:** no GitHub Actions, com Windows e Python 3.12, a primeira rodada passou em 60 de 70, e a segunda, em 70 de 70, com as 6 checagens e os passos do Power BI; o `desfazer` devolveu o projeto igual ao original. No Mac, 70 de 70. O mutante do `.pbix` em arquivo aberto é pego.
+- **Não verificado:** Power BI Desktop, relatório e `.pbix` reais no Windows; Copilot no Windows; instalação pelo winget; máquina com os bloqueios da empresa.
+- **Docs atualizadas:** lições (L168) · 09 · situação · onde está · roteiro do trabalho · inventário
+
 ### Mutantes dos portões rodam em paralelo
 - **O que mudou:** `mutantes.py checar` divide os mutantes em lotes de 8 e roda até 6 lotes ao mesmo tempo, cada um na sua cópia do repositório. O julgamento e a ordem da saída são os mesmos.
 - **Por quê:** com 594 mutantes em fila, o comando levava quase 9 minutos, e era quase todo o tempo do `checar` do loop.

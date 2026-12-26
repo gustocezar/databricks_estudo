@@ -1,7 +1,7 @@
 # Roteiro do teste no trabalho
 
 > Para o dono rodar à mão, numa ida só, numa máquina com Windows. Etapa 4 do plano da versão madura; fecha a T1.2 e a T3.4 das
-> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 25/12/2026 (período, recortes, layout e planilha completa) e **ainda não rodado no Windows**: se um passo falhar, anote a mensagem e siga
+> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 25/12/2026 (período, recortes, layout e planilha completa) e **ainda não rodado na máquina da empresa** (desde 26/12, as partes 1, 3 e 3B passam num Windows do GitHub, só com dado fictício): se um passo falhar, anote a mensagem e siga
 > para a próxima parte. As partes 2, 3, 3B e 4 não dependem uma da outra.
 
 | Parte | O que prova | Usa o Databricks? |

@@ -177,9 +177,11 @@ def grandes(ok):
             aberto, tempfile.NamedTemporaryFile = tempfile.NamedTemporaryFile, None          # no Windows, a biblioteca não abre um arquivo que ainda está aberto aqui
             try:
                 lido_dos_bytes = L._abrir_pbixray(p.read_bytes())
+            except TypeError:
+                lido_dos_bytes = None
             finally:
                 tempfile.NamedTemporaryFile = aberto
-            ok(".pbix de dentro de um .zip abre de um arquivo já fechado, que some no fim (L168)", lido_dos_bytes["tabelas"] and usos[-1]["bytes"] == p.stat().st_size and not pathlib.Path(usos[-1]["caminho"]).exists())
+            ok(".pbix de dentro de um .zip abre de um arquivo já fechado, que some no fim (L168)", lido_dos_bytes and lido_dos_bytes["tabelas"] and usos[-1]["bytes"] == p.stat().st_size and not pathlib.Path(usos[-1]["caminho"]).exists())
             L.GRANDE = 10
             inv = L.ler(str(p))
             ok("modelo grande abre pelo disco, sem limite de tamanho", inv["modelo"]["tabelas"] and usos[-1]["disco"] and usos[-1]["fechou"])

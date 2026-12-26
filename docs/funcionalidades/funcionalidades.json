@@ -842,7 +842,7 @@
    "funcionalidade": "framework",
    "nome": "Framework para outra base",
    "origem": "09 · Preparar a máquina, `bootstrap.py` (19/12)",
-   "falta": "o [roteiro do teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), escrito e não rodado; os scripts de análise noutro workspace, com `POS_VENDA_PERFIL` e `POS_VENDA_WAREHOUSE`; Windows de verdade, Linux e rede que bloqueia o PyPI; a instalação das ferramentas pelo Homebrew e pelo winget",
+   "falta": "o [roteiro do teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), escrito e não rodado; os scripts de análise noutro workspace, com `POS_VENDA_PERFIL` e `POS_VENDA_WAREHOUSE`; o Windows da empresa, com os bloqueios dela, Linux e rede que bloqueia o PyPI; a instalação das ferramentas pelo Homebrew e pelo winget",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
