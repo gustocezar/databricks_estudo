@@ -28,3 +28,11 @@ O revisor confirmou as 8 correções no `b105151` e achou 5 brechas novas ([REAV
 | R5 | A tela recusa `vazio` quando o Databricks tem número | procede, prioridade 2 | corrigido, também no `RECORTES.csv` |
 
 O achado 8, citado lá como aberto, já tinha sido corrigido no `578fd27`.
+
+## Segunda reavaliação
+
+O revisor confirmou R1 a R5 e o achado 8 no `0a2a7e0` e aprovou a versão para o teste no trabalho ([REAVALIACAO_2.md](REAVALIACAO_2.md)). Sobrou um achado, repetido aqui e corrigido com o sim do dono.
+
+| # | Achado | Conclusão | Situação |
+|---|---|---|---|
+| R6 | `lojas[DOC]` não é reconhecida como `Lojas[Doc]`, que vem de CPF | procede, prioridade 1. Valia também para o código de cliente e para a coluna calculada | corrigido. Ao corrigir, apareceu outra forma, a coluna sem a tabela na frente (`MAXX(Lojas, [Doc])`), também fechada |

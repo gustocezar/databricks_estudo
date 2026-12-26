@@ -542,10 +542,12 @@ class Plano:
         """De onde a coluna do modelo vem: o nome na tabela de origem, antes do renome da carga, no SQL próprio (`cpf AS codigo`) e, na
         coluna calculada, as colunas que a fórmula lê."""
         visto = visto if visto is not None else set()
+        tabela = _escrito(self.m["tabelas"], tabela)      # o DAX não diferencia maiúsculas: lojas[DOC] é Lojas[Doc]
+        t = self.m["tabelas"].get(tabela, {})
+        coluna = _escrito(t.get("colunas", {}), coluna)
         if (tabela, coluna) in visto:
             return []
         visto.add((tabela, coluna))
-        t = self.m["tabelas"].get(tabela, {})
         c = t.get("colunas", {}).get(coluna) or {}
         if c.get("dax"):
             lidas = [(a or b or tabela, y.replace("]]", "]")) for a, b, y in re.findall(r"(?:'([^']+)'|(\w+))?\s*\[((?:[^\]]|\]\])+)\]", c["dax"])]
@@ -601,6 +603,13 @@ def _apelidado(sql, nome) -> list[str]:
 
 
 CONTA = re.compile(r"^(qtde?|quantidade|total|contagem|num|numero)_(de_)?|_(in)?valid[oa]s?$|_ausentes?$|_faltantes?$|_duplicad[oa]s?$|_vazi[oa]s?$|_preenchid[oa]s?$", re.I)
+
+
+def _escrito(nomes, nome):
+    """O nome como o modelo o escreve; o próprio, se o modelo não o tem."""
+    return nome if nome in nomes else next((n for n in nomes if n.lower() == (nome or "").lower()), nome)
+
+
 NAO_MOSTRA = {"COUNT", "COUNTA", "COUNTX", "COUNTAX", "COUNTROWS", "COUNTBLANK", "DISTINCTCOUNT", "DISTINCTCOUNTNOBLANK", "HASONEVALUE", "HASONEFILTER", "ISBLANK", "ISEMPTY", "ISFILTERED", "ISCROSSFILTERED",
               "ISINSCOPE", "CONTAINS", "CONTAINSSTRING", "LEN", "RANKX"}
 
@@ -612,7 +621,7 @@ def _mostra(modelo, e, alvo, var=None, visto=()) -> bool:
     if not isinstance(e, tuple) or not e:
         return isinstance(e, list) and vai(*e)
     if e[0] == "col":
-        if (e[1], e[2]) in alvo or e[1] is None and any(y == e[2] for _, y in alvo):
+        if (e[1], e[2]) in alvo or e[1] is None and any(y.lower() == e[2].lower() for _, y in alvo):
             return True
         med = next((x["medidas"][n] for x in modelo["tabelas"].values() for n in x["medidas"] if n.lower() == e[2].lower()), None)
         if not med or e[2].lower() in visto:
@@ -672,6 +681,8 @@ def dependencias(modelo: dict, medida: str, visto=None, trocado=False) -> dict:
                     for k, x in (("tabelas", e[1]), ("colunas", f"{e[1]}[{e[2]}]")):
                         if x not in out[k]:
                             out[k].append(x)
+                elif trocado:                  # MAXX(Lojas, [Doc]): sem a tabela na frente, pode ser de qualquer uma que tenha a coluna
+                    out["colunas"] += [x for x in (f"{t}[{n}]" for t, v in modelo["tabelas"].items() for n in v["colunas"] if n.lower() == e[2].lower()) if x not in out["colunas"]]
                 return
             if len(e) == 2 and e[0] in ("tab", "nome") and e[1] in modelo["tabelas"] and e[1] not in out["tabelas"]:
                 out["tabelas"].append(e[1])

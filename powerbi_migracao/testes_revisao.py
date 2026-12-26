@@ -179,6 +179,12 @@ def testar() -> list[str]:
     ok("código de cliente pequeno não vai, também aninhado ou numa variável", not any(leva(n, "48291") for n in ("Codigo", "Aninhada", "Variavel")))
     ok("contar clientes e somar por cliente continuam indo", leva("Quantos", "48291") and not Q._mostra(inv["modelo"], ("col", None, "Por pessoa"), {("Lojas", "cliente_id")}) and leva("Tem um", "34300000"))
 
+    cols["Cod"] = novo("int64", fonte="cliente_id")
+    cols["calc"] = novo("string", dax="lojas[DOC]")
+    escritas = {"Outra coluna": "MAX(Lojas[DOC])", "Outra tabela": "MAX(lojas[Doc])", "As duas": "MAX('LOJAS'[doc])", "Pela calculada": "MAX(Lojas[calc])", "Sem tabela": "MAXX(Lojas, [doc])"}
+    for n, f in {**escritas, "Id": "MAX(lojas[COD])", "Id sem tabela": "MAXX(Lojas, [COD])"}.items():
+        meds[n] = {"dax": f, "formato": None, "descricao": "", "oculta": False}
+    ok("coluna de CPF renomeada é achada com qualquer escrita, também sem a tabela na frente", not any(leva(n, "123.456.789-00") for n in escritas) and not leva("Id", "48291") and not leva("Id sem tabela", "48291"))
     cols["cpf_invalido"] = novo("int64", fonte="cpf_invalido")
     meds["Avisos"] = {"dax": "SUM(Lojas[cpf_invalido])", "formato": None, "descricao": "", "oculta": False}
     ok("somar a marca de CPF inválido continua indo, mas o número de um documento ou um texto não", leva("Avisos", "37") and not leva("Avisos", "12345678901") and not leva("Avisos", "123.456.789-00"))

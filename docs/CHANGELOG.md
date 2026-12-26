@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 25/12/2026
 
+### Dado pessoal renomeado é achado com qualquer escrita na fórmula
+- **O que mudou:** a trava do HTML reconhece a coluna que vem de dado pessoal mesmo quando a fórmula a escreve com outras maiúsculas (`lojas[DOC]`) ou sem a tabela na frente (`[Doc]`).
+- **Por quê:** achado R6 da segunda reavaliação independente, que aprovou a versão para o teste no trabalho. A forma sem a tabela apareceu ao corrigir.
+- **Onde:** `powerbi_migracao/desenho.py`, `powerbi_migracao/testes_revisao.py`, `governanca/mutantes.py` e `analise_independente/rodada_2026-12-25/`.
+- **Conferência:** 68 de 68 testes sem rede; `testes_revisao.py` 48/48; mutantes `revisao_*` 38 de 38; os 2 relatórios do projeto com dado fictício, sem nenhum visual barrado.
+- **Não verificado:** relatório real, Power BI de verdade e Windows.
+- **Docs atualizadas:** segunda reavaliação e triagem da rodada · 09 · inventário
+
 ### Contagem de CPF inválido volta a aparecer no HTML da migração
 - **O que mudou:** somar uma marca ou quantidade, como `cpf_invalido` ou `qtd_email`, não conta mais como mostrar dado pessoal. Texto e número do tamanho de um documento continuam barrados.
 - **Por quê:** a trava fechada mais cedo neste dia ficou larga demais. O ensaio do roteiro do trabalho num clone limpo mostrou um gráfico de avisos de qualidade fora do HTML.

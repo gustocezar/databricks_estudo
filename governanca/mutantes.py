@@ -515,6 +515,8 @@ PORTOES = {
         ("renome-na-carga", '.get("renomes", {}).get(f or coluna, f)', '.get("renomes", {}).get("", f)', "CPF renomeado na carga vai ao HTML"),
         ("variavel", "return bool(var.get(e[1].upper()))", "return False", "código de cliente numa variável vai ao HTML"),
         ("conta-como-pessoa", "        if n in NAO_MOSTRA:\n", "        if False:\n", "contar clientes passa a ser barrado"),
+        ("outra-escrita", 'next((n for n in nomes if n.lower() == (nome or "").lower()), nome)', "nome", "lojas[DOC] esconde que a coluna vem de CPF"),
+        ("sem-tabela", "                elif trocado: ", "                elif False: ", "MAXX(Lojas, [Doc]) leva o CPF ao HTML"),
         ("marca-como-pessoa", "contas = {x for x in alvo if self._so_conta(*x)}", "contas = set()", "somar avisos de CPF inválido passa a ser barrado"),
         ("documento-na-marca", '("documento" if _mostra(self.m, eu, contas) else False)', "False", "o CPF inválido, guardado como número, vai ao HTML"),
         ("filtro-salvo", 'if any(map(M.pessoal, e.get("campos", []))) else so', "if False else so", "o CPF do filtro salvo vai ao HTML"),
