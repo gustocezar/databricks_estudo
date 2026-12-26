@@ -1,0 +1,87 @@
+# O roteiro do teste no trabalho (specs/harness/ROTEIRO_TRABALHO.md) ensaiado numa máquina Windows limpa, no PowerShell.
+# Sem segredo, sem Databricks e só com dado fictício. Não prova o Power BI Desktop, um relatório real nem os bloqueios da empresa.
+name: windows
+
+on:
+  push:
+    branches: [main, teste-windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  roteiro:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Sem PYTHONUTF8 aqui, de propósito: no roteiro, ele só entra depois destes comandos.
+      - name: Parte 1, preparar a máquina
+        run: |
+          py --version
+          py bootstrap.py instalar --bibliotecas
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Parte 1, cada conferência do bootstrap
+        if: ${{ !cancelled() }}
+        # O `conferir` inteiro também cobra o Databricks CLI, que esta máquina não tem: aqui valem só as checagens.
+        run: |
+          py -c "import bootstrap as b, sys; sys.stdout.reconfigure(encoding='utf-8'); sys.exit(b.conferir(itens=[]))"
+          exit $LASTEXITCODE
+      - name: Parte 3, migrar um relatório com dado fictício
+        if: ${{ !cancelled() }}
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          $env:PYTHONUTF8 = "1"
+          $PSNativeCommandUseErrorActionPreference = $true
+          python powerbi_migracao/migrar.py tudo paineis_financeiros\powerbi\projeto\pos_venda_negocio.pbip --nome ensaio
+          python powerbi_migracao/migrar.py ficticio ensaio
+          python powerbi_migracao/migrar.py layout ensaio --ficticio
+      - name: Parte 3B, mudar o Power BI por código e desfazer
+        if: ${{ !cancelled() }}
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          $env:PYTHONUTF8 = "1"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $copia = "$env:RUNNER_TEMP\copia_pbi"
+          Copy-Item -Recurse paineis_financeiros\powerbi\projeto $copia
+          python powerbi_migracao/mudar.py ver $copia
+          python powerbi_migracao/mudar.py propor $copia powerbi_migracao\exemplo_mudanca\pedido.yml --nome teste
+          python powerbi_migracao/mudar.py regressao teste
+          python powerbi_migracao/mudar.py aplicar teste --aprovado-por "ensaio"
+          python powerbi_migracao/mudar.py desfazer teste
+          git diff --no-index --quiet paineis_financeiros\powerbi\projeto $copia   # desfazer devolve o projeto byte a byte
+          git diff --exit-code   # e nada do repositório mudou
+
+  testes:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Sem PYTHONUTF8 aqui, de propósito: no roteiro, ele só entra depois destes comandos.
+      - name: Parte 1, preparar a máquina
+        run: |
+          py --version
+          py bootstrap.py instalar --bibliotecas
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Testes sem rede do CI
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          python governanca/testes_sem_rede.py
+          exit $LASTEXITCODE

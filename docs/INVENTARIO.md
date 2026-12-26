@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 26/12/2026 01:11. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 26/12/2026 09:14. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -113,6 +113,7 @@
 | `governanca` | `schema_drift.py` | Schema drift: o que mudou no layout das tabelas e visões de um dia para o outro (direcionamento da diretoria de dados). |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |
+| `governanca` | `testes_sem_rede.py` | Roda, em paralelo, os mesmos testes sem rede do CI (`.github/workflows/ci.yml`), em qualquer sistema. Sem cota. |
 | `governanca` | `workflows.py` | Segurança do CI: regras dos workflows do GitHub (`.github/workflows/*.yml`) e tokens em qualquer arquivo do Git. |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
 | `noturno` | `brief.py` | Outcome Brief do relatório noturno: o fecho que separa o que foi provado do que foi só relatado. |
@@ -254,10 +255,10 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | STOPPED |
-| fabrica-dge-portal-dev | ACTIVE |
+| dqx-studio | ACTIVE |
+| fabrica-dge-portal-dev | STOPPED |
 | painel-carteira | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 16/12/2026 15:51: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 26/12/2026 09:12: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
