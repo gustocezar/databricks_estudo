@@ -661,10 +661,13 @@ def _abrir_pbixray(origem, ler=None) -> dict:
         raise Erro("Para ler o modelo de um .pbix é preciso a biblioteca pbixray (MIT): rode `python3 bootstrap.py instalar`, ou o comando com `uv run --with pbixray --with pyyaml python …` "
                    "ou salve o relatório como modelo (.pbit) no Power BI Desktop, que dispensa a biblioteca.")
     if isinstance(origem, bytes):
-        with tempfile.NamedTemporaryFile(suffix=".pbix") as f:
-            f.write(origem)
-            f.flush()
-            return (ler or ler_pbixray)(PBIXRay(f.name))
+        with tempfile.TemporaryDirectory(prefix="pbix_", ignore_cleanup_errors=True) as pasta:
+            f = pathlib.Path(pasta) / "r.pbix"
+            f.write_bytes(origem)              # escreve e fecha: no Windows, a biblioteca não abre um arquivo ainda aberto aqui
+            try:
+                return (ler or ler_pbixray)(PBIXRay(str(f)))
+            finally:
+                gc.collect()                   # solta o arquivo, senão a pasta não some no Windows
     with zipfile.ZipFile(origem) as z:
         tamanho = z.getinfo("DataModel").compress_size
     return _abrir_grande(PBIXRay, origem, tamanho, ler) if tamanho > GRANDE else (ler or ler_pbixray)(PBIXRay(str(origem)))

@@ -33,7 +33,7 @@ def bundles():
     """(pasta, nome) de cada bundle do repositório."""
     out = []
     for f in git("ls-files", "*databricks.yml").stdout.split():
-        pasta = str(Path(f).parent)
+        pasta = Path(f).parent.as_posix()
         linhas = (RAIZ / f).read_text(encoding="utf-8").splitlines()
         i = linhas.index("bundle:")
         nome = linhas[i + 1].split(":", 1)[1].strip()
@@ -118,7 +118,7 @@ def roda_no_workspace(rel, citados_bundle=frozenset()):
 
 def executaveis(pasta):
     """Arquivos do bundle (relativos à pasta) que rodam no workspace, lidos do Git."""
-    todos = [str(Path(a).relative_to(pasta)) for a in git("ls-files", "-z", pasta).stdout.split("\0") if a]
+    todos = [Path(a).relative_to(pasta).as_posix() for a in git("ls-files", "-z", pasta).stdout.split("\0") if a]
     yamls = [(RAIZ / pasta / r).read_text(encoding="utf-8") for r in todos
              if r == "databricks.yml" or (r.startswith("resources/") and r.endswith((".yml", ".yaml")))]
     cit = citados(yamls)

@@ -266,7 +266,7 @@ def provas_ausentes(resultado, pasta):
 def status(pasta, gates=None):
     pasta = pathlib.Path(pasta)
     gates = gates if gates is not None else gates_do_spec()
-    base = {"pasta": str(pasta.relative_to(RAIZ)) if pasta.is_absolute() and RAIZ in pasta.parents else str(pasta)}
+    base = {"pasta": pasta.relative_to(RAIZ).as_posix() if pasta.is_absolute() and RAIZ in pasta.parents else str(pasta)}
     arquivada = pasta / "ARQUIVADA.md"
     if arquivada.exists():   # decisão do dono: a base parou de propósito (o motivo fica no arquivo)
         linhas = [l.strip() for l in arquivada.read_text(encoding="utf-8").splitlines()]

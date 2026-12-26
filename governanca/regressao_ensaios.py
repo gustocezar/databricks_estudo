@@ -127,7 +127,7 @@ def desfecho(rc, saida):
 
 
 def ensaios():
-    return sorted(str(p.relative_to(PASTA)) for p in PASTA.glob("*/*.py"))
+    return sorted(p.relative_to(PASTA).as_posix() for p in PASTA.glob("*/*.py"))
 
 
 def _guarda_main(no):
@@ -254,10 +254,11 @@ def cenarios(caminho):
 
 
 def _cenarios_em_processo(rel):
-    with tempfile.NamedTemporaryFile("r", suffix=".json") as saida:
-        r = subprocess.run([sys.executable, "-B", __file__, "_cenarios", str(PASTA / rel), saida.name], cwd=RAIZ,
+    with tempfile.TemporaryDirectory() as tmp:      # arquivo temporário aberto não se relê no Windows
+        saida = Path(tmp) / "saida.json"
+        r = subprocess.run([sys.executable, "-B", __file__, "_cenarios", str(PASTA / rel), str(saida)], cwd=RAIZ,
                            capture_output=True, text=True, timeout=300)
-        texto = Path(saida.name).read_text(encoding="utf-8")
+        texto = saida.read_text(encoding="utf-8") if saida.exists() else ""
     if texto:
         return json.loads(texto)
     ultima = (r.stderr.strip().splitlines() or ["sem saída"])[-1]
@@ -310,10 +311,10 @@ def _cenarios_de_texto(texto):
     with tempfile.TemporaryDirectory() as tmp:
         arq = Path(tmp) / "ensaio.py"
         arq.write_text(texto, encoding="utf-8")
-        with tempfile.NamedTemporaryFile("r", suffix=".json") as saida:
-            subprocess.run([sys.executable, "-B", __file__, "_cenarios", str(arq), saida.name], capture_output=True,
-                           timeout=60)
-            return json.loads(Path(saida.name).read_text(encoding="utf-8") or "{}")
+        saida = Path(tmp) / "saida.json"
+        subprocess.run([sys.executable, "-B", __file__, "_cenarios", str(arq), str(saida)], capture_output=True,
+                       timeout=60)
+        return json.loads(saida.read_text(encoding="utf-8") if saida.exists() else "{}")
 
 
 def testar():

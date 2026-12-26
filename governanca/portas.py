@@ -41,7 +41,7 @@ def esperado(raiz=RAIZ):
     fonte = raiz / FONTE
     for skill in sorted(p for p in fonte.iterdir() if p.is_dir()) if fonte.exists() else []:
         for arq in sorted(a for a in skill.rglob("*") if a.is_file()):
-            rel = arq.relative_to(fonte)
+            rel = arq.relative_to(fonte).as_posix()   # no Windows, a barra invertida não bate com a fonte
             dado = arq.read_bytes()
             if arq.name == "SKILL.md":
                 dado = _marcar(dado.decode("utf-8"), f"{FONTE}/{rel}").encode("utf-8")
@@ -51,7 +51,7 @@ def esperado(raiz=RAIZ):
 
 
 def _atuais(raiz):
-    return {str(a.relative_to(raiz)): a for d in COPIAS.values() if (raiz / d).exists()
+    return {a.relative_to(raiz).as_posix(): a for d in COPIAS.values() if (raiz / d).exists()
             for a in sorted((raiz / d).rglob("*")) if a.is_file() and a.name != ".DS_Store"}
 
 

@@ -152,7 +152,7 @@ def grandes(ok):
 
         def __init__(self, caminho, on_disk=False, temp_dir=None):
             self.tmschema_columns = colunas
-            usos.append({"disco": on_disk, "pasta": temp_dir, "fechou": False})
+            usos.append({"disco": on_disk, "pasta": temp_dir, "fechou": False, "caminho": caminho, "bytes": pathlib.Path(caminho).stat().st_size})
             if temp_dir:
                 (pathlib.Path(temp_dir) / "x.pbixray").write_bytes(b"dado descompactado")
             if Falso.falha:
@@ -174,6 +174,12 @@ def grandes(ok):
         sys.modules["pbixray"] = types.SimpleNamespace(PBIXRay=Falso)
         try:
             ok("modelo pequeno abre na memória, como antes", L.ler(str(p))["modelo"]["tabelas"] and not usos[-1]["disco"])
+            aberto, tempfile.NamedTemporaryFile = tempfile.NamedTemporaryFile, None          # no Windows, a biblioteca não abre um arquivo que ainda está aberto aqui
+            try:
+                lido_dos_bytes = L._abrir_pbixray(p.read_bytes())
+            finally:
+                tempfile.NamedTemporaryFile = aberto
+            ok(".pbix de dentro de um .zip abre de um arquivo já fechado, que some no fim (L168)", lido_dos_bytes["tabelas"] and usos[-1]["bytes"] == p.stat().st_size and not pathlib.Path(usos[-1]["caminho"]).exists())
             L.GRANDE = 10
             inv = L.ler(str(p))
             ok("modelo grande abre pelo disco, sem limite de tamanho", inv["modelo"]["tabelas"] and usos[-1]["disco"] and usos[-1]["fechou"])

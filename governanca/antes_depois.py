@@ -63,7 +63,7 @@ def _n(x):
 
 def linhas(specs, codigo):
     """Devolve as linhas da comparação: dimensão, antes, depois e o arquivo de cada lado (relativo à raiz)."""
-    rel = lambda p: str(p.relative_to(RAIZ)) if p.is_absolute() and RAIZ in p.parents else str(p)
+    rel = lambda p: p.relative_to(RAIZ).as_posix() if p.is_absolute() and RAIZ in p.parents else str(p)
     desc = _ler(specs, "descoberta.json")
     lin = _ler(specs, "linhagem.json")
     aud = _ler(specs, "auditoria_metadados.json")

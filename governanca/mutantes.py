@@ -660,6 +660,7 @@ PORTOES = {
     ]),
     "leitor": ("powerbi_migracao/leitor.py", [
         ("grande-na-memoria", "if tamanho > GRANDE else", "if False else", "modelo de vários GB enche a memória da máquina"),
+        ("pbix-em-arquivo-aberto", "        with tempfile.TemporaryDirectory(prefix=\"pbix_\", ignore_cleanup_errors=True) as pasta:\n            f = pathlib.Path(pasta) / \"r.pbix\"\n", "        with tempfile.NamedTemporaryFile(suffix=\".pbix\") as t:\n            f = pathlib.Path(t.name)\n", "no Windows, o .pbix de dentro de um .zip não abre"),
         ("sem-conferir-espaco", "    if livre < preciso:", "    if False:", "o modelo descompactado enche o disco"),
         ("temporario-esquecido", "on_disk=True, temp_dir=pasta)", "on_disk=True, temp_dir=tempfile.mkdtemp())", "sobra no disco uma cópia dos dados do relatório"),
         ("erro-com-dado", 'abrir: {type(e).__name__}"', 'abrir: {e}"', "o texto do erro da biblioteca leva dado para a tela"),

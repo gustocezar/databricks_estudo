@@ -130,7 +130,7 @@ def carregar(pasta: pathlib.Path) -> dict[str, bytes]:
 
 def pendentes(pasta):
     """O arquivo fica em .pbi/, que o resto do código não lê."""
-    return sorted(str(p.relative_to(pasta)) for p in pathlib.Path(pasta).rglob("unappliedChanges.json"))
+    return sorted(p.relative_to(pasta).as_posix() for p in pathlib.Path(pasta).rglob("unappliedChanges.json"))
 
 
 def barrar_pendentes(pasta):

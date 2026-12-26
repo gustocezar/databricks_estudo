@@ -333,7 +333,7 @@ def doc_avaliacao(mods, res, ev, so_nucleo, nome):
 
 def _rel(p):
     p = pathlib.Path(p).resolve()
-    return str(p.relative_to(RAIZ)) if RAIZ in p.parents else str(p)
+    return p.relative_to(RAIZ).as_posix() if RAIZ in p.parents else str(p)
 
 
 # ---------------------------------------------------------------------------------------------------------- planejar

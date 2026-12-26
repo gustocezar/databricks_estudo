@@ -288,7 +288,7 @@ def baixar_bytes(url):
 
 def do_home(p):
     try:
-        return "~/" + str(pathlib.Path(p).relative_to(pathlib.Path.home()))
+        return "~/" + pathlib.Path(p).relative_to(pathlib.Path.home()).as_posix()
     except ValueError:
         return str(p)
 
@@ -454,7 +454,7 @@ def testar_nuvem():
         casos.append(("perfil criado uma vez, sem mexer no que existia",
                       primeira and not segunda and texto.startswith("[DEFAULT]") and texto.count(f"[{PERFIL}]") == 1
                       and "host  = https://exemplo.cloud.databricks.com\n" in texto))
-        casos.append(("arquivo do perfil só do usuário (600)", (cfg.stat().st_mode & 0o777) == 0o600))
+        casos.append(("arquivo do perfil só do usuário (600)", os.name == "nt" or (cfg.stat().st_mode & 0o777) == 0o600))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)

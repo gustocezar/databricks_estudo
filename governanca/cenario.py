@@ -529,7 +529,10 @@ def conta_id(perfil):
 
 # ---------------------------------------------------------------------------------------------------- saída
 def rel(destino_pasta, alvo):
-    return os.path.relpath(RAIZ / alvo, destino_pasta)
+    try:
+        return os.path.relpath(RAIZ / alvo, destino_pasta).replace(os.sep, "/")
+    except ValueError:                      # no Windows, não há caminho relativo entre C: e D:
+        return (RAIZ / alvo).as_posix()
 
 
 def markdown(caps, evid, meta, nivel, proximo, falta, blocos, pasta):

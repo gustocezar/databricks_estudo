@@ -403,7 +403,7 @@ def registro(raiz=RAIZ):
         for chave, d in painels.items():
             arq = (yml.parent / d["file_path"]).resolve()
             itens.append({"chave": chave, "nome": d.get("display_name", chave), "arquivo": arq,
-                          "bundle": str(yml.relative_to(raiz)),
+                          "bundle": yml.relative_to(raiz).as_posix(),
                           "catalogo": _resolver(d.get("dataset_catalog"), var),
                           "schema": _resolver(d.get("dataset_schema"), var),
                           "warehouse": _resolver(d.get("warehouse_id"), var),
@@ -420,7 +420,7 @@ def _filtrar(itens, filtro):
 
 def _rel(p):
     try:
-        return str(pathlib.Path(p).resolve().relative_to(RAIZ))
+        return pathlib.Path(p).resolve().relative_to(RAIZ).as_posix()
     except ValueError:
         return pathlib.Path(p).name
 

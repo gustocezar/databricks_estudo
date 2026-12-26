@@ -323,7 +323,7 @@ def testar(caso):
             y = propor({"projeto": e["projeto"], "acao": "alterar", "nome": "Total vendido", "formula": "SUM ( Vendas[valor] ) * 2", "motivo": "teste"})
             caso("mudar: o projeto convertido segue o mesmo caminho até o fim", aplicar({"nome": y["nome"], "por": "Maria", "ciente": True})["aprovacao"]["por"] == "Maria" and (not tem or y["regressao"]["visuais"] == 1))
             v2 = ver({"projeto": str(pbit)})
-            caso("mudar: o caminho de um .pbit também converte, sem escrever por cima do que já existe", v2["projeto"].endswith("vendas_de_teste_2/projeto") and pbit.read_bytes() == bruto)
+            caso("mudar: o caminho de um .pbit também converte, sem escrever por cima do que já existe", pathlib.Path(v2["projeto"]).parts[-2:] == ("vendas_de_teste_2", "projeto") and pbit.read_bytes() == bruto)
             magro = TC.pacote(t / "magro.pbix", modelo=None).read_bytes()
             caso("mudar: relatório sem modelo, arquivo cortado e tipo errado são recusados com o que fazer", "Peça ao dono" in recusa(enviar, io.BytesIO(magro), len(magro), ".pbix", "magro.pbix") and "interrompido" in recusa(enviar, io.BytesIO(b"x"), 9, ".pbix", "a")
                  and "Envie" in recusa(enviar, io.BytesIO(b"x"), 1, ".zip", "a") and not (C.PROJETOS / "magro").exists())
