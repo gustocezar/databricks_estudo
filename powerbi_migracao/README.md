@@ -366,8 +366,9 @@ ele não escreve nenhuma). As mesmas classes valem no `linhagem_base.py comparar
   passo. Até lá, o `ficticio` mostra o relatório com dado inventado.
 - O HTML aplica um filtro por vez. O período salvo no filtro de datas do original entra fixo e aparece na tela; no React e no
   AI/BI, o painel abre nele e dá para mudar. Período relativo a hoje fica pendente até alguém escrever as datas em
-  `decisoes.yml` (`filtros`, com `de` e `ate`). No HTML, coluna com nome de dado pessoal fica de fora. A
-  trava usa o nome da coluna, então confira antes de enviar o arquivo a alguém.
+  `decisoes.yml` (`filtros`, com `de` e `ate`). No HTML, coluna com nome de dado pessoal fica de fora (nome de cliente ou
+  de corretor, documento, contato, endereço, CEP; a regra é de `governanca/padroes_pii.py`). A trava usa o nome da coluna e o da tabela: um nome que não avisa, como
+  `campo_1`, passa. Confira antes de enviar o arquivo a alguém. Se no original cada pessoa via só a sua parte, o HTML avisa que quem abre vê tudo.
 - Nada é publicado: `publicar` só mostra o comando.
 
 ## Outras formas de fazer

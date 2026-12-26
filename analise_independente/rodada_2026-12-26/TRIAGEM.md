@@ -1,0 +1,21 @@
+# Triagem da rodada de 26/12/2026
+
+As contraprovas A1, A2 e A3 foram repetidas aqui, no mesmo commit (`3b57c19`, a v1.18.0), com o mesmo resultado. O dono autorizou a correção no mesmo dia.
+
+| # | Achado | Conclusão | Situação |
+|---|---|---|---|
+| A1 | Dois relatórios do lote com o mesmo apelido: um escreve por cima do outro | procede, prioridade 1 | corrigido: os apelidos que ficariam iguais ganham um código tirado do nome inteiro, e o lote para se ainda houver repetição. O `.PBIP` em maiúsculas entra no lote |
+| A2 | `mudar.py aplicar` aceita o agente e a regressão reprovada; recusa `.PBIP` | procede, prioridade 1 | corrigido: a regressão é refeita na hora; reprovada, não entra; incompleta, só com `--ciente`. A leitura da migração também falhava com `.PBIP`, e foi corrigida |
+| A2, item 4 | Falha no meio da gravação deixa o projeto pela metade | procede; o revisor só leu no código, e aqui foi reproduzido com a gravação simulada | corrigido: ou entra tudo, ou o projeto volta ao que era |
+| A3 | Nome de cliente e CEP passam no HTML da migração e no H06 | procede, prioridade 1. Era conhecido como melhoria (achado 9 de 25/12) e foi adiado por engano: a prioridade estava errada | corrigido **de outro jeito**, explicado abaixo |
+| A4 | O HTML não avisa que o filtro por pessoa do Power BI não veio | procede, prioridade 3 | corrigido: aviso no alto do arquivo |
+| A4 | `CONVERSAO.md` não diz o que a conversão confere; CHANGELOG grande | melhoria | depois da v2.0.0 |
+
+## Por que o A3 não seguiu a sugestão
+
+O revisor sugeriu usar `padroes_pii.sugere_dado_pessoal` em toda parte. Ela responde a outra pergunta (que coluna do catálogo merece a tag) e, sozinha, abriria
+outro buraco: não reconhece `cliente_id`, `cnpj`, `nascimento` nem `segurado`, e barraria `loja_nome`, `canal_nome` e `receptor_id` (que contém "cep"). O mesmo módulo ganhou
+`identifica_pessoa`, usada pela migração, pelo painel HTML e pelo estúdio. Um teste confere que o que a auditoria marca nos contratos também é barrado na saída. As
+listas da descoberta da base e da linhagem continuam próprias: são mais largas e não geram arquivo.
+
+Um detalhe do relatório não procede: `homologar.py` tinha a trava do agente, mas com uma lista própria, e não com `NAO_ASSINA`. Hoje todos usam `governanca/aprovador.py`.

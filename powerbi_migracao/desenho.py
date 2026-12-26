@@ -555,7 +555,9 @@ class Plano:
         f = c.get("fonte")
         f = (t.get("origem") or {}).get("renomes", {}).get(f or coluna, f)
         sql = self.fontes.get(tabela) or (t.get("origem") or {}).get("sql") or ""
-        return [x for x in (f, *(a for n in {coluna, f} - {None} for a in _apelidado(sql, n))) if x]
+        from migrar import padroes_pii                     # o migrar põe governanca/ no caminho
+        dono = [f"{tabela} {coluna}"] if not padroes_pii.identifica_pessoa(coluna) and padroes_pii.identifica_pessoa(coluna, tabela) else []      # Clientes[Nome]: quem avisa é a tabela
+        return [x for x in (f, *(a for n in {coluna, f} - {None} for a in _apelidado(sql, n)), *dono) if x]
 
     def _do_sql(self, r) -> dict:
         """O visual com SQL próprio não passa pelo modelo: o que ele mostra se lê no próprio SQL."""
@@ -752,6 +754,9 @@ desenhar();
 """
 
 
+POR_PESSOA = '<span class="aviso" role="note">No Power BI, cada pessoa via só a sua parte. Neste arquivo, quem abre vê tudo: confira antes de enviar.</span>'
+
+
 def html(plano: dict, dados: dict) -> str:
     t, ficticio = plano["tema"], dados.get("ficticio")
     fontes = "".join(f"<details><summary><b>{_esc(n)}</b></summary><pre>{_esc(d['sql_html'])}</pre></details>" for n, d in plano["datasets"].items())
@@ -770,7 +775,7 @@ header{{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}}h1{{font-
 #area{{overflow-x:auto}}footer{{margin-top:20px;font-size:12px}}footer details{{margin:6px 0}}footer pre{{white-space:pre-wrap;font-size:11px}}.aviso{{font-weight:600;font-size:12px}}
 .foto header,.foto #abas,.foto #filtros,.foto footer{{display:none}}.foto .quadro{{padding:0;max-width:none;margin:0}}.foto #area{{overflow:hidden}}
 {css}</style></head><body><div class="pm quadro">
-<header><h1>{_esc(plano['nome'])}</h1><span class="pm-sub">Migrado do Power BI · {_esc('dados de ' + dados['gerado_em'] if dados.get('gerado_em') else 'ainda sem números')}</span>{'<span class="aviso">Dados fictícios</span>' if ficticio else ''}</header>
+<header><h1>{_esc(plano['nome'])}</h1><span class="pm-sub">Migrado do Power BI · {_esc('dados de ' + dados['gerado_em'] if dados.get('gerado_em') else 'ainda sem números')}</span>{'<span class="aviso">Dados fictícios</span>' if ficticio else ''}{POR_PESSOA if plano.get('por_pessoa') else ''}</header>
 <nav id="abas" role="tablist"></nav><div id="filtros" class="pm-filtros"></div><div id="area"><div id="tela" class="pm-tela"></div></div>
 <footer><details><summary>O que mudou em relação ao original ({sum(f['estado'] != IGUAL for f in plano['fidelidade'])} de {len(plano['fidelidade'])} itens)</summary><div class="pm-rolagem"><table><thead><tr><th>Página</th><th>Visual</th><th>Situação</th><th>Nota</th></tr></thead><tbody>{fid}</tbody></table></div></details>
 <details><summary>De onde vem cada número: as consultas</summary>{fontes}</details></footer></div>

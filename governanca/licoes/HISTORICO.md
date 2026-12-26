@@ -2,7 +2,7 @@
 
 > Gerado por `governanca/licoes.py gerar` a partir de `casos.yml`. Não edite à mão.
 
-São 10 casos, que reúnem 24 das 168 lições e 18 repetições. 9 têm teste ou portão; 1 ainda depende de alguém lembrar.
+São 11 casos, que reúnem 26 das 169 lições e 20 repetições. 10 têm teste ou portão; 1 ainda depende de alguém lembrar.
 
 Antes de tentar um conserto, procure aqui:
 
@@ -17,6 +17,7 @@ python3 governanca/licoes.py buscar "<mensagem de erro ou sintoma>"
 | [A cota diária acaba e ninguém avisa](#cota-esgotada) | 2 | L01, L113, L125 | portão em `governanca/sql_util.py` |
 | [O deploy envia arquivo a mais ou a menos](#envio-do-bundle) | 2 | L74, L150, L160 | teste em `paineis_html/painel_html.py` |
 | [Apagar e regravar em dois passos deixa um buraco](#gravacao-pela-metade) | 2 | L102 | teste em `carga_diaria/ensaios/fato_atomica.py` |
+| [A mesma regra vive em dois lugares, e só um é corrigido](#regra-copiada-se-separa) | 2 | L141, L169 | teste em `governanca/padroes_pii.py` |
 | [A verificação aprova o que não conseguiu provar](#verificacao-que-aprova-sem-provar) | 2 | L71, L119, L151 | teste em `governanca/mutantes.py` |
 | [O app diz que está bem, mas o banco está desligado](#app-no-ar-sem-banco) | 1 | L19, L130 | portão em `carga_diaria/gerar_carga.py` |
 | [Linha sem cadastro some da conta](#produto-orfao) | 1 | L87, L101 | portão em `paineis_financeiros/powerbi/gerar_powerbi.py` |
@@ -78,6 +79,18 @@ python3 governanca/licoes.py buscar "<mensagem de erro ou sintoma>"
   - apagar o intervalo e inserir de novo, contando com o reprocessamento: painel, Genie e Power BI ficariam sem o dia até reprocessar. Descartada: quem lê no meio vê o buraco.
 - **Entregar:** INSERT INTO ... REPLACE WHERE na tabela; em arquivo, conferir na pasta temporária e trocar a pasta inteira.
 - **Também voltou em:** 03/12/2026: o publicar do tuning (N42); 04/12/2026: a exportação dos históricos (N43).
+
+<a id="regra-copiada-se-separa"></a>
+
+## A mesma regra vive em dois lugares, e só um é corrigido
+
+- **Descobrir:** um caminho barra e o outro deixa passar a mesma coisa.
+- **Definir:** cada módulo ganhou a sua lista ou a sua trava, e a correção entrou só onde o defeito foi visto. Prova: em 26/12 havia quatro listas de dado pessoal; a da migração e a do painel não pegavam cliente_nome nem cep.
+- **Desenvolver**, o que já foi tentado e não serve:
+  - declarar um módulo como fonte única, com teste só nos dois scripts que tinham a cópia: quem veio depois escreveu a própria lista, e o teste não olhava para ele. Descartada: a declaração não alcança módulo novo.
+  - usar em toda parte a regra que marca coluna no catálogo: deixaria passar cliente_id e cnpj, e barraria loja_nome. Descartada: ela responde a outra pergunta.
+- **Entregar:** uma função para cada pergunta em governanca/padroes_pii.py e governanca/aprovador.py; a trava fica na função que escreve, e a tela só acrescenta a explicação.
+- **Também voltou em:** 26/12/2026: nome de cliente e CEP no HTML da migração, e a trava do agente só na tela.
 
 <a id="verificacao-que-aprova-sem-provar"></a>
 

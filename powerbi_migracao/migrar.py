@@ -62,13 +62,13 @@ import dax  # noqa: E402
 import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
 import leitor  # noqa: E402
+import padroes_pii  # noqa: E402
 
 SAIDA = RAIZ / "specs" / ".local" / "powerbi"
 EXEMPLO = AQUI / "exemplo"
 MAX_LINHAS = 50_000
 VAZIOS = ("vazio", "em branco")            # o que a pessoa escreve quando o Power BI não mostra número
 DOCUMENTO = 10_000_000                     # inteiro a partir daqui, numa coluna de dado pessoal, é o documento e não uma contagem
-PESSOAL = re.compile(r"(^|_)(cliente_id|cpf|cnpj|rg|nome_cliente|nome_do_cliente|segurado|e_?mail|telefone|celular|data_nascimento|nascimento|endereco)(_|$)", re.I)
 SO_LEITURA = re.compile(r"^\s*(SELECT|WITH)\b", re.I)
 ESCRITA = re.compile(r"\b(INSERT|UPDATE|DELETE|MERGE|CREATE|DROP|ALTER|TRUNCATE|GRANT|REVOKE|COPY|OPTIMIZE|VACUUM|CALL|REFRESH|SET|USE)\b", re.I)
 DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você preencher; tudo aqui sai marcado para conferência.
@@ -242,6 +242,7 @@ def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: d
     P = Q.Plano(inv, decisoes)
     plano = P.dic()
     if inv["modelo"].get("papeis"):
+        plano["por_pessoa"] = True
         inv["avisos"] = list(dict.fromkeys(inv["avisos"] + ["O modelo tem segurança por linha (RLS). Ela não é migrada: recrie a regra no Unity Catalog antes de abrir o relatório novo a alguém."]))
     painel, lugar, notas = Q.aibi(plano)
     veredito, txt = matriz(inv, plano, notas)
@@ -337,7 +338,8 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
 
 
 def pessoal(nome: str) -> bool:
-    return bool(PESSOAL.search(Q.apelido(nome)))
+    """A regra é uma só, para a migração, o painel e o estúdio: governanca/padroes_pii.py."""
+    return padroes_pii.identifica_pessoa(nome)
 
 
 def _mostra_pessoa(v, direto) -> bool:

@@ -34,7 +34,8 @@ python3 powerbi_migracao/mudar.py conferir exemplo
 python3 powerbi_migracao/mudar.py regressao exemplo
 ```
 
-Depois da aprovação, `mudar.py aplicar <nome> --aprovado-por <quem>`; para voltar, `mudar.py desfazer <nome>`. A proposta fica em
+Depois da aprovação, `mudar.py aplicar <nome> --aprovado-por <quem>`. Ele refaz a regressão antes de gravar: reprovada, a mudança não entra; se nem tudo foi comparado,
+só entra com `--ciente`, depois que a pessoa leu o que ficou de fora. Nome de agente não aprova. Se um arquivo estiver preso, o projeto volta ao que era. Para voltar, `mudar.py desfazer <nome>`. A proposta fica em
 `specs/.local/powerbi/mudancas/<nome>/`, fora do Git. O exemplo, com dados sintéticos: [pedido](exemplo_mudanca/pedido.yml),
 [documento](exemplo_mudanca/MUDANCA.md) e [diferença](exemplo_mudanca/mudanca.diff).
 

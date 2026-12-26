@@ -7,7 +7,8 @@ em cartão, gráfico ou tabela.
   python3 powerbi_migracao/mudar.py conferir <nome ou pasta>                        a proposta é só o que o pedido manda?
   python3 powerbi_migracao/mudar.py regressao <nome ou pasta>                       o que muda nos números de todos os relatórios, com dado
                                                                                     fictício; com duas pastas de projeto, compara uma com a outra
-  python3 powerbi_migracao/mudar.py aplicar  <nome ou pasta> --aprovado-por <quem>  leva a proposta aprovada ao projeto
+  python3 powerbi_migracao/mudar.py aplicar  <nome ou pasta> --aprovado-por <quem>  refaz a regressão e leva a proposta aprovada ao projeto; se a
+                                                                                    regressão não comparou tudo, só com --ciente
   python3 powerbi_migracao/mudar.py desfazer <nome ou pasta>                        devolve o projeto ao que era
   python3 powerbi_migracao/mudar.py exemplo                                         (re)gera powerbi_migracao/exemplo_mudanca/
   python3 powerbi_migracao/mudar.py testar                                          casos sem rede (CI)
@@ -33,7 +34,8 @@ import yaml
 
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
-sys.path.insert(0, str(AQUI))
+sys.path[:0] = [str(AQUI), str(RAIZ / "governanca")]
+import aprovador  # noqa: E402
 import dax as D  # noqa: E402
 import leitor as L  # noqa: E402
 
@@ -111,7 +113,7 @@ igual = lambda a, b: str(a).casefold() == str(b).casefold()      # noqa: E731 ·
 
 def carregar(pasta: pathlib.Path) -> dict[str, bytes]:
     pasta = pathlib.Path(pasta)
-    if pasta.suffix == ".pbip":
+    if pasta.suffix.lower() == ".pbip":
         pasta = pasta.parent
     if pasta.suffix.lower() in (".pbix", ".pbit"):
         raise Erro(f"Este arquivo precisa virar projeto antes. Rode: python3 powerbi_migracao/converter.py \"{pasta}\" e aponte a pasta que ele mostrar.")
@@ -1057,7 +1059,7 @@ def propor(projeto, pedido, saida: pathlib.Path) -> dict:
     if saida.exists():
         raise Erro(f"já existe uma proposta em {saida}: use outro --nome")
     projeto = pathlib.Path(projeto).resolve()
-    projeto = projeto.parent if projeto.suffix == ".pbip" else projeto
+    projeto = projeto.parent if projeto.suffix.lower() == ".pbip" else projeto
     barrar_pendentes(projeto)
     antes, texto = carregar(projeto), pathlib.Path(pedido).read_text(encoding="utf-8")
     ped = yaml.safe_load(texto)
@@ -1108,24 +1110,60 @@ def _trocar(saida, de, para):
     if carregar(alvo) != a:
         raise Erro(f"o projeto mudou e não está mais como em {de}/: faça uma proposta nova, para não perder o trabalho de ninguém")
     mudam = [k for k in sorted({*a, *b}) if a.get(k) != b.get(k)]
-    gravar(alvo, {k: b[k] for k in mudam if k in b})
-    for k in mudam:
-        if k not in b:
-            (alvo / k).unlink()
-            if not any((alvo / k).parent.iterdir()):
-                (alvo / k).parent.rmdir()
+    try:
+        _levar(alvo, mudam, b)
+    except OSError as e:                                  # arquivo aberto no Power BI, disco cheio: ou entra tudo, ou nada
+        presos = []
+        for k in mudam:
+            try:
+                _levar(alvo, [k], a)
+            except OSError:
+                presos.append(k)
+        volta = f"Não consegui devolver {', '.join(presos)}: copie de {saida / de}." if presos else "O projeto voltou ao que era."
+        raise Erro(f"não consegui gravar ({type(e).__name__}: {e.strerror or e}). {volta} Feche o Power BI e tente de novo.") from None
     return mudam
 
 
-def aplicar(saida, quem) -> list[str]:
-    if not (quem or "").strip():
-        raise Erro("falta --aprovado-por: a mudança só entra depois que uma pessoa leu o MUDANCA.md e aprovou")
+def _levar(alvo, chaves, conteudo):
+    """Deixa cada arquivo como em `conteudo`; o que não está lá sai, com a pasta que ficar vazia. O que já está certo não é tocado."""
+    for k in chaves:
+        f = alvo / k
+        if k in conteudo:
+            if not f.exists() or f.read_bytes() != conteudo[k]:
+                gravar(alvo, {k: conteudo[k]})
+        else:
+            f.unlink(missing_ok=True)
+            if f.parent.exists() and not any(f.parent.iterdir()):
+                f.parent.rmdir()
+
+
+def _parecer(saida) -> str:
+    """A regressão refeita agora. Sem o DuckDB não há prova; qualquer outro erro impede."""
+    import regressao as R
+    try:
+        return regressao(saida)["parecer"]
+    except Erro as e:
+        if "DuckDB" not in str(e):
+            raise
+        return R.SEM_PROVA
+
+
+def aplicar(saida, quem, ciente=False, parecer=None) -> list[str]:
+    """ciente: a pessoa leu o que a regressão não comparou. parecer: o da regressão que a tela acabou de refazer; sem ele, ela roda aqui."""
+    import regressao as R
+    if not aprovador.eh_pessoa(quem):
+        raise Erro("diga em --aprovado-por o nome da pessoa que leu o MUDANCA.md e aprovou; o agente propõe, não aprova")
     ruins = conferir(saida)
     if ruins:
         raise Erro("a proposta não confere:\n" + "\n".join(ruins))
     barrar_pendentes(_projeto(saida))
+    parecer = parecer or _parecer(saida)
+    if parecer == R.REPROVADA:
+        raise Erro("a regressão reprovou: um número mudou sem ninguém pedir. Leia o REGRESSAO.md e refaça o pedido")
+    if parecer != R.OK and ciente is not True:
+        raise Erro(f"a regressão saiu {parecer}: nem tudo foi comparado. Mostre à pessoa o que ficou de fora (REGRESSAO.md) e, se ela aceitar, repita com --ciente")
     mudam = _trocar(saida, "antes", "depois")
-    (saida / "aprovacao.json").write_text(json.dumps({"aprovado_por": quem.strip(), "em": datetime.datetime.now().isoformat(timespec="seconds"), "arquivos": mudam}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (saida / "aprovacao.json").write_text(json.dumps({"aprovado_por": quem.strip(), "regressao": parecer, "ciente": ciente is True, "em": datetime.datetime.now().isoformat(timespec="seconds"), "arquivos": mudam}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return mudam
 
 
@@ -1195,7 +1233,7 @@ def main(a) -> int:
                 print(R.resumo(r) + f"\nleia {pasta_da(a[1]) / 'REGRESSAO.md'}")
             return R.codigo(r)
         elif a[:1] == ["aplicar"] and len(a) >= 2:
-            print("aplicado:\n" + "\n".join("  " + x for x in aplicar(pasta_da(a[1]), op("--aprovado-por"))))
+            print("aplicado:\n" + "\n".join("  " + x for x in aplicar(pasta_da(a[1]), op("--aprovado-por"), "--ciente" in a)))
         elif a[:1] == ["desfazer"] and len(a) == 2:
             print("desfeito:\n" + "\n".join("  " + x for x in desfazer(pasta_da(a[1]))))
         else:

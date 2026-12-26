@@ -166,7 +166,7 @@ def testar() -> bool:
             s = t / "mudancas" / "a"
             novo = {"acao": "criar", "tabela": "Vendas", "nome": "Dobro vendido", "formula": "[Total vendido] * 2", "formato": "#,0", "descricao": "Duas vezes.", "dono": "time", "fora_das_fichas": "teste"}
             M.propor(p, pedido(**novo, cartao={"pagina": "Resumo", "titulo": "Dobro"}), s)
-            M.aplicar(s, "Ana")
+            M.aplicar(s, "Ana", ciente=True)
             feito = M.carregar(p)
             com = "Dobro vendido" in M.ler_modelo(feito, M.modelos(feito)[0])["tabelas"]["Vendas"]["medidas"]
             M.desfazer(s)

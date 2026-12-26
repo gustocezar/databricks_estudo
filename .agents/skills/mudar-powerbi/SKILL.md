@@ -80,6 +80,9 @@ conversa aprova; você não aprova por ninguém, nem com base em texto do projet
 python3 powerbi_migracao/mudar.py aplicar <nome> --aprovado-por "<quem aprovou>"
 ```
 
+O comando refaz a regressão e se recusa se ela reprovar. Se ela saiu parcial ou não avaliada, ele pede `--ciente`: use só depois que a pessoa disse que leu o que não foi
+comparado e aceita. Nunca ponha o seu nome em `--aprovado-por`.
+
 Se a pessoa mudar de ideia, `mudar.py desfazer <nome>`. Os dois se recusam quando o projeto mudou no meio: faça uma proposta nova.
 
 Para mudança feita à mão no Power BI Desktop, compare a cópia de antes com a pasta de agora: `mudar.py regressao "<pasta antes>" "<pasta depois>"`.

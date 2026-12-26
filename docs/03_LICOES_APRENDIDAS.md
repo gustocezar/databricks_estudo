@@ -949,3 +949,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   entre eles 3 das 6 checagens do `bootstrap.py conferir`: o caminho saía com barra invertida e não batia com o esperado, e um arquivo temporário ainda aberto não se lê
   de novo. O mesmo defeito impediria abrir um `.pbix` de dentro de um `.zip`. **Faça assim:** caminho que se compara ou se grava usa `as_posix()`; arquivo temporário se
   escreve, se fecha e só então se abre; e o CI roda também em Windows. (`.github/workflows/windows.yml`)
+- **L169** A trava fica em quem escreve, não na tela. Em 26/12, a tela guiada recusava o agente como aprovador e a regressão reprovada, e o `mudar.py aplicar`, que ela chama
+  e que a skill manda usar, aceitava os dois. No mesmo dia, nome de cliente e CEP passavam no HTML porque a migração e o painel tinham listas próprias de dado pessoal, embora
+  a L141 já mandasse ter uma só. Eu sabia das listas diferentes e as deixei para depois, como melhoria. **Faça assim:** a função que grava recusa, e a tela só explica; regra
+  repetida que protege dado ou aprovação é defeito, não melhoria; e o teste procura a cópia em todo módulo que gera arquivo. (`governanca/padroes_pii.py`, `governanca/aprovador.py`)

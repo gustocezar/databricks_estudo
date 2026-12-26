@@ -705,6 +705,31 @@ def casos() -> list[tuple[str, bool]]:
             ok("observabilidade: uma linha por relatório, em .md, .json e .html sem script", len(ls) == 1 and ls[0]["indicadores"] == 15 and "<script" not in h and "default-src 'none'" in h)
 
             # lote
+            longos = ("relatorio_carteira_comercial_norte", "relatorio_carteira_comercial_sul", "resumo")
+
+            def nomear(n, ks):
+                try:
+                    return lote.nomear(n, ks)
+                except SystemExit:
+                    return dict.fromkeys(ks, "x")
+            ap = nomear("lote_financeiro_mensal", longos)
+            ok("lote: nomes longos com o mesmo começo ganham apelidos diferentes, sempre os mesmos, e o nome sem conflito não muda",
+               len(set(ap.values())) == 3 and all(len(a) <= 40 and Q.apelido(a) == a for a in ap.values()) and ap == nomear("lote_financeiro_mensal", longos[::-1]) and ap["resumo"] == "lote_financeiro_mensal_resumo")
+            ok("lote: nomes que só diferem na pontuação também se separam", len(set(nomear("l", ("vendas a", "vendas-a")).values())) == 2)
+            (raiz / "maiusculo").mkdir()
+            (raiz / "maiusculo" / "MEU.PBIP").write_text("{}", encoding="utf-8")
+            ok("lote: acha o .PBIP em maiúsculas", [a["formato"] for a in lote.descobrir(raiz / "maiusculo")[0]] == [".pbip"])
+            dois = raiz / "dois"
+            dois.mkdir()
+            for n, m in (("Relatorio_Carteira_Comercial_Norte", "SoNorte"), ("Relatorio_Carteira_Comercial_Sul", "SoSul")):
+                (dois / f"{n}.pbit").write_bytes(T.arquivo(T.layout(T.visuais_teste()), T.tmsl({m: "SUM(Vendas[qtd])"})))
+            try:
+                with contextlib_silencio():
+                    r = lote.rodar(str(dois), "lote_financeiro_mensal")
+                cada = [(M.SAIDA / x["apelido"] / "MODELO.md").read_text(encoding="utf-8") for x in json.loads((M.SAIDA / "lote_lote_financeiro_mensal" / "lote.json").read_text(encoding="utf-8"))["relatorios"]]
+            except SystemExit:
+                r, cada = 1, []
+            ok("lote: um relatório não escreve por cima do outro", r == 0 and [("SoNorte" in d, "SoSul" in d) for d in cada] == [(True, False), (False, True)])
             ok("lote: nomes parecidos são o mesmo relatório", {lote.chave(x) for x in ("Vendas (1)", "vendas_v2", "Vendas - cópia", "VENDAS final", "Vendas.Report")} == {"vendas"})
             src = raiz / "entrada"
             (src / "sub").mkdir(parents=True)

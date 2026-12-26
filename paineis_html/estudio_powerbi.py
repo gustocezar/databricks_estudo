@@ -20,6 +20,7 @@ PBI = pathlib.Path(__file__).resolve().parent.parent / "powerbi_migracao"
 sys.path.insert(0, str(PBI))
 import assessment as A  # noqa: E402
 import catalogo_uc as C  # noqa: E402
+import aprovador  # noqa: E402
 import conexao  # noqa: E402
 import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
@@ -68,7 +69,7 @@ def _nome(corpo) -> str:
 def quem(corpo) -> str:
     """O nome da pessoa que decide. O agente propõe, não assina."""
     p = corpo.get("por")
-    if not isinstance(p, str) or not re.fullmatch(r"[^\W\d_][^\r\n]{1,59}", p.strip()) or p.strip().lower() in MM.NAO_ASSINA:
+    if not isinstance(p, str) or not re.fullmatch(r"[^\W\d_][^\r\n]{1,59}", p.strip()) or not aprovador.eh_pessoa(p):
         raise Recusado("Escreva o seu nome: a decisão fica registrada com quem aprovou.")
     return p.strip()
 

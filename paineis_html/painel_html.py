@@ -47,6 +47,8 @@ import yaml
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "docs" / "marca"))
 import marca  # noqa: E402
+sys.path.insert(0, str(RAIZ / "governanca"))
+import padroes_pii  # noqa: E402
 
 FICHAS = RAIZ / "governanca" / "kpis" / "kpis.json"
 EXEMPLO = RAIZ / "paineis_html" / "exemplos" / "carteira"
@@ -62,7 +64,13 @@ FORMATOS = {"moeda", "quantidade", "percentual", "numero", "texto"}
 AGREGACOES = {"ultimo", "soma", "unico"}
 MAX_CATEGORIAS = 8
 # identificador pessoal não sai do Databricks (R11): nome de coluna e trecho de SQL
-PESSOAL = re.compile(r"\b(cliente_id|cpf|cnpj|nome_cliente|nome|e_?mail|telefone|celular|data_nascimento|nascimento|endereco)\b", re.I)
+# a regra é de governanca/padroes_pii.py, a mesma da migração do Power BI. Aqui `nome` sozinho também não entra.
+def pessoais(texto: str, sql=False) -> list[str]:
+    """Os nomes que identificam alguém, numa coluna ou num SQL. Marca e quantidade (pct_cpf_invalido) passam."""
+    nomes = re.findall(r"[^\W\d]\w*(?:-\w+)?", texto or "") if sql else [texto or ""]
+    return [n for n in nomes if re.search(r"\bnome\b", n, re.I) or padroes_pii.identifica_pessoa(n, sozinho=not sql) and not padroes_pii.so_conta(n)]
+
+
 # número escrito à mão em texto livre: qualquer dígito, salvo ano (19xx/20xx) e nome de coluna/código (com _ ou letra colada)
 NUMERO_SOLTO = re.compile(r"(?<![\w.])(?!(?:19|20)\d\d\b)\d[\d.,]*(?![\w])")
 
@@ -178,8 +186,8 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
         sql = d.get("sql", "") or ""
         if sql and (not SO_LEITURA.match(sql) or ESCRITA.search(sql) or ";" in sql.strip().rstrip(";")):
             r.append(achado("H13", f"dataset {nome}"))
-        if PESSOAL.search(d.get("sql", "")):
-            r.append(achado("H06", f"dataset {nome}", PESSOAL.search(d["sql"]).group(0)))
+        if pessoais(d.get("sql"), sql=True):
+            r.append(achado("H06", f"dataset {nome}", pessoais(d["sql"], sql=True)[0]))
     for pag, w in widgets(spec):
         onde = f"{pag.get('nome', '?')} › {w.get('titulo', w.get('tipo', '?'))}"
         for campo in ("titulo", "nota", "texto"):
@@ -239,9 +247,9 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
                 r.append(achado("H09", onde, f"ex.: {fora[0]}"))
     if dados is not None:
         for nome, ds in dados.get("datasets", {}).items():
-            pessoais = [c for c in ds.get("colunas", []) if PESSOAL.search(c)]
-            if pessoais:
-                r.append(achado("H06", f"dataset {nome}", ", ".join(pessoais)))
+            ruins = [c for c in ds.get("colunas", []) if pessoais(c)]
+            if ruins:
+                r.append(achado("H06", f"dataset {nome}", ", ".join(ruins)))
             rep = repetidas(spec, nome, ds)
             if rep:
                 r.append(achado("H16", f"dataset {nome}", rep))
@@ -694,9 +702,9 @@ def consultar(pasta: pathlib.Path, executar=None, agora=None) -> dict:
         if estado != "SUCCEEDED":
             raise SystemExit(f"dataset {nome}: {estado} {erro[:300]}")
         colunas = list(linhas[0].keys()) if linhas else []
-        pessoais = [c for c in colunas if PESSOAL.search(c)]
-        if pessoais:
-            raise SystemExit(f"dataset {nome}: coluna pessoal {pessoais}, nada gravado (H06)")
+        ruins = [c for c in colunas if pessoais(c)]
+        if ruins:
+            raise SystemExit(f"dataset {nome}: coluna pessoal {ruins}, nada gravado (H06)")
         if len(linhas) > MAX_LINHAS:
             raise SystemExit(f"dataset {nome}: {len(linhas)} linhas, acima de {MAX_LINHAS}; agregue (H14)")
         vals = tipar(linhas, colunas)
@@ -1133,6 +1141,10 @@ def testar() -> bool:
     casos.append(("H03 coluna que o dataset não tem", "H03" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(coluna="xx")))))
     casos.append(("H04 KPI sem ficha", "H04" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(kpi="inventado")))))
     casos.append(("H05 saldo semiaditivo somado", "H05" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(agregacao="soma")))))
+    h06 = lambda c, sql=None: "H06" in {a["codigo"] for a in checar({"datasets": {"d": {"sql": sql or f"SELECT {c}, count(*) AS qtd FROM t GROUP BY 1"}}}, {"datasets": {"d": {"colunas": [c, "qtd"], "linhas": [["x", 1]]}}})}      # noqa: E731
+    casos.append(("H06 pega cliente_nome, CEP e nome completo, como a migração", all(map(h06, ("cliente_nome", "corretor_nome", "cep", "logradouro", "nome_completo", "e_mail")))))
+    casos.append(("H06 pega a coluna que o SELECT * trouxe", h06("cliente_nome", "SELECT * FROM t") and not h06("uf", "SELECT * FROM t")))
+    casos.append(("H06 deixa passar o que não é de pessoa e a contagem de inválidos", not any(map(h06, ("produto_nome", "canal_nome", "pct_cpf_invalido", "clientes"))) and not h06("uf", "SELECT uf, count(DISTINCT cliente_sk) AS qtd FROM cliente GROUP BY 1")))
     casos.append(("H06 identificador pessoal no SQL", "H06" in cods(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="select cliente_id from x")))))
     casos.append(("H07 número escrito no título", "H07" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(titulo="Saldo de R$ 42 mi")))))
     casos.append(("H07 aceita ano e nome de coluna", "H07" not in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(titulo="Saldo em 2026 (faixa_60)")))))

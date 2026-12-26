@@ -100,7 +100,7 @@ def separar(texto: str) -> list[str]:
 def checar_sql(sql: str):
     if not P.SO_LEITURA.match(sql) or P.ESCRITA.search(sql) or ";" in sql.strip().rstrip(";"):
         raise Recusa("A consulta que a Genie montou não é só de leitura. Não rodei.")
-    if P.PESSOAL.search(sql):
+    if P.pessoais(sql, sql=True):
         raise Recusa("A consulta usa um dado pessoal, e o painel só mostra totais. Peça a mesma coisa por produto, regional ou mês.")
     ctes = {n.lower() for n in re.findall(r"(?:\bWITH|,)\s*(\w+)\s+AS\s*\(", sql, re.I)}
     fontes = {f.replace("`", "") for f in FONTE.findall(sql)} - ctes

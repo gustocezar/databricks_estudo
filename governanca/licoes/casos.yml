@@ -48,6 +48,27 @@ casos:
     trava: {tipo: leitura, arquivo: noturno/README.md, trecho: ""}
     pendente: rodar o loop na nuvem, num clone próprio (C23, com o dono)
 
+- id: regra-copiada-se-separa
+  titulo: A mesma regra vive em dois lugares, e só um é corrigido
+  licoes: [L141, L169]
+  voltou_em: ["26/12/2026: nome de cliente e CEP no HTML da migração, e a trava do agente só na tela"]
+  descobrir:
+    sintoma: um caminho barra e o outro deixa passar a mesma coisa
+    sinais: ["dado pessoal no HTML", "cliente_nome passa", "cep passa", "o agente aprovou a própria proposta", "aplicou com a regressão reprovada", "a tela barra e o comando não"]
+  definir:
+    causa: cada módulo ganhou a sua lista ou a sua trava, e a correção entrou só onde o defeito foi visto
+    prova: em 26/12 havia quatro listas de dado pessoal; a da migração e a do painel não pegavam cliente_nome nem cep
+  desenvolver:
+  - tentou: declarar um módulo como fonte única, com teste só nos dois scripts que tinham a cópia
+    resultado: quem veio depois escreveu a própria lista, e o teste não olhava para ele
+    descartada: a declaração não alcança módulo novo
+  - tentou: usar em toda parte a regra que marca coluna no catálogo
+    resultado: deixaria passar cliente_id e cnpj, e barraria loja_nome
+    descartada: ela responde a outra pergunta
+  entregar:
+    solucao: uma função para cada pergunta em governanca/padroes_pii.py e governanca/aprovador.py; a trava fica na função que escreve, e a tela só acrescenta a explicação
+    trava: {tipo: teste, arquivo: governanca/padroes_pii.py, trecho: "usa identifica_pessoa e não tem lista própria"}
+
 - id: cota-esgotada
   titulo: A cota diária acaba e ninguém avisa
   licoes: [L01, L113, L125]

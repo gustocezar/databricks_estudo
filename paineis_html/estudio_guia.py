@@ -193,7 +193,7 @@ def aplicar(corpo) -> dict:
             raise Recusado("Um número mudou sem ter relação com o pedido. A mudança não pode ser aplicada: refaça o pedido ou chame quem cuida do modelo.")
         if r["parecer"] != R.OK and corpo.get("ciente") is not True:
             raise Recusado("Nem tudo pôde ser comparado. Leia o que ficou de fora e marque que está ciente.")
-        M.aplicar(saida, por)
+        M.aplicar(saida, por, corpo.get("ciente") is True, r["parecer"])
     return abrir(saida)
 
 
@@ -298,7 +298,7 @@ def testar(caso):
                 M.regressao = simular(R.REPROVADA)
                 caso("mudar: número que mudou sem relação com o pedido impede aplicar, mesmo com ciência", "não pode ser aplicada" in recusa(aplicar, ok) and M.carregar(ENSAIO) == base)
                 M.regressao = simular(R.PARCIAL)
-                caso("mudar: comparação incompleta pede a ciência de quem aprova", "ciente" in recusa(aplicar, {**ok, "ciente": "sim"}) and M.carregar(ENSAIO) == base)
+                caso("mudar: comparação incompleta pede a ciência de quem aprova", "marque que está ciente" in recusa(aplicar, {**ok, "ciente": "sim"}) and M.carregar(ENSAIO) == base)
 
                 def sem_motor(s):
                     raise M.Erro("falta o DuckDB, que faz as contas nesta máquina")

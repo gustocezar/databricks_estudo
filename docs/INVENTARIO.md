@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 26/12/2026 16:48. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 26/12/2026 18:05. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -75,6 +75,7 @@
 | `governanca` | `aplicar_rely.py` | RELY nas 17 chaves primárias da gold, com prova de unicidade e medição antes/depois. |
 | `governanca` | `aplicar_semantica.py` | Aplica a camada semântica do domínio Pós-venda no Unity Catalog (Discover), a partir de ontologia.py. |
 | `governanca` | `aplicar_sql.py` | Executa uma lista de comandos SQL (arquivo .json com lista de strings) no warehouse do projeto. |
+| `governanca` | `aprovador.py` | Quem pode aprovar: uma pessoa. O agente propõe, não assina. Fonte única da regra, usada pela mudança do Power BI, pelas |
 | `governanca` | `auditar_metadados.py` | Audita os metadados do catálogo de um domínio (padrão pos_venda) no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo, |
 | `governanca` | `caso_integrado.py` | Caso integrado: a pergunta da diretoria respondida da gold, com a conta que fecha entre as partes. |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |

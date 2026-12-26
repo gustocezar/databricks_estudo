@@ -26,6 +26,7 @@ from collections import defaultdict
 import desenho as Q
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "governanca"))
+import aprovador  # noqa: E402
 import classes_diferenca as K  # noqa: E402
 
 APROVADO, REPROVADO, NAO_CONFERIDO, ACEITO, INFO = "aprovado", "reprovado", "não conferido", "aceito pelo dono", "informativo"
@@ -338,7 +339,7 @@ def validar_aceites(aceites) -> dict:
     """Aceite é do dono: motivo e quem aprovou. 'agente' não aprova."""
     out = {}
     for k, a in (aceites or {}).items():
-        if not isinstance(a, dict) or not a.get("motivo") or not a.get("aprovado_por") or str(a["aprovado_por"]).strip().lower() in ("agente", "claude", "copilot", "codex", "ia"):
+        if not isinstance(a, dict) or not a.get("motivo") or not aprovador.eh_pessoa(a.get("aprovado_por")):
             raise SystemExit(f"decisoes.yml: aceites/{k} precisa de motivo e de aprovado_por (uma pessoa; o agente não aceita)")
         if a.get("classe"):
             K.validar(f"decisoes.yml: aceites/{k}", a)

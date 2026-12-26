@@ -265,7 +265,8 @@ def testar() -> bool:
         with contextlib.redirect_stdout(s):
             c = M.main([str(x) for x in a])
         return c, s.getvalue()
-    guarda = M.PROPOSTAS
+    guarda, regredir, gravar = M.PROPOSTAS, M.regressao, M.gravar
+    M.regressao = lambda s: {"parecer": "ok"}                  # as contas têm os casos delas em testes_regressao.py; aqui, só a parada
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         M.PROPOSTAS = t / "mudancas"
@@ -308,6 +309,43 @@ def testar() -> bool:
         outro.write_bytes(velho)
         caso("aplicar leva só a proposta e registra quem aprovou", roda("aplicar", "boa", "--aprovado-por", "Ana")[0] == 0 and M.carregar(proj) == M.carregar(b / "depois")
              and json.loads((b / "aprovacao.json").read_text(encoding="utf-8"))["aprovado_por"] == "Ana" and (proj / ".pbi" / "cache.abf").exists())
+        roda("desfazer", "boa")
+        caso("nome de agente não aprova", all(roda("aplicar", "boa", "--aprovado-por", x)[0] == 1 for x in ("agente", "Claude", "Claude Code", "GitHub Copilot")) and M.carregar(proj) == antes)
+        M.regressao = lambda s: {"parecer": "reprovada"}
+        c, s = roda("aplicar", "boa", "--aprovado-por", "Ana", "--ciente")
+        caso("regressão reprovada impede aplicar, mesmo com --ciente", c == 1 and "reprovou" in s and M.carregar(proj) == antes)
+
+        def sem_motor(s):
+            raise M.Erro("falta o DuckDB, que faz as contas nesta máquina")
+
+        def outro_erro(s):
+            raise M.Erro("a proposta não confere")
+        for f in (lambda s: {"parecer": "parcial"}, lambda s: {"parecer": "não avaliada"}, sem_motor):
+            M.regressao = f
+            c, s = roda("aplicar", "boa", "--aprovado-por", "Ana")
+            caso("comparação incompleta pede --ciente", c == 1 and "--ciente" in s and M.carregar(proj) == antes)
+        caso("com --ciente, entra e fica registrado", roda("aplicar", "boa", "--aprovado-por", "Ana", "--ciente")[0] == 0 and json.loads((b / "aprovacao.json").read_text(encoding="utf-8"))["ciente"] is True)
+        roda("desfazer", "boa")
+        M.regressao = outro_erro
+        caso("outro erro na regressão impede, mesmo com --ciente", roda("aplicar", "boa", "--aprovado-por", "Ana", "--ciente")[0] == 1 and M.carregar(proj) == antes)
+        M.regressao = lambda s: {"parecer": "ok"}
+        feitos = []
+
+        def trava(raiz, arq):                                  # o Power BI segura o segundo arquivo, já com metade gravada
+            for k, v in arq.items():
+                feitos.append(k)
+                if len(feitos) == 2:
+                    (raiz / k).parent.mkdir(parents=True, exist_ok=True)
+                    (raiz / k).write_bytes(v[:5])
+                    raise PermissionError(13, "arquivo em uso")
+                gravar(raiz, {k: v})
+        M.gravar = trava
+        c, s = roda("aplicar", "boa", "--aprovado-por", "Ana")
+        M.gravar = gravar
+        caso("arquivo preso no meio: o projeto volta inteiro ao que era", c == 1 and "voltou ao que era" in s and len(feitos) > 2 and M.carregar(proj) == antes and not (b / "aprovacao.json").exists())
+        caso("depois de soltar o arquivo, a mesma proposta entra", roda("aplicar", "boa", "--aprovado-por", "Ana")[0] == 0 and M.carregar(proj) == M.carregar(b / "depois"))
+        ap = json.loads((b / "aprovacao.json").read_text(encoding="utf-8"))
+        caso("a aprovação guarda o parecer da regressão", (ap["regressao"], ap["ciente"]) == ("ok", False))
         depois_id = proj / novo[0]
         caso("desfazer devolve o projeto, sem sobrar a pasta do cartão", depois_id.exists() and roda("desfazer", "boa")[0] == 0 and M.carregar(proj) == antes and not depois_id.parent.exists())
         caso("desfazer duas vezes é recusado", roda("desfazer", "boa")[0] == 1)
@@ -316,7 +354,14 @@ def testar() -> bool:
         caso(".pbix diz como virar projeto", c == 1 and "converter.py" in s)
         caso("ver lista medidas e páginas", "Taxa de recuperação" in roda("ver", proj)[1] and "Safras (p03_safras)" in roda("ver", proj)[1] and "Safras por produto (v08_tableex" in roda("ver", proj)[1])
         caso("comando errado sai com código 2", roda("nada")[0] == 2)
-    M.PROPOSTAS = guarda
+        pbip = next(proj.glob("*.pbip"))
+        grito = proj / "PROJETO.PBIP"
+        grito.write_bytes(pbip.read_bytes())
+        caso("o .PBIP em maiúsculas serve para ver, propor e migrar", roda("ver", grito)[0] == 0 and roda("propor", grito, py, "--nome", "maiusculo")[0] == 0 and len(M.L.ler(str(grito))["relatorio"]["paginas"]) == len(M.L.ler(str(pbip))["relatorio"]["paginas"]) > 0)
+        caso("a proposta feita pelo .PBIP também se aplica e se desfaz", roda("aplicar", "maiusculo", "--aprovado-por", "Ana")[0] == 0 and roda("desfazer", "maiusculo")[0] == 0)
+    M.PROPOSTAS, M.regressao = guarda, regredir
+    import aprovador
+    caso("quem aprova é uma pessoa", aprovador.testar() == 0)
     caso("o exemplo do Git é o que o código gera", all((M.EXEMPLO / k).exists() and (M.EXEMPLO / k).read_text(encoding="utf-8") == v for k, v in M.saidas_exemplo().items()))
     falhas = [n for n, ok in casos if not ok]
     print(f"{len(casos) - len(falhas)}/{len(casos)} testes passaram")

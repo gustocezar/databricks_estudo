@@ -9,6 +9,8 @@ Ordem de preferência da fonte, quando as versões são iguais: .pbip ou pasta d
 pasta ou apontada direto, é aberta antes (`pacote.py`)."""
 from __future__ import annotations
 
+import collections
+import hashlib
 import json
 import pathlib
 import re
@@ -62,7 +64,7 @@ def _no_zip(p: pathlib.Path, pasta: pathlib.Path, nivel: int) -> tuple[list[dict
 def descobrir(pasta: pathlib.Path, nivel: int = 0) -> tuple[list[dict], list[dict]]:
     """(arquivos de relatório, o que ficou de fora e por quê). Não entra em .Report/.SemanticModel de um .pbip achado."""
     achados, fora, dentro = [], [], set()
-    for p in sorted(pasta.rglob("*.pbip")):
+    for p in sorted(x for x in pasta.rglob("*") if x.suffix.lower() == ".pbip" and x.is_file()):
         achados.append({"caminho": p, "formato": ".pbip"})
         try:
             dentro |= {(p.parent / a["report"]["path"]).resolve() for a in json.loads(p.read_text(encoding="utf-8-sig")).get("artifacts", []) if "report" in a}
@@ -133,6 +135,16 @@ def escolher(versoes: list[dict]) -> dict:
             "motivo": None if mod else "o relatório está ligado a um modelo publicado e nenhuma versão da pasta traz o modelo: veja O_QUE_PEDIR.md"}
 
 
+def nomear(nome: str, chaves) -> dict[str, str]:
+    """{relatório: apelido}. O apelido tem até 40 letras: quando dois ficam iguais, os dois ganham um código tirado do nome inteiro."""
+    curto = {k: Q.apelido(f"{nome}_{k}") for k in chaves}
+    vezes = collections.Counter(curto.values())
+    out = {k: a if vezes[a] == 1 else f"{a[:33].rstrip('_')}_{hashlib.sha256(k.encode()).hexdigest()[:6]}" for k, a in curto.items()}
+    if len(set(out.values())) != len(out):
+        raise SystemExit("dois relatórios do lote ficaram com o mesmo apelido: renomeie um dos arquivos")
+    return out
+
+
 def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], list[dict], list[dict], pathlib.Path]:
     """Lê a pasta inteira e grava o LOTE.md. Devolve (relatórios, arquivos achados, o que ficou fora, pasta de saída)."""
     import assessment as A
@@ -152,11 +164,11 @@ def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], l
     for k in [k for k, ms in grupos.items() if all(a.get("so_modelo") for a in ms)]:      # modelo de mais de um relatório, ou sem relatório na pasta
         fora += [{"arquivo": rotulo(a, pasta), "motivo": "modelo semântico sem relatório de mesmo nome: cada relatório lê o modelo que o projeto dele aponta"} for a in grupos.pop(k)]
     tudo = executar_tudo or M.tudo
-    linhas, apelidos, pedir = [], [], []
+    linhas, apelidos, pedir, nomes = [], [], [], nomear(nome, grupos)
     for k, membros in sorted(grupos.items()):
         versoes = [ler_versao(a) for a in membros]
         e = escolher(versoes)
-        ap = Q.apelido(f"{nome}_{k}")
+        ap = nomes[k]
         linha = {"relatorio": k, "apelido": ap, "versoes": [{"arquivo": rotulo(v, pasta), "formato": v["formato"], "com_dados": v["com_dados"],
                                                               "erro": v.get("erro"), "medidas": v.get("medidas"), "visuais": v.get("visuais")} for v in versoes],
                  "diferencas": e.get("diferencas", []), "porque": e.get("porque") or e["motivo"], "situacao": "não migrado"}

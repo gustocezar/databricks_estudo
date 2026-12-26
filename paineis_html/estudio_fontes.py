@@ -30,6 +30,7 @@ sys.path.insert(0, str(AQUI.parent / "governanca"))
 import conexao  # noqa: E402
 import estudio_genie as G  # noqa: E402
 import painel_html as P  # noqa: E402
+import padroes_pii  # noqa: E402
 
 MAX_ARQUIVO = 30_000_000
 MAX_COLUNAS = 400
@@ -38,11 +39,6 @@ CONTAS = {"soma": ("SUM", "Soma de"), "media": ("AVG", "Média de"), "maior": ("
 TIPOS = {"METRIC_VIEW": "metric view", "VIEW": "visão", "MATERIALIZED_VIEW": "visão materializada", "STREAMING_TABLE": "tabela de streaming",
          "FOREIGN": "tabela de outro sistema", "EXTERNAL": "tabela externa"}
 LINHAS = "Quantidade de linhas"
-# nome de coluna que identifica alguém, em qualquer parte do nome (cliente_nome, ds_email); o P.PESSOAL só pega o nome inteiro
-PARTE_PESSOAL = {"cpf", "cnpj", "rg", "email", "mail", "telefone", "celular", "fone", "phone", "nascimento", "birth", "endereco", "address", "cep",
-                 "passaporte", "passport", "ssn", "senha", "password"}
-PESSOA = {"cliente", "segurado", "titular", "beneficiario", "pessoa", "usuario", "funcionario", "customer", "user", "person", "employee"}
-IDENTIFICA = {"nome", "name", "id", "codigo", "documento"}
 # tabela que repete a mesma linha a cada dia: somar ou contar sem escolher um dia conta tudo várias vezes
 DIARIA = re.compile(r"snapshot|semiaditiv|fotos? di[aá]ri|posi[cç][aã]o di[aá]ri", re.I)
 DIA_DA_FOTO = re.compile(r"semiaditiv|\bfoto\b|snapshot", re.I)
@@ -56,8 +52,8 @@ def _partes(nome: str) -> set:
 
 
 def pessoal(nome: str) -> bool:
-    p = _partes(nome)
-    return bool(P.PESSOAL.search(nome) or p & PARTE_PESSOAL or (p & PESSOA and p & IDENTIFICA) or {"full", "name"} <= p)
+    """A regra é uma só (governanca/padroes_pii.py). Aqui, marca como email_ausente também fica fora das opções."""
+    return bool(padroes_pii.identifica_pessoa(nome) or P.pessoais(nome))
 
 
 def _data_em_numero(c: dict) -> bool:

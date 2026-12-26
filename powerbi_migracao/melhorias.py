@@ -14,8 +14,12 @@ from __future__ import annotations
 import datetime as dt
 import json
 import pathlib
+import sys
 
 import yaml
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "governanca"))
+import aprovador  # noqa: E402
 
 DECISOES, VISTAS, DOC, PEDIDO = "melhorias.yml", "melhorias.json", "MELHORIAS.md", "pedido_melhorias.yml"
 CODIGO, DADOS, RELATORIO = "por código, com o mudar.py", "time de dados", "dono do relatório"
@@ -35,7 +39,6 @@ DECIDIR, FAZER, RECUSADA, RELER, VOLTOU, DECLARADA, RESOLVIDA, NAO_LIDA, SUMIU =
     "resolvida: a releitura não mostra mais", "não lida desta vez", "sumiu sem decisão")
 ORDEM = (VOLTOU, DECIDIR, FAZER, RELER, NAO_LIDA, DECLARADA, SUMIU, RESOLVIDA, RECUSADA)
 VERBOS = {"aprovar": "aprovada", "recusar": "recusada", "feita": "feita"}
-NAO_ASSINA = ("agente", "claude", "copilot", "codex", "ia")
 
 
 def _erro(t):
@@ -50,7 +53,7 @@ def _conferir(d, onde):
     por = str(d.get("por") or "").strip()
     if d.get("decisao") not in VERBOS.values() or not isinstance(d.get("itens"), list) or not d["itens"] or not d.get("id") or not d.get("em"):
         _erro(f"{onde}: cada decisão tem id, decisao ({', '.join(VERBOS.values())}), itens, por e em")
-    if not por or por.lower() in NAO_ASSINA:
+    if not aprovador.eh_pessoa(por):
         _erro(f"{onde}: diga em --por o nome da pessoa que decidiu; o agente propõe, não decide")
     if d["decisao"] == "recusada" and not str(d.get("motivo") or "").strip():
         _erro(f"{onde}: recusar pede --motivo, para ninguém propor de novo sem saber por quê")

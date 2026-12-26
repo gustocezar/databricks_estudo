@@ -23,9 +23,47 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.18.1 · 26/12/2026 · as travas valem também fora da tela
+
+Correção sobre a v1.18.0, que **deve ser trocada por esta**: uma [revisão independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md) achou, no mesmo dia, três
+defeitos que já vinham de versões anteriores. É a versão do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+
+### O que foi corrigido
+
+- **Dado pessoal no HTML:** colunas como `cliente_nome`, `corretor_nome`, `cep` e `logradouro` iam para o HTML da migração, e a checagem do painel HTML não reclamava. A
+  migração, o painel e o estúdio usam agora uma regra só. **Quem distribuiu um HTML gerado até a v1.18.0 deve conferir o arquivo e gerar outro.**
+- **Mudar o Power BI pelo comando:** `mudar.py aplicar` aceitava o agente como aprovador e uma mudança com a regressão reprovada. Agora refaz a regressão antes de gravar,
+  recusa os dois casos e pede `--ciente` quando nem tudo foi comparado. Se um arquivo estiver preso, o projeto volta ao que era.
+- **Vários relatórios de uma vez:** dois arquivos com nomes longos e o mesmo começo recebiam o mesmo apelido, e um apagava o resultado do outro. **Quem usou o lote deve conferir
+  se há apelido repetido no `LOTE.md` e rodar de novo.**
+- Arquivo `.PBIP` em maiúsculas abre no comando, na migração e no lote.
+- O HTML avisa quando, no Power BI, cada pessoa via só a sua parte.
+
+### O que muda para quem usa
+
+- Mais visuais podem sair do HTML por mostrarem nome ou endereço de pessoas. Eles continuam no React e no AI/BI, com a permissão de cada um.
+- `mudar.py aplicar` pode pedir `--ciente`.
+
+### O que mudou no workspace
+
+- Nada.
+
+### Como foi conferida
+
+- Sem rede, em 26/12: 70 de 70 testes no Mac; as contraprovas da revisão deixaram de reproduzir os três defeitos.
+- Mutantes: 622 de 622 pegos, no Mac.
+- A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
+
+### Limitações conhecidas
+
+- A trava de dado pessoal lê o nome da coluna e o da tabela. Um nome que não avisa, como `campo_1`, passa.
+- O arquivo preso pelo Power BI Desktop foi só simulado.
+- O nome de quem aprova é um registro, não uma assinatura.
+- Continuam valendo as limitações da v1.18.0: nenhum relatório real migrado do começo ao fim, e nada provado no Power BI Desktop, no Copilot ou numa máquina de empresa.
+
 ## v1.18.0 · 26/12/2026 · a migração do Power BI que não aprova o que ninguém conferiu
 
-Versão menor sobre a v1.17.0. Junta o que entrou de 23 a 26/12: a migração compara período, filtros e desenho com o original, o projeto funciona numa máquina
+**Trocada pela v1.18.1 no mesmo dia**, por defeitos que não estavam nestas notas. Versão menor sobre a v1.17.0. Junta o que entrou de 23 a 26/12: a migração compara período, filtros e desenho com o original, o projeto funciona numa máquina
 Windows do GitHub e as brechas achadas por uma revisão independente foram fechadas. Sai **antes** do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md),
 por decisão do dono; é o resultado dele que decide se a `v2.0.0` pode sair.
 

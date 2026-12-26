@@ -707,7 +707,7 @@ def _partes_pasta(p: pathlib.Path) -> dict[str, str]:
 
 def ler_pbip(caminho: pathlib.Path) -> dict:
     """Um .pbip, a pasta .Report, a pasta .SemanticModel ou a pasta que tem as duas."""
-    if caminho.suffix == ".pbip":
+    if caminho.suffix.lower() == ".pbip":
         rel = caminho.parent / json.loads(caminho.read_text(encoding="utf-8-sig"))["artifacts"][0]["report"]["path"]
     elif caminho.name.endswith(".Report") or caminho.name.endswith(".SemanticModel"):
         rel = caminho

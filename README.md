@@ -4,7 +4,7 @@ Um framework para Databricks e Power BI: lê uma base ou um relatório, mostra o
 O caso de referência é o **pós-venda de seguro de vida** (parcelas pendentes de pagamento), feito de ponta a ponta no **Databricks Free Edition** com dados
 **sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen).
 
-**Situação em 26/12/2026:** pronto para o teste numa empresa, com a [v1.18.0](docs/VERSOES.md): a migração do Power BI compara
+**Situação em 26/12/2026:** pronto para o teste numa empresa, com a [v1.18.1](docs/VERSOES.md): a migração do Power BI compara
 período, filtros e desenho com o original, as brechas da revisão independente foram fechadas e os testes passam também no Windows. A v2.0.0 sai depois desse teste. O que está provado e o que falta está no
 [quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
 
@@ -116,7 +116,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
-| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.18.0, de 26/12) |
+| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.18.1, de 26/12) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |
 
 <details>

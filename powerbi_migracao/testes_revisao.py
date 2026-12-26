@@ -241,6 +241,27 @@ def testar() -> list[str]:
     lado = lambda num: TL.png(300, 120, lambda x, y: (34, 34, 34) if 40 <= y <= 60 and (20 <= x <= 90 or num and 180 <= x <= 270) else (255, 255, 255))      # noqa: E731
     ok("dois números lado a lado: se um some, não passa", ve(lado(True), lado(False)) == {C.OLHAR})
 
+    # ---- 26/12: a lista de dado pessoal é uma só
+    def saida(tabela, campo, valor, fonte=None, papeis=()):
+        inv = copy.deepcopy(base)
+        ts = inv["modelo"]["tabelas"]
+        if tabela != "Lojas":
+            ts[tabela] = copy.deepcopy(ts["Lojas"])
+        ts[tabela]["colunas"][campo] = {**ts[tabela]["colunas"]["uf"], "tipo": "string", "fonte": fonte or campo, "dax": None}
+        inv["modelo"]["papeis"] = list(papeis)
+        inv["relatorio"]["paginas"][0]["visuais"] = [{"id": "v1", "tipo": "tableEx", "x": 0, "y": 0, "w": 600, "h": 300, "z": 1, "titulo": "Lista", "subtitulo": None, "oculto": False, "texto": [],
+                                                       "papeis": {"Values": [{"t": "col", "tabela": tabela, "nome": campo}]}, "filtros": [], "ordem": [], "rotulos": [], "apoio": [], "estilo": {}}]
+        with tempfile.TemporaryDirectory() as tmp:
+            p = pathlib.Path(tmp)
+            M.gerar(inv, p, {})
+            cs = next(iter(json.loads((p / "plano.json").read_text(encoding="utf-8"))["datasets"].values()))
+            r = M.consultar(p, lambda s: ("SUCCEEDED", "", [{**{f"filtro_{k + 1}": X.TODOS for k in range(len(cs["filtros"]))}, cs["colunas"][0]: valor}]))
+            h = (p / "html/relatorio.html").read_text(encoding="utf-8")
+        return bool(r["bloqueados"]), valor in h, "cada pessoa via só a sua parte" in h
+    ok("nome de cliente, de corretor, CEP e logradouro não vão ao HTML", all(saida("Lojas", c, "Fulano de Teste")[:2] == (True, False) for c in ("cliente_nome", "corretor_nome", "titular_nome", "cep", "logradouro", "nome_completo", "ClienteNome")))
+    ok("Nome numa tabela de clientes não vai ao HTML; o nome da loja vai", saida("Clientes", "Nome", "Fulano de Teste", "ds_nome")[:2] == (True, False) and saida("Lojas", "loja_nome", "Loja Centro")[:2] == (False, True))
+    ok("o HTML avisa quando no original cada pessoa via só a sua parte", saida("Lojas", "uf", "SP", papeis=[{"papel": "Regional", "tabela": "Lojas", "regra": "[uf] = \"SP\""}])[2] and not saida("Lojas", "uf", "SP")[2])
+
     # ---- vazio não é erro nem deixa de ser um valor
     col = lambda f, tp: {"tipo": tp, "fonte": f, "dax": None, "chave": False, "ordenar_por": None, "oculta": False, "descricao": ""}      # noqa: E731
     fs = {"um": "HASONEVALUE(T[uf])", "qual": 'SELECTEDVALUE(T[uf], "Vários")', "so_vazio": "HASONEVALUE(T[z])", "vazio": "IFERROR(SUM(T[v]), 99)", "zero": "IFERROR(SUM(T[n]) / SUM(T[v]), 99)", "conta": "IFERROR(SUM(T[n]) / COUNTROWS(T), 99)", "nada": "IFERROR(SUM(T[v]) / SUM(T[v]), 99)", "div": "IFERROR(DIVIDE(SUM(T[n]), 0), 99)"}

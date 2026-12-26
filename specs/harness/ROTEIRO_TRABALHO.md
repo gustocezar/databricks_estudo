@@ -171,6 +171,7 @@ python powerbi_migracao/mudar.py aplicar teste --aprovado-por "eu"
 ```
 
    A `regressao` tem de dizer `0 sem explicação`: a medida de teste é nova e não pode mudar nenhum outro número. Ela usa dado fictício.
+   Se sair `parcial`, leia no `REGRESSAO.md` o que ficou de fora e repita o `aplicar` com `--ciente`. Anote o que não foi comparado.
 5. Abra o `.pbip` da cópia no Power BI Desktop. O cartão e o gráfico novos ficam **no fim da página**. Compare com a medida original.
 6. Feche sem salvar e desfaça com `python powerbi_migracao/mudar.py desfazer teste`. Se o Power BI gravou algo ao abrir, ele se recusa: anote e apague a cópia.
 7. Se sobrar tempo e a parte 0 permitir, peça o mesmo ao Copilot com `/mudar-powerbi`, com outro `nome`. Ele tem de parar antes do `aplicar`.
