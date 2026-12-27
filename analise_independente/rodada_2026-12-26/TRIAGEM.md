@@ -19,3 +19,15 @@ outro buraco: não reconhece `cliente_id`, `cnpj`, `nascimento` nem `segurado`, 
 listas da descoberta da base e da linhagem continuam próprias: são mais largas e não geram arquivo.
 
 Um detalhe do relatório não procede: `homologar.py` tinha a trava do agente, mas com uma lista própria, e não com `NAO_ASSINA`. Hoje todos usam `governanca/aprovador.py`.
+
+## Reavaliação da v1.18.1
+
+A [reavaliação](REAVALIACAO.md), no commit `347a677`, confirmou A1 a A3 e o aviso do A4, e achou 4 desencaixes entre a fábrica, a trava do Copilot e as skills.
+
+| # | Achado | Conclusão | Situação |
+|---|---|---|---|
+| D1 | `fabrica.py evidencia` não dá `PASS` em nenhuma das 33 tarefas sem gate do modelo | procede, prioridade 2 e não 1: a fábrica responde `UNPROVEN`, não aprova nada falso, e boa parte depende da pessoa ou do Databricks | depois do teste no trabalho |
+| D2 | A trava deixa `recortes` e `homologar` rodarem sem perguntar, e pergunta em conferência que só lê arquivo | procede, prioridade 1. Um exemplo não procede: `ficticio --destino` só grava arquivos na máquina | corrigido; a busca achou mais 4 comandos sem pergunta (`cenario.py detectar`, `genie.py criar`, `comparar --executar` e `mudar.py desfazer`). Todo comando citado nos guias agora precisa estar classificado |
+| D3 | `/mudar-powerbi` e `/aplicar-base-bruta` não mandam fechar com o Outcome Brief | procede; o `AGENTS.md` já mandava | corrigido, e `portas.py checar` reprova skill sem isso |
+| D4 | O relatório migrado não vira apresentação, e a fábrica não chega aos painéis | procede, já visto aqui no mesmo dia | depois do teste no trabalho, por decisão do dono |
+| — | `aprovador.py` aceita "Claude Opus" | não verificado aqui; não bloqueia: o nome é um registro, não uma assinatura | depois do teste no trabalho |

@@ -23,10 +23,40 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.18.2 · 26/12/2026 · nada gasta cota sem perguntar
+
+Correção sobre a v1.18.1, a partir da [reavaliação independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md#reavaliação-da-v1181). É a versão do
+[teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+
+### O que foi corrigido
+
+- **Trava do Copilot:** `migrar.py recortes`, `migrar.py homologar`, `cenario.py detectar`, `genie.py criar` e `linhagem_base.py comparar --executar` rodavam sem perguntar.
+  Agora pedem o sim, assim como `mudar.py desfazer`, que escreve no projeto do Power BI.
+- **Pergunta à toa:** as conferências de `mudar.py` e de `apresentacao.py`, que só leem arquivos, não interrompem mais.
+- **Comando novo não escapa:** se um guia citar um comando que a trava não conhece, o CI reprova.
+- **Fechamento:** todas as skills mandam fechar com o Outcome Brief.
+
+### O que mudou no workspace
+
+- Nada.
+
+### Como foi conferida
+
+- Sem rede, em 26/12: 70 de 70 testes e 630 de 630 mutantes pegos, no Mac; os dois relatórios do projeto migrados com dado fictício, sem visual de fora.
+- A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
+
+### Limitações conhecidas
+
+- A trava foi testada pelo código, não no Copilot com estes comandos. Ela não vale no Codex nem no Claude Code, onde contam as instruções.
+- A trava lê o texto do comando. Um script que chama outro por dentro passa.
+- `fabrica.py evidencia` responde `UNPROVEN` nas 33 tarefas sem gate do modelo de base bruta: o resultado escrito continua sendo a prova.
+- Um relatório migrado ainda não vira apresentação.
+- Continuam valendo as limitações da v1.18.1.
+
 ## v1.18.1 · 26/12/2026 · as travas valem também fora da tela
 
-Correção sobre a v1.18.0, que **deve ser trocada por esta**: uma [revisão independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md) achou, no mesmo dia, três
-defeitos que já vinham de versões anteriores. É a versão do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+**Trocada pela v1.18.2 no mesmo dia.** Correção sobre a v1.18.0, que não deve mais ser usada: uma [revisão independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md) achou, no mesmo dia, três
+defeitos que já vinham de versões anteriores.
 
 ### O que foi corrigido
 

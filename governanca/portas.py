@@ -71,6 +71,8 @@ def cabecalhos(raiz=RAIZ):
             ruins.append(f"{FONTE}/{arq.parent.name}/SKILL.md: cabeçalho sem name e description em texto")
         elif d.get("name") != arq.parent.name or len(d.get("description") or "") > 1024:
             ruins.append(f"{FONTE}/{arq.parent.name}/SKILL.md: name diferente da pasta, ou description com mais de 1024 caracteres")
+        if d and "/fechar-entrega" not in partes[2] and arq.parent.name != "fechar-entrega":
+            ruins.append(f"{FONTE}/{arq.parent.name}/SKILL.md: não manda fechar com a skill /fechar-entrega")
     return ruins
 
 
@@ -127,7 +129,7 @@ def testar():
         casos.append(("sem fonte, checar falha", checar(r) != []))
         s = r / FONTE / "minha-skill"
         s.mkdir(parents=True)
-        (s / "SKILL.md").write_text("---\nname: minha-skill\ndescription: x\n---\n\nCorpo com [link](../../../AGENTS.md).\n")
+        (s / "SKILL.md").write_text("---\nname: minha-skill\ndescription: x\n---\n\nCorpo com [link](../../../AGENTS.md). Feche com a /fechar-entrega.\n")
         (s / "references").mkdir()
         (s / "references" / "a.md").write_text("ref\n")
         casos.append(("fonte sem cópias, checar aponta o que falta", any("falta" in x for x in checar(r))))
@@ -157,6 +159,11 @@ def testar():
         (s / "SKILL.md").write_text(bom)
         gerar(r)
         casos.append(("com o cabeçalho bom de volta, checar passa", checar(r) == []))
+        (s / "SKILL.md").write_text(bom.replace("/fechar-entrega", "calma"))
+        gerar(r)
+        casos.append(("skill que não manda fechar com a /fechar-entrega é pega", any("não manda fechar" in x for x in checar(r))))
+        (s / "SKILL.md").write_text(bom)
+        gerar(r)
         ag, curto = r / "AGENTS.md", (r / "AGENTS.md").read_text(encoding="utf-8")
         for nome, texto, espera in (
                 ("AGENTS.md grande demais é pego", curto + "x" * AGENTS_MAX, "acima de"),

@@ -71,3 +71,7 @@ Regras do SPEC § 5, sempre:
 - grão e chave saem dos dados (SPEC § 13): proponha com a evidência, pergunte ao dono o que os dados não decidem e
   pergunte também qual motor usar (D-005). Número só com selo [SQL] ou [Genie conferida]; hipótese vai ao dono; leia
   também os metadados e a linhagem das origens para propor as relações e os joins.
+
+## Ao terminar
+
+Se mudou algum arquivo, feche com o Outcome Brief da skill `/fechar-entrega`: o que foi provado, o que não foi e o que espera a pessoa.

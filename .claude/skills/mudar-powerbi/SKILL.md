@@ -92,3 +92,5 @@ Para mudança feita à mão no Power BI Desktop, compare a cópia de antes com a
 - O que mudou e quem aprovou.
 - **O que falta:** abrir o projeto no Power BI, atualizar, comparar o valor com a fonte e olhar os visuais. Até lá, o indicador não está conferido.
 - Publicar no Power BI não faz parte desta skill. Commit e envio ao Git pedem o sim da pessoa.
+
+Se mudou algum arquivo, feche com o Outcome Brief da skill `/fechar-entrega`: o que foi provado, o que não foi e o que espera a pessoa.

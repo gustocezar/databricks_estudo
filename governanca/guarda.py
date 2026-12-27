@@ -6,7 +6,7 @@ aprova o que é irreversível. Quem chama são os hooks de `.github/hooks/harnes
     python3 governanca/guarda.py depois   # postToolUse: o comando saiu com erro? mesmo lembrete (para o Copilot, a ferramenta "funcionou")
     python3 governanca/guarda.py falhou   # postToolUseFailure: lembra de procurar no histórico de erros (P55)
     python3 governanca/guarda.py fim      # agentStop: mudou arquivo e não fechou com o Outcome Brief? pede uma vez
-    python3 governanca/guarda.py checar   # a configuração aponta para comandos que existem (CI)
+    python3 governanca/guarda.py checar   # a configuração aponta para comandos que existem, e todo comando dos guias está classificado (CI)
     python3 governanca/guarda.py testar   # casos fictícios, sem rede (CI)
 
 | Pedido | Resposta |
@@ -14,7 +14,7 @@ aprova o que é irreversível. Quem chama são os hooks de `.github/hooks/harnes
 | editar ou apagar arquivo gerado (lista de `governanca/gerados.yml`) | nega, e diz o gerador |
 | ler ou mostrar a credencial do Databricks, ou gravar token num arquivo | nega |
 | commit, push, tag, release, desfazer trabalho; deploy, job, consulta e qualquer mudança no Databricks | pergunta |
-| script do projeto que gasta cota ou muda o workspace (`aplicar`, `consultar`, `conferir`...) | pergunta |
+| script do projeto que gasta cota ou muda o workspace (`aplicar`, `consultar`, `recortes`, `homologar`...), ou que escreve no projeto do Power BI | pergunta |
 | o resto | não opina: vale a permissão normal do Copilot |
 
 Limites: lê o texto do comando, não o que ele faz por dentro, e o prazo estourado libera a ação. Soma ao CI e à aprovação da
@@ -47,11 +47,22 @@ SO_LE = re.compile(r"^(?:--?[\w-]+(?:[= ]\S+)?\s+)*(?:--version|-v|version|help|
 AMBIENTE = re.compile(r"\benv\s+-u\s*DATABRICKS_|\bunset\s+DATABRICKS_|\benv:DATABRICKS_|\bDATABRICKS_\w+\s*=", re.I)
 SCRIPT = re.compile(r"([\w./\\-]+\.py)\s+([a-z_]+)")
 GASTA = {"aplicar", "consultar", "conferir", "refazer", "publicar", "executar", "implantar", "coletar", "coletar_api", "descobrir", "analisar", "avaliar", "validar", "uso",
-         "preparar", "conceder", "limpar", "provar", "pausar", "ligar", "exportar", "rodar", "qualidade", "ler"}
+         "preparar", "conceder", "limpar", "provar", "pausar", "ligar", "exportar", "rodar", "qualidade", "ler", "recortes", "homologar", "detectar", "criar", "cadastrar"}
 # os mesmos nomes, em scripts que só leem arquivos desta máquina
 SEM_COTA = {("bootstrap.py", "conferir"), ("painel_html.py", "conferir"), ("funcionalidades.py", "rodar"), ("regressao_ensaios.py", "rodar"), ("maturidade.py", "avaliar"),
             ("modulos.py", "avaliar"), ("eval_vigencia.py", "avaliar"), ("gerar_catalogo.py", "validar"), ("contratos.py", "validar"), ("brief.py", "validar"),
-            ("apelidos.py", "aplicar"), ("simular.py", "rodar")}
+            ("apelidos.py", "aplicar"), ("simular.py", "rodar"), ("apresentacao.py", "conferir"), ("mudar.py", "conferir")}
+NO_PROJETO = {("mudar.py", "aplicar"), ("mudar.py", "desfazer")}          # não gastam cota: escrevem no projeto do Power BI da pessoa
+EXECUTA = re.compile(r"\.py\b[^;&|\n]*\s--executar(?:-widgets)?\b")
+# O que os guias mandam rodar e passa sem perguntar, porque só lê arquivos ou a API sem warehouse. Comando citado num guia e ausente
+# daqui e do GASTA reprova no `checar`: quem escreve um comando novo decide de que lado ele fica.
+VERBOS_LIVRES = {"testar", "checar", "gerar", "exemplo", "sugerir", "servir", "status"}
+LIVRES = {"apelidos.py": "verificar", "bootstrap.py": "instalar", "fabrica.py": "evidencia", "gerar_catalogo.py": "ensaio", "gerar_conformidade.py": "politicas",
+          "gerar_powerbi.py": "referencia visoes", "licoes.py": "buscar", "linhagem_base.py": "verificar comparar", "modulos.py": "planejar", "tags_obrigatorias.py": "politicas",
+          "migrar.py": "assessment desempenho escopo ficticio layout linhagem lote melhorias observar tudo", "mudar.py": "propor regressao ver",
+          "painel_html.py": "appkit desenhar escolher variantes", "tuning.py": "inventario"}
+GUIAS = (".agents/skills/*/SKILL.md", "specs/harness/ROTEIRO_TRABALHO.md", "specs/aplicar-base-bruta/PASSO_A_PASSO.md", "specs/aplicar-base-bruta/modelos/TAREFAS.md",
+         "powerbi_migracao/README.md", "powerbi_migracao/MUDAR.md", "paineis_html/README.md")
 SQL_SOLTO = re.compile(r"\b(?:aplicar_sql|aplicar_rely|aplicar_semantica|aplicar_descricoes|auditar_metadados|registro_studio|ligar_dqx_studio)\.py\b(?!\s+testar)")
 CREDENCIAL = re.compile(r"(?<![\\|])\.databrickscfg\b|\bdatabricks\s+auth\s+token\b|\bgh\s+auth\s+token\b", re.I)
 TOKEN = re.compile(r"dapi[0-9a-f]{20,}|dose[0-9a-f]{20,}|gh[opusr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
@@ -155,11 +166,25 @@ def pergunta_do_comando(c: str) -> str | None:
             return "este comando do Databricks pode gastar cota ou mudar o workspace"
     if SQL_SOLTO.search(c):
         return "este script muda ou consulta o workspace"
+    if EXECUTA.search(c):
+        return "`--executar` roda as consultas no warehouse e gasta cota"
     for m in SCRIPT.finditer(c):
         nome = re.split(r"[/\\]", m.group(1))[-1]
+        if (nome, m.group(2)) in NO_PROJETO:
+            return f"`{nome} {m.group(2)}` escreve no projeto do Power BI"
         if m.group(2) in GASTA and (nome, m.group(2)) not in SEM_COTA:
             return f"`{nome} {m.group(2)}` pode gastar a cota do warehouse ou mudar o workspace"
     return None
+
+
+def sem_classe(texto: str) -> list[str]:
+    """Comandos do projeto citados no texto que ninguém classificou: a guarda os deixaria passar calada."""
+    out = set()
+    for script, acao in re.findall(r"([\w./\\-]+\.py)[ \t]+([a-z_]+)\b(?![./])", texto):
+        nome = re.split(r"[/\\]", script)[-1]
+        if acao not in VERBOS_LIVRES and acao not in LIVRES.get(nome, "").split() and (nome, acao) not in SEM_COTA and not pergunta_do_comando(f"python3 {nome} {acao}"):
+            out.add(f"{nome} {acao}")
+    return sorted(out)
 
 
 def decidir(ferramenta: str, args, lista, cwd=None) -> tuple[str, str] | None:
@@ -268,6 +293,10 @@ def checar(hooks=HOOKS, raiz=RAIZ) -> list[str]:
                     ruins.append(f"{evento}: o comando de {so} não aponta para `guarda.py {acao}`")
             if not 0 < i.get("timeoutSec", 0) <= 30:
                 ruins.append(f"{evento}: sem prazo entre 1 e 30 s")
+    for g in GUIAS:
+        arqs = sorted(raiz.glob(g))
+        ruins += [] if arqs else [f"guia {g} não existe"]
+        ruins += [f"{a.relative_to(raiz).as_posix()}: `{c}` não está nem no GASTA nem no LIVRES da guarda" for a in arqs for c in sem_classe(a.read_text(encoding="utf-8"))]
     return ruins
 
 
@@ -300,12 +329,16 @@ def testar() -> int:
               "DATABRICKS_CONFIG_PROFILE=x python3 y.py", "$env:DATABRICKS_HOST = 'x'", "git tag v1", "gh release create v1",
               "gh pr merge 3", "gh api -X POST /x", "databricks bundle deploy -t dev", "databricks jobs run-now 1 --profile p", "databricks --profile p api post /x", "/usr/local/bin/databricks apps stop x",
               "databricks jobs list; databricks jobs delete 3", "python3 governanca/paineis.py conferir", "python3 powerbi_migracao/migrar.py consultar x", "python governanca/kpis.py aplicar",
-              "py governanca\\kpis.py conferir", "python3 governanca/aplicar_sql.py x.sql"):
+              "py governanca\\kpis.py conferir", "python3 governanca/aplicar_sql.py x.sql", "python3 powerbi_migracao/migrar.py recortes x --perfil p",
+              "py powerbi_migracao\\migrar.py homologar x", "python3 governanca/cenario.py detectar --perfil p --destino c.s", "python3 governanca/genie.py criar",
+              "python3 governanca/linhagem_base.py comparar --saida x --novo c.s --executar", "python3 powerbi_migracao/mudar.py aplicar x --aprovado-por eu", "python3 powerbi_migracao/mudar.py desfazer x"):
         ok(f"pede o sim: {c}", sh(c) == "ask")
     for c in ("git status", "git diff --stat", "git log --oneline -3", "ls docs", "python3 governanca/fabrica.py status --pasta specs/x", "python3 docs/validar_docs.py", "python3 governanca/kpis.py testar",
-              "python3 bootstrap.py conferir", "python3 noturno/brief.py validar -", "databricks jobs list --profile p", "databricks bundle validate -t dev", "databricks --version", "databricks auth profiles",
+              "python3 bootstrap.py conferir", "python3 paineis_html/apresentacao.py conferir x", "python3 powerbi_migracao/mudar.py conferir x", "python3 powerbi_migracao/migrar.py ficticio x --destino c.s", "python3 governanca/linhagem_base.py comparar --saida x --novo c.s", "python3 noturno/brief.py validar -", "databricks jobs list --profile p", "databricks bundle validate -t dev", "databricks --version", "databricks auth profiles",
               "gh run view 1", "gh pr list", "python3 governanca/portas.py gerar", "python3 governanca/aplicar_semantica.py testar", "cat docs/INVENTARIO.md | head", "git diff | rg -n '(token|senha|\\.databrickscfg)'", "cp docs/INVENTARIO.md /tmp/x", "python3 docs/gerar_inventario.py 2>&1"):
         ok(f"passa sem opinar: {c}", sh(c) == "nada")
+    ok("mudar o projeto do Power BI pede o sim pelo motivo certo, sem falar em cota", all("projeto do Power BI" in pergunta_do_comando(f"python3 mudar.py {x} a") for x in ("aplicar", "desfazer")))
+    ok("comando citado num guia e sem classificação é pego", sem_classe("rode `python3 powerbi_migracao/migrar.py inventado x` e `migrar.py recortes x`") == ["migrar.py inventado"])
     brief = "<!-- briefspec -->\\nGaps:\\n- o `git commit` pede o sim; databricks bundle deploy > docs/INVENTARIO.md"
     for c in (f"printf '%s\\n' '{brief}' | python3 noturno/brief.py validar -", f"cat <<'EOF' | python3 noturno/brief.py validar -\n{brief}\nEOF", 'rg "git push agora" docs'):
         ok(f"texto que só cita o comando passa ({c[:24]!r})", sh(c) == "nada")
@@ -359,7 +392,7 @@ def testar() -> int:
             d = json.loads(HOOKS.read_text(encoding="utf-8"))
             muda(d["hooks"])
             h.write_text(json.dumps(d), encoding="utf-8")
-            return checar(h)
+            return [x for x in checar(h) if "LIVRES" not in x]
         ok("evento que falta é pego", com(lambda d: d.pop("preToolUse")))
         ok("script que não existe é pego", com(lambda d: d["preToolUse"][0].update(bash="python3 governanca/nao.py antes")))
         ok("sem o comando do Windows é pego", com(lambda d: d["agentStop"][0].pop("powershell")))

@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 26/12/2026
 
+### A trava do Copilot pede o sim em todo comando que gasta cota
+- **O que mudou:** `recortes`, `homologar`, `detectar`, `genie.py criar`, `--executar` e `mudar.py desfazer` pedem o sim; as conferências de `mudar.py` e `apresentacao.py` deixam de pedir. `guarda.py checar` reprova comando citado num guia e sem classificação, e `portas.py checar` reprova skill que não manda fechar com a `/fechar-entrega` (faltava em `/mudar-powerbi` e `/aplicar-base-bruta`). As notas da v1.18.2 estão escritas.
+- **Por quê:** a reavaliação independente da v1.18.1 mostrou que a trava e as skills tinham se separado: comando novo entrava na skill e ninguém o punha na trava.
+- **Onde:** `governanca/guarda.py`, `governanca/portas.py`, `governanca/mutantes.py`, `.agents/skills/` e `analise_independente/rodada_2026-12-26/`.
+- **Alcance:** só o Copilot usa a trava; `fabrica.py evidencia` também a consulta, e por isso não roda sozinha os comandos acima.
+- **Conferência:** `guarda.py testar` 124/124; `portas.py testar` 23/23; 70 de 70 testes sem rede; 630 de 630 mutantes pegos; os dois relatórios do projeto migrados com dado fictício, sem visual de fora.
+- **Não verificado:** estes comandos no Copilot de verdade; Windows, até o CI deste commit. A prova automática das tarefas da fábrica e a ponte da migração para a apresentação ficaram para depois do teste no trabalho.
+- **Docs atualizadas:** versões · README · situação · 09 · onde está · skills · triagem · inventário
+
 ### Travas da migração e da mudança do Power BI valem também fora da tela
 - **O que mudou:** nome de cliente ou de corretor, CEP e endereço não vão mais ao HTML da migração nem passam no H06 do painel; a regra é uma só, em `governanca/padroes_pii.py`. O `mudar.py aplicar` refaz a regressão, recusa a reprovada e o nome de agente, pede `--ciente` quando a comparação foi incompleta e devolve o projeto se a gravação falhar no meio. No lote, relatórios de nome parecido não recebem mais o mesmo apelido. `.PBIP` em maiúsculas abre em todos os caminhos. O HTML avisa quando o original limitava o que cada pessoa vê. Contar CEP malformado continua indo ao HTML: o primeiro envio barrava, e o ensaio em Windows acusou. As notas da v1.18.1 estão escritas.
 - **Por quê:** a revisão independente de 26/12 reproduziu os defeitos na v1.18.0. As listas diferentes de dado pessoal já eram conhecidas e tinham sido adiadas como melhoria (L169).
