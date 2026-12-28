@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/12/2026
 
+### Licença MIT
+- **O que mudou:** o repositório ganhou o arquivo `LICENSE`, com a licença MIT, e o README, a seção "Licença".
+- **Por quê:** o dono pediu. O repositório é público e, sem licença, ninguém tinha permissão clara para usar ou copiar o código.
+- **Onde:** `LICENSE` e `README.md`.
+- **Alcance:** só texto. Nenhum código, gate ou objeto do workspace mudou.
+- **Conferência:** busca por avisos de autoria e licença de terceiros nos arquivos do Git: nenhum código copiado de fora; `validar_docs.py`, `gerados.py checar`, `apelidos.py verificar` e a bateria sem rede sem falha.
+- **Não verificado:** a busca é por texto e não acha trecho copiado sem aviso; o GitHub reconhecer a licença, até o envio; revisão jurídica.
+- **Docs atualizadas:** README · inventário
+
 ### Apresentações com o objetivo e o ganho de cada módulo
 - **O que mudou:** a executiva passou de 15 para 24 slides. Depois de cada etapa, um slide novo diz, por módulo, o objetivo, por que existe e o que se ganha; há também um para o Power BI, um para os controles, o ganho medido num piloto e o que cada público leva. A de módulos e comandos passou de 16 para 20 slides, com o que cada módulo evita e traz de ganho, o antes × depois do piloto e os comandos `linhagem` e `mapa`; os números de testes e mutantes foram atualizados.
 - **Por quê:** o dono pediu os objetivos, a intenção e o ganho de cada módulo, para vender o uso do framework.

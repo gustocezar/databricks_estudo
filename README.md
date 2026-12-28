@@ -160,3 +160,8 @@ O workspace vem do perfil do Databricks CLI. O warehouse e os parâmetros `Host`
 
 Siga o **[AGENTS.md](AGENTS.md)**: ordem de leitura, decisões já tomadas, o que é gerado e o que registrar a cada mudança. A resposta de cada pergunta está em
 [ONDE_ESTA.md](docs/ONDE_ESTA.md), e a escolha entre os aceleradores da Databricks, em [OPCOES_PARA_LLM.md](referencias/databricks_solutions/OPCOES_PARA_LLM.md).
+
+## Licença
+
+[MIT](LICENSE): pode usar, copiar, mudar e distribuir, inclusive em produto comercial, mantendo o aviso de autoria. Sem garantia. As ferramentas e os
+repositórios de terceiros citados em [`referencias/`](referencias/databricks_solutions/OPCOES_PARA_LLM.md) seguem a licença de cada um.
