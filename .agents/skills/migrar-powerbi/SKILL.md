@@ -62,6 +62,13 @@ o da pessoa, não escolha por ela):
 python3 powerbi_migracao/migrar.py linhagem <apelido> --perfil <perfil>
 ```
 
+Depois, gere o mapa (sem rede e sem cota) e dê à pessoa o caminho do `mapa.html`: o desenho das tabelas e relações, quem está no Unity
+Catalog, quem não está e por quê, e quais relações têm chave no catálogo. Não diga que uma tabela pode ser apagada só porque o mapa não achou uso.
+
+```bash
+python3 powerbi_migracao/migrar.py mapa <apelido>
+```
+
 Diga à pessoa, do `LINHAGEM.md` e do `ASSESSMENT.md`: de onde cada tabela vem até a base bruta, o que não foi achado, as
 colunas que faltam e os indicadores que já têm medida de mesmo nome numa metric view. Não achado pode ser falta de
 permissão: não diga que a tabela não existe. Mesmo nome não prova a mesma conta: compare as definições antes de propor a

@@ -81,6 +81,7 @@ Use um relatório que você possa abrir e que leia o Databricks. Escolha um apel
 databricks auth login --host https://<workspace> --profile <perfil>
 python powerbi_migracao/migrar.py tudo "<relatorio>.pbip" --modelo "<modelo>.pbit" --nome relatorio_a
 python powerbi_migracao/migrar.py linhagem relatorio_a --perfil <perfil>
+python powerbi_migracao/migrar.py mapa relatorio_a
 python powerbi_migracao/migrar.py consultar relatorio_a --perfil <perfil> --warehouse <id do warehouse>
 python powerbi_migracao/migrar.py recortes relatorio_a --perfil <perfil> --warehouse <id do warehouse>
 ```

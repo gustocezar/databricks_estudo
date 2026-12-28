@@ -140,7 +140,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 | [`regras/`](regras/README.md) | regras de negócio como funções do Unity Catalog testadas por cenários (BDD) |
 | [`paineis_financeiros/`](paineis_financeiros/README.md) | painéis AI/BI e projeto Power BI (PBIP) |
 | [`paineis_html/`](paineis_html/README.md) | painéis a partir de um pedido em texto livre: estúdio local, app React e bot do Teams em simulação ([manual](paineis_html/MANUAL.md)) |
-| [`powerbi_migracao/`](powerbi_migracao/README.md) | um relatório do Power BI, pelo link, arquivo ou pasta, refeito em AI/BI, React e HTML, com assessment e baseline, linhagem, matriz de prós e contras, homologação, tempo e observabilidade e [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) |
+| [`powerbi_migracao/`](powerbi_migracao/README.md) | um relatório do Power BI, pelo link, arquivo ou pasta, refeito em AI/BI, React e HTML, com assessment e baseline, linhagem, mapa das tabelas ligado ao Unity Catalog, matriz de prós e contras, homologação, tempo e observabilidade e [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) |
 | [`finops/`](finops/README.md) | custo e uso do workspace no padrão FOCUS: por funcionalidade, projeto, time de plataforma e squad, com boas práticas |
 | [`conformidade/`](conformidade/README.md) | conformidade dos dados e do workspace (descrições, tags governadas, LGPD, estrutura, uso, jobs e alertas) e a avaliação da observabilidade existente |
 | [`tuning/`](tuning/README.md) | tuning e performance das tabelas largas: colunas fora da janela de estatística do Delta, uso medido nas consultas e recomendação para o dono (P47) |

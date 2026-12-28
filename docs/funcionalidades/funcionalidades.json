@@ -266,6 +266,7 @@
     "Painéis AI/BI",
     "Power BI",
     "Apresentações com os números do painel (22/12)",
+    "Mapa do modelo do Power BI ligado ao Unity Catalog (28/12)",
     "Relatório migrado do Power BI vira apresentação (27/12)",
     "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
     "Migrar um relatório do Power BI (17/12)",
@@ -346,7 +347,7 @@
      "segundos": 1.2
     }
    ],
-   "lacunas": 15
+   "lacunas": 16
   },
   {
    "id": "catalogo",
@@ -744,6 +745,16 @@
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Apresentações com os números do painel (22/12)",
    "falta": "dado real; o PDF impresso; o percurso da duplicata no navegador",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Mapa do modelo do Power BI ligado ao Unity Catalog (28/12)",
+   "falta": "relação com chave declarada num relatório real (as 8 são views, que não guardam chave); relatório de outra empresa com o catálogo dela; o Mermaid visto no GitHub",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",

@@ -193,7 +193,25 @@ Três cuidados. A API não separa "não existe" de "sem permissão": tabela não
 que o Unity Catalog observou nas execuções: caminho vazio não prova que não há origem. E medida de mesmo nome não prova a
 mesma conta: compare as definições. Se o Power BI aponta para outro workspace que não o do perfil, o documento avisa.
 
-Para SQL escrito no Power BI, ele acha as tabelas de três partes (`catálogo.schema.tabela`) do `FROM` e do `JOIN`, mas não
+### O mapa: tabelas, relações e quem está no Unity Catalog
+
+```bash
+python3 powerbi_migracao/migrar.py mapa <apelido>
+```
+
+Junta o que foi lido do Power BI com o que o `linhagem` leu do catálogo e grava `mapa.html` (abra no navegador; não usa internet) e
+`MAPA.md` (com o desenho em Mermaid). Não usa rede nem cota. O que sai:
+
+- **Desenho:** as tabelas e as relações, com clique para o detalhe, busca e filtro por situação.
+- **Situação de cada tabela:** no Unity Catalog · não achada · não conferida · fora do Databricks · criada no Power BI · origem não reconhecida, com o motivo.
+- **Relações conferidas:** quais têm chave e relação declaradas no catálogo. Chave declarada não é prova: o Databricks não impede repetição, e view não guarda chave.
+- **Linhagem:** da base bruta aos visuais, tabela a tabela.
+- **O que rever:** tabelas sem relação, sem uso e parâmetros de campo, cujo uso o arquivo não diz.
+
+Sem o `linhagem`, o mapa sai do mesmo jeito, e as tabelas do Databricks ficam "não conferida". Precisa do modelo (`.pbit`, `.pbip` ou `.pbix` com
+modelo). Rodar `tudo` de novo apaga o mapa antigo, para ele não valer pela leitura nova.
+
+Para SQL escrito no Power BI, o `linhagem` acha as tabelas de três partes (`catálogo.schema.tabela`) do `FROM` e do `JOIN`, mas não
 confere as colunas.
 
 **Se a conexão cair no meio**, nada é gravado pela metade: `dados.json` e `catalogo_uc.json` continuam como estavam, e o
@@ -288,6 +306,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 
 | Arquivo | O que é |
 |---|---|
+| `mapa.html` e `MAPA.md` | o desenho das tabelas e relações, quem está no Unity Catalog e quem não está, com o motivo; saem do `mapa` |
 | `LINHAGEM.md` e `catalogo_uc.json` | do visual à medida, à coluna e à tabela do Databricks; depois do `linhagem`, da tabela até a base bruta |
 | `MODELO.md` | relações, medidas (usadas ou não), colunas calculadas e segurança por linha |
 | `FIDELIDADE.md` | cada visual: igual, trocado, traduzido pelo agente ou pendente |

@@ -11,6 +11,8 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              releitura confirma; `pedido` prepara para o mudar.py o que foi aprovado e se faz por código
   linhagem   <apelido>       liga as tabelas do Power BI que leem o Databricks ao Unity Catalog: existem, têm as colunas,
                              de onde vêm até a base bruta, metric view e contrato no caminho; só API, sem warehouse
+  mapa       <apelido>       o desenho das tabelas e relações, com quem está no Unity Catalog, quem não está e por quê, e a
+                             linhagem da base bruta aos visuais; sem rede (rode `linhagem` antes, para conferir o catálogo)
   desempenho <apelido> [--analisador <arquivo.json>]   tempo de cada indicador e de abertura de cada página: Power BI
                              (pelo link ou pela exportação do Performance Analyzer) × Databricks, e o ganho
   observar   [<apelido>]     observabilidade da migração: etapa, parecer e big numbers de cada relatório, em .md e .html
@@ -685,7 +687,7 @@ def reescopo(pasta: pathlib.Path, pagina=None) -> dict:
 def limpar_leitura(pasta: pathlib.Path):
     """Números e conferência de uma leitura ou escolha anterior não valem para esta."""
     esquecer_parecer(pasta)
-    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json", "recortes.json"):
+    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json", "recortes.json", "MAPA.md", "mapa.html"):
         (pasta / f).unlink(missing_ok=True)
     for d in ("react", "sql", "ficticio"):
         shutil.rmtree(pasta / d, ignore_errors=True)
@@ -825,6 +827,18 @@ def main(args=None) -> int:
                 if t["ausentes"]:
                     print(f"- {n}: colunas que não existem no objeto: {', '.join(t['ausentes'])}")
             return 0 if C.completo(r) else 1
+        if cmd == "mapa" and alvo:
+            import mapa
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "inventario.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            try:
+                d = mapa.gravar(pasta)
+            except ValueError as e:
+                sys.exit(f"sem mapa: {e}")
+            print(f"{len(d['tabelas'])} tabelas, {len(d['relacoes'])} relações: " + ", ".join(f"{n} {s}" for s, n in mapa.resumo(d).items()))
+            print("".join(f"AVISO: {a}\n" for a in mapa.avisos(d)) + f"NEXT=abra {onde(pasta / 'mapa.html')}; a lista está em MAPA.md")
+            return 0
         if cmd == "desempenho" and alvo:
             import assessment as A
             pasta = SAIDA / Q.apelido(alvo)

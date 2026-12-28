@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 28/12/2026 08:07. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 28/12/2026 09:08. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -146,6 +146,7 @@
 | `powerbi_migracao` | `homologar.py` | Homologação do relatório migrado contra o Power BI de origem: valores, indicadores, descrições e estrutura, numa |
 | `powerbi_migracao` | `leitor.py` | Lê um relatório do Power BI (.pbip em pasta, .pbix, .pbit ou link) e devolve um inventário único: modelo semântico, |
 | `powerbi_migracao` | `lote.py` | Uma pasta com vários relatórios do Power BI: acha os arquivos, junta as versões do mesmo relatório (o .pbix com dados, |
+| `powerbi_migracao` | `mapa.py` | Mapa do modelo do Power BI ligado ao Unity Catalog: o desenho de entidade e relacionamento, a lista única de tabelas |
 | `powerbi_migracao` | `melhorias.py` | Melhorias do assessment do Power BI: quem aprovou cada uma, em que pé está e se a releitura da origem confirma. |
 | `powerbi_migracao` | `migrar.py` | Migra um relatório do Power BI que lê o Databricks: aponte o link ou o arquivo, e saem a linhagem, o modelo semântico, |
 | `powerbi_migracao` | `mudar.py` | Muda um projeto do Power BI (.pbip) por código, sem abrir o Power BI: cria, altera ou renomeia medida e a põe na página, |

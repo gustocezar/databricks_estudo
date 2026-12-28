@@ -18,6 +18,7 @@ import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "governanca"))
 import conexao  # noqa: E402
+from linhagem_base import restricoes  # noqa: E402
 
 PROFUNDIDADE, MAX_NOS = 8, 150
 BRUTA = re.compile(r"(bronze|raw|landing|stag|bruta|fonte|origem)", re.I)
@@ -189,7 +190,7 @@ def ligar(inv: dict, ler_tabela, ler_linhagem, ler_tags=None, com_contrato=(), m
         pess = [c for c in cols if pessoal(c)]
         sem_tag = [c for c in pess if (lambda g: g is not None and "dado_pessoal" not in g)(tags("columns", f"{o}.{c}"))]
         res[o] = {"achado": True, "tipo": t.get("table_type") or "", "descrito": bool(t.get("comment")), "colunas": cols,
-                  "sem_descricao": sum(not c.get("comment") for c in t.get("columns") or []), "pk": pk, "tags": tags("tables", o),
+                  "sem_descricao": sum(not c.get("comment") for c in t.get("columns") or []), "pk": pk, "fks": restricoes(t)["fks"], "tags": tags("tables", o),
                   "filtro_de_linha": bool((t.get("row_filter") or t.get("row_filters"))), "pessoal_sem_tag": sem_tag,
                   "contrato": sorted(n for n in [o, *acima] if n in com_contrato), "niveis": nv,
                   "linhagem_erro": nos[o]["erro"], "raizes": [n for n in acima if not nos[n]["pais"] and not nos[n]["erro"]],

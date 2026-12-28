@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/12/2026
 
+### Mapa do modelo do Power BI ligado ao Unity Catalog
+- **O que mudou:** comando novo, `migrar.py mapa <apelido>`. Ele grava `mapa.html` (desenho das tabelas e relações, com clique, busca e filtro) e `MAPA.md`. Cada tabela recebe uma situação com o motivo: no Unity Catalog, não achada, não conferida, fora do Databricks, criada no Power BI ou origem não reconhecida. Cada relação é conferida com a chave primária e a relação declaradas no catálogo, e a linhagem vai da base bruta aos visuais. O `linhagem` passa a guardar também as relações declaradas (`fks`). O `mapa` entrou na lista de comandos que a guarda deixa rodar sem pedir o sim, porque não usa rede nem cota.
+- **Por quê:** o dono pediu o modelo de entidade e relacionamento do Power BI ligado ao Unity Catalog, com todas as tabelas e quais têm ligação com ele. A informação existia espalhada em `MODELO.md` e `LINHAGEM.md`, sem desenho e sem conferir as relações.
+- **Onde:** `powerbi_migracao/mapa.py`, `mapa.css` e `mapa.js` (novos); `migrar.py`, `catalogo_uc.py`; `governanca/guarda.py`, `mutantes.py` e `gerados.yml`; `ci.yml`; skill `/migrar-powerbi`.
+- **Alcance:** só acrescenta um comando, sem rede e sem cota. Rodar `tudo` de novo apaga o mapa antigo. Nada mudou no workspace.
+- **Conferência:** `mapa.py testar` 35/35; 14 de 14 mutantes do portão `mapa` pegos; nos dois relatórios do projeto, 8 de 8 tabelas achadas no catálogo, só pela API; página vista no navegador, com clique, abas e filtro. As cores saem de `docs/marca/marca.json`, que é a paleta do projeto, e não a marca da empresa. Bateria completa: 71 de 71 testes sem rede e 661 de 661 mutantes.
+- **Não verificado:** relação com chave declarada num relatório real (as tabelas dos relatórios do projeto são views, que não guardam chave); relatório de outra empresa com o catálogo dela; o desenho Mermaid no GitHub; a página no Windows.
+- **Docs atualizadas:** README · situação · 09 · ONDE_ESTA · README da migração · skill `/migrar-powerbi` · roteiro do trabalho · inventário
+
 ### Situação em dia com as apresentações novas, o CI e as duas noites do loop
 - **O que mudou:** o README, a situação e o quadro testado × falta testar citam as duas apresentações de 27/12 e a cópia delas. A situação registra que o loop noturno não fez nenhum item em 27/12 e 28/12, com a causa. As datas de última atualização da trilha, do playbook, do framework e do manual do cliente passam a dizer 27/12, o dia em que o texto mudou.
 - **Por quê:** o dono pediu para atualizar o que fosse necessário; o texto tinha mudado em 27/12 e as datas não.
