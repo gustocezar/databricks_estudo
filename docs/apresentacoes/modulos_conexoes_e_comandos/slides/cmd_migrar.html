@@ -4,12 +4,13 @@
 <table class="tab">
 <tr class="head"><th>Comando, depois de python3</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
 <tr><td class="c">powerbi_migracao/migrar.py tudo &lt;arquivo ou link&gt; --nome &lt;apelido&gt;</td><td>o relatório refeito, os riscos, as pendências e <b>NEXT=</b></td><td class="q">não</td></tr>
+<tr><td class="c">powerbi_migracao/migrar.py linhagem &lt;apelido&gt; --perfil &lt;perfil&gt;</td><td>cada tabela procurada no Unity Catalog, até a base bruta</td><td class="q">não</td></tr>
+<tr><td class="c">powerbi_migracao/migrar.py mapa &lt;apelido&gt;</td><td><b>mapa.html</b>: tabelas, relações e quem está no catálogo</td><td class="q">não</td></tr>
 <tr><td class="c">powerbi_migracao/migrar.py ficticio &lt;apelido&gt;</td><td>o relatório com dado inventado, para ver sem acesso à origem</td><td class="q">não</td></tr>
 <tr><td class="c">powerbi_migracao/migrar.py consultar &lt;apelido&gt;</td><td>os números reais no HTML</td><td class="q sim">sim: cota</td></tr>
 <tr><td class="c">powerbi_migracao/migrar.py homologar &lt;apelido&gt;</td><td><b>HOMOLOGADO</b>, com ressalvas ou reprovado, com a causa</td><td class="q sim">sim: usa a API</td></tr>
-<tr><td class="c">powerbi_migracao/migrar.py refazer &lt;apelido&gt;</td><td>relê, consulta e homologa de novo, até 3 rodadas</td><td class="q sim">sim: cota</td></tr>
 <tr><td class="c">powerbi_migracao/migrar.py apresentar &lt;apelido&gt;</td><td>os números prontos para virar slides</td><td class="q">não</td></tr>
-</table><p class="sub"><b>Ensaio de hoje:</b> 48 de 48 visuais do relatório de exemplo refeitos, 24 consultas com dado fictício e nenhuma de fora.</p>
-<div class="footer"><p class="fsrc">Fonte: powerbi_migracao/README.md e ensaio de 27/12/2026</p><p class="pagenum"></p></div>
-<aside>O primeiro comando não usa rede nem cota. Ele lê o arquivo, traduz as medidas e gera HTML, React e AI/BI. O que não traduz com certeza vira pendência, não número. A homologação precisa do CONFERENCIA.csv preenchido, quando a origem é um arquivo. O caminho com um relatório real ainda não foi homologado.</aside>
+</table>
+<div class="footer"><p class="fsrc">Fonte: powerbi_migracao/README.md e ensaios de 27 e 28/12/2026</p><p class="pagenum"></p></div>
+<aside>O primeiro comando não usa rede nem cota. No ensaio de 27 de dezembro, refez 48 de 48 visuais do relatório de exemplo. A linhagem usa só a API, sem cota. Para corrigir uma diferença, o comando refazer relê, consulta e homologa de novo, até 3 rodadas, e gasta cota. Ele lê o arquivo, traduz as medidas e gera HTML, React e AI/BI. O que não traduz com certeza vira pendência, não número. A homologação precisa do CONFERENCIA.csv preenchido, quando a origem é um arquivo. O caminho com um relatório real ainda não foi homologado.</aside>
 </section>

@@ -269,5 +269,5 @@ olhe o rodapé: ele diz o período, se os números já foram homologados e se o 
 | Diretoria do cliente | "Pós-venda: visão para a diretoria" |
 | Diretoria de dados | "Pós-venda: visão para o diretor de dados" (27/12: o estado na v1.19.1, com medições até 18/12, e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
 | Time técnico | "Pós-venda: apresentação para o time técnico" |
-| Quem decide e não é técnico | "Do dado bruto à decisão" (15 slides animados, sem código; [cópia](apresentacoes/README.md)) |
-| Quem vai usar ou manter o projeto | "Pós-venda: módulos, conexões e comandos" (16 slides; [cópia](apresentacoes/README.md)) |
+| Quem decide e não é técnico | "Do dado bruto à decisão" (24 slides animados, sem código, com o ganho de cada módulo; [cópia](apresentacoes/README.md)) |
+| Quem vai usar ou manter o projeto | "Pós-venda: módulos, conexões e comandos" (20 slides; [cópia](apresentacoes/README.md)) |

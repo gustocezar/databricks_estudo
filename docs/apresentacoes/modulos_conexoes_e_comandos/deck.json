@@ -2,7 +2,7 @@
  "v": 5,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-28T01:20:20Z"
+  "at": "2026-12-28T12:33:48Z"
  },
  "lists": "css",
  "format": {
@@ -19,6 +19,10 @@
   "conexoes",
   "modulos_a",
   "modulos_b",
+  "ganhos_a",
+  "ganhos_b",
+  "ganhos_c",
+  "medido",
   "conversam",
   "cmd_inicio",
   "cmd_nucleo",
@@ -33,7 +37,7 @@
  ],
  "sections": {
   "s1": {
-   "description": "As partes do projeto e como uma alimenta a outra",
+   "description": "As partes do projeto, por que existem e como uma alimenta a outra",
    "start": "cover"
   },
   "s2": {

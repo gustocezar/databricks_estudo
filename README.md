@@ -116,7 +116,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 | [Funcionalidades](docs/11_FUNCIONALIDADES.md) | as 10 funcionalidades do projeto: o que cada uma faz, onde ver, o nível no quadro de maturidade, a demonstração sem cota e as lacunas em ordem de impacto; com o [mapa visual](docs/funcionalidades/mapa.html) |
 | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
-| [Apresentações](docs/apresentacoes/README.md) | para explicar o projeto: uma animada e sem código, para quem decide, e uma com os módulos, os comandos e o resultado esperado |
+| [Apresentações](docs/apresentacoes/README.md) | para explicar o projeto: uma animada e sem código, para quem decide, e uma com os módulos, os comandos e o resultado esperado; as duas dizem o objetivo e o ganho de cada módulo |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
 | [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.19.1, de 27/12) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |

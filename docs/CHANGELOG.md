@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/12/2026
 
+### Apresentações com o objetivo e o ganho de cada módulo
+- **O que mudou:** a executiva passou de 15 para 24 slides. Depois de cada etapa, um slide novo diz, por módulo, o objetivo, por que existe e o que se ganha; há também um para o Power BI, um para os controles, o ganho medido num piloto e o que cada público leva. A de módulos e comandos passou de 16 para 20 slides, com o que cada módulo evita e traz de ganho, o antes × depois do piloto e os comandos `linhagem` e `mapa`; os números de testes e mutantes foram atualizados.
+- **Por quê:** o dono pediu os objetivos, a intenção e o ganho de cada módulo, para vender o uso do framework.
+- **Onde:** `docs/apresentacoes/` e as duas apresentações no Claude, atualizadas com os mesmos arquivos.
+- **Alcance:** só slides e texto. Nenhum código, gate ou objeto do workspace mudou.
+- **Conferência:** a cópia do Git era igual à do Claude antes da mudança (sha256 de cada arquivo); os 44 slides medidos numa prévia local, sem texto cortado nem passando do rodapé; os números do ganho saem de `specs/piloto_credito/ANTES_DEPOIS.md`, e o slide diz que a base é fictícia.
+- **Não verificado:** os slides novos dentro do Claude, com a fonte final (a prévia usou outra, com folga na largura); a leitura pela diretoria e pelo cliente; economia de tempo e de dinheiro, que ainda não foi medida e por isso não é prometida.
+- **Docs atualizadas:** README · situação · 09 · manual do cliente · apresentações · inventário
+
 ### Mapa do modelo do Power BI ligado ao Unity Catalog
 - **O que mudou:** comando novo, `migrar.py mapa <apelido>`. Ele grava `mapa.html` (desenho das tabelas e relações, com clique, busca e filtro) e `MAPA.md`. Cada tabela recebe uma situação com o motivo: no Unity Catalog, não achada, não conferida, fora do Databricks, criada no Power BI ou origem não reconhecida. Cada relação é conferida com a chave primária e a relação declaradas no catálogo, e a linhagem vai da base bruta aos visuais. O `linhagem` passa a guardar também as relações declaradas (`fks`). O `mapa` entrou na lista de comandos que a guarda deixa rodar sem pedir o sim, porque não usa rede nem cota.
 - **Por quê:** o dono pediu o modelo de entidade e relacionamento do Power BI ligado ao Unity Catalog, com todas as tabelas e quais têm ligação com ele. A informação existia espalhada em `MODELO.md` e `LINHAGEM.md`, sem desenho e sem conferir as relações.

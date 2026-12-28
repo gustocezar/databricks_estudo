@@ -19,14 +19,23 @@
   "ideia",
   "pecas",
   "etapa1",
+  "etapa1_ganho",
   "etapa2",
+  "etapa2_ganho",
   "etapa3",
+  "etapa3_ganho",
   "etapa4",
+  "etapa4_ganho",
   "etapa5",
+  "etapa5_ganho",
   "conexoes",
   "pessoas",
   "powerbi",
+  "powerbi_ganho",
+  "apoio",
   "ganho",
+  "medido",
+  "publicos",
   "situacao",
   "fecho"
  ],
@@ -36,7 +45,7 @@
    "start": "capa"
   },
   "s2": {
-   "description": "As cinco etapas, uma a uma",
+   "description": "As cinco etapas: o que fazem e por que valem a pena",
    "start": "etapa1"
   },
   "s3": {
@@ -44,7 +53,7 @@
    "start": "conexoes"
   },
   "s4": {
-   "description": "O que muda, onde estamos e o próximo passo",
+   "description": "O que muda, o ganho medido, onde estamos e o próximo passo",
    "start": "ganho"
   }
  },
