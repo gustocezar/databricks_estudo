@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/12/2026
 
+### Dois testes que falhavam de vez em quando no GitHub (L170)
+- **O que mudou:** o teste da soma de avisos de CPF inválido procura um valor de 5 dígitos, e não "37". O teste do comando que não responde usa prazo de 2 s, e não 0,4 s.
+- **Por quê:** o CI reprovou no Windows em `3561687` e no Linux em `19d753f`, sem mudança de código. No Linux, a página gerada no minuto 37 já trazia "37" na hora de geração, e o mutante saiu vivo. No Windows, o comando demorou a abrir, e o prazo acabou antes do aviso.
+- **Onde:** `powerbi_migracao/testes_revisao.py` e `governanca/conexao.py` (só o `testar`).
+- **Alcance:** só testes. A barreira de dado pessoal e a conexão não mudaram: a barreira passou em 24 execuções com ordens internas diferentes.
+- **Conferência:** com o relógio fixo no minuto 37 e a trava retirada, o teste antigo passava e o novo reprova; nos minutos 29, 37 e 48, o novo acerta com e sem a trava. Com o comando 0,2 s mais lento para abrir, o teste antigo ficava sem o aviso e o novo o recebe. Bateria e mutantes completos sem falha.
+- **Não verificado:** a causa no Windows foi reproduzida no Mac, com atraso simulado, e não naquela máquina; outros testes que dependam do relógio não foram procurados.
+- **Docs atualizadas:** lições (L170) · histórico de erros · inventário
+
 ### Textos mais neutros, e inventário só com os apps do projeto
 - **O que mudou:** os documentos falam de teste externo ou de outro ambiente, sem descrever onde ele acontece. O inventário lista só os apps deste projeto: antes, trazia o nome de um app de fora.
 - **Por quê:** o dono pediu uma revisão de dados sensíveis. O repositório é público.

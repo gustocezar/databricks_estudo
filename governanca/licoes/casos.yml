@@ -229,3 +229,4 @@ simples:
   L166: {parecidas: [], trava: {tipo: teste, arquivo: bootstrap.py, trecho: "o clone no Windows mantém o fim de linha, e as cópias das skills batem"}}
   L167: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_revisao.py, trecho: "todo valor de todo visual tem o que conferir, também o que não usa medida"}}
   L168: {parecidas: [L166], trava: {tipo: teste, arquivo: powerbi_migracao/testes.py, trecho: ".pbix de dentro de um .zip abre de um arquivo já fechado, que some no fim (L168)"}}
+  L170: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_revisao.py, trecho: "Use valor de 4 dígitos ou mais: a página leva a hora em que foi gerada"}}

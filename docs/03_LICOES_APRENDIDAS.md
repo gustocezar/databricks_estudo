@@ -953,3 +953,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   e que a skill manda usar, aceitava os dois. No mesmo dia, nome de cliente e CEP passavam no HTML porque a migração e o painel tinham listas próprias de dado pessoal, embora
   a L141 já mandasse ter uma só. Eu sabia das listas diferentes e as deixei para depois, como melhoria. **Faça assim:** a função que grava recusa, e a tela só explica; regra
   repetida que protege dado ou aprovação é defeito, não melhoria; e o teste procura a cópia em todo módulo que gera arquivo. (`governanca/padroes_pii.py`, `governanca/aprovador.py`)
+- **L170** Teste não pode depender do relógio nem da velocidade da máquina. Em 28/12, um caso procurava "37" na página inteira, que também leva a hora em que foi gerada:
+  num minuto 37, achava o texto sem o valor estar lá, e uma trava retirada passou como coberta. No mesmo dia, outro caso dava 0,4 s a um comando, menos do que
+  uma máquina Windows ocupada leva para abri-lo. Procure um valor que não caiba em data, hora ou estilo, e dê folga ao prazo. Falha que some ao rodar de novo ainda
+  tem causa: reproduza com o relógio parado ou com o comando lento antes de culpar a máquina.

@@ -289,8 +289,8 @@ def casos(caso):
     with patch.dict(globals(), {"DEVAGAR": 0.1}):
         t0, aviso = time.monotonic(), Tarefa()
         _aqui.tarefa = aviso
-        r = _rodar(["sleep", "5"], 0.4)
-        caso("conexão: comando que não responde é encerrado no prazo, com aviso de demora", r[0] is None and time.monotonic() - t0 < 3 and "demorando" in aviso.aviso)
+        r = _rodar(["sleep", "15"], 2)      # folga para máquina lenta: o aviso só sai se o comando abrir antes do prazo
+        caso("conexão: comando que não responde é encerrado no prazo, com aviso de demora", r[0] is None and time.monotonic() - t0 < 10 and "demorando" in aviso.aviso)
         aviso.fim.set()
         caso("conexão: cancelar com folga ainda espera a resposta do envio", tenta(lambda: _rodar(["sh", "-c", "sleep 0.6; echo n1"], 9, folga=3)) == (0, "n1\n", ""))
         t0 = time.monotonic()
