@@ -83,12 +83,12 @@ FUNCIONALIDADES = [
          demo=[("governanca/kpis.py", "testar")]),
     dict(id="consumo", nome="Ontologia, Genie, painéis e Power BI", pilares=["ontologia", "paineis", "genie_apps"],
          blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido",
-                 "Apresentações com os números do painel", "Migrar um relatório do Power BI", "Classe de cada diferença", "Mudar o Power BI por código",
+                 "Apresentações com os números do painel", "Relatório migrado do Power BI vira apresentação", "Migrar um relatório do Power BI", "Classe de cada diferença", "Mudar o Power BI por código",
                  "Período do original na migração", "Recortes na homologação", "Layout do original na migração", "Cascata no AI/BI na versão 3", "Converter `.pbix` e `.pbit` em projeto"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
               "painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel "
               "HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os "
-              "números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público.",
+              "números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público; do relatório migrado do Power BI, também.",
          onde=[("governanca/genie/scanner/TRIAGEM.md", "triagem da Genie"), ("governanca/paineis/API.md", "painéis"),
                ("paineis_financeiros/powerbi/README.md", "Power BI"), ("paineis_html/README.md", "painel HTML"),
                ("powerbi_migracao/README.md", "migrar um relatório do Power BI"), ("powerbi_migracao/MUDAR.md", "mudar o Power BI por código")],

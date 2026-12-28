@@ -23,10 +23,42 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.19.0 · 27/12/2026 · do relatório migrado à apresentação
+
+Versão menor sobre a v1.18.2, pedida pelo dono antes do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+
+### O que entra
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Relatório migrado vira apresentação | `migrar.py apresentar` leva os números já consultados aos slides, sem consulta nova; número reprovado na homologação é recusado, e o não homologado sai com aviso em cada slide | [guia](../powerbi_migracao/README.md#do-relatório-à-apresentação) |
+| Fábrica ligada aos painéis | as tarefas de painel e de fechamento citam o painel HTML, o relatório migrado e a apresentação | [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md) |
+| Prova automática | quatro tarefas do modelo de base bruta passam a ter comando que a fábrica roda e confere | `governanca/fabrica.py` |
+
+### O que foi corrigido
+
+- **Trava do Copilot:** o comando que gasta cota pede o sim também quando as opções vêm antes dele.
+
+### O que mudou no workspace
+
+- Nada.
+
+### Como foi conferida
+
+- Sem rede, em 27/12: 70 de 70 testes e 645 de 645 mutantes pegos, no Mac; os dois relatórios do projeto levados, com dado fictício, até a apresentação conferida.
+- A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
+
+### Limitações conhecidas
+
+- A apresentação de um relatório migrado foi provada só com dado fictício, e só pelo comando: a tela do estúdio ainda não a oferece.
+- Dispersão, colunas 100% e gráfico com duas unidades não viram slide; o comando diz quais ficaram de fora.
+- As outras tarefas sem gate do modelo de base bruta seguem `UNPROVEN`: dependem do Databricks ou da pessoa.
+- Continuam valendo as limitações da v1.18.2, menos as duas resolvidas aqui.
+
 ## v1.18.2 · 26/12/2026 · nada gasta cota sem perguntar
 
-Correção sobre a v1.18.1, a partir da [reavaliação independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md#reavaliação-da-v1181). É a versão do
-[teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+Correção sobre a v1.18.1, a partir da [reavaliação independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md#reavaliação-da-v1181). A v1.19.0 tomou
+o lugar dela no teste no trabalho.
 
 ### O que foi corrigido
 

@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 27/12/2026
+
+### O relatório migrado vira apresentação, e a fábrica chega aos painéis
+- **O que mudou:** `migrar.py apresentar` leva os números de um relatório migrado do Power BI ao gerador de apresentações, sem consulta nova. As tarefas T6.3 e T9.2 do modelo de base bruta citam o painel HTML, o relatório migrado e a apresentação; T8.1, T8.4, T9.1 e T9.2 têm comando que `fabrica.py evidencia` roda. A trava do Copilot lê o subcomando também depois de opções (`migrar.py --perfil p consultar x`) e em comando quebrado em linhas. As notas da v1.19.0 estão escritas.
+- **Por quê:** o dono pediu para adiantar as ligações (D-107, que troca a D-106); a segunda reavaliação independente achou a brecha das opções.
+- **Onde:** `powerbi_migracao/ponte.py` (novo), `migrar.py`, `paineis_html/apresentacao.py`, `paineis_html/painel_html.py`, `governanca/guarda.py`, `governanca/fabrica.py`, `governanca/mutantes.py`, `specs/aplicar-base-bruta/`, skills `/migrar-powerbi` e `/painel-html`, `analise_independente/rodada_2026-12-26/`.
+- **Alcance:** só no relatório migrado, título com número e percentual negativo ou acima de 100% são aceitos (H07 e H09), porque vêm do Power BI. No painel HTML as regras não mudaram. As fichas e as direções de indicador deste projeto não valem para o relatório migrado.
+- **Conferência:** `ponte.py testar` 26/26; `guarda.py testar` 130/130; `fabrica.py testar` 57/57; 70 de 70 testes sem rede; 645 de 645 mutantes pegos; os dois relatórios do projeto levados, com dado fictício, até a apresentação conferida, e parte dos slides vista no navegador, o que mostrou dois defeitos já corrigidos (nome com número virava "Detalhe"; cartão repetido).
+- **Não verificado:** relatório real, com homologação de verdade; a tela do estúdio, que ainda não oferece este caminho; estes comandos no Copilot; Windows, até o CI deste commit.
+- **Docs atualizadas:** versões · README · situação · 09 · onde está · skills · decisões · triagem · inventário
+
 ## 26/12/2026
 
 ### A trava do Copilot pede o sim em todo comando que gasta cota

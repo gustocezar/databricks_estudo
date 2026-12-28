@@ -89,7 +89,9 @@ def fora_do_padrao(ys: list[float]):
 
 def indicadores(spec: dict, dados: dict, direcao: dict | None = None) -> list[dict]:
     """Uma série no tempo por indicador e, quando há corte, uma por item do corte. Safra não entra: safra nova teve menos tempo."""
-    fic, direcao, r = P.fichas(), direcao or {}, []
+    proprio = not spec.get("sem_fichas")          # relatório migrado: indicador de mesmo nome pode ter outra conta e outra direção
+    fic, direcao, r = P.fichas() if proprio else {}, {**(spec.get("direcoes") or {}), **(direcao or {})}, []
+    aberto = spec.get("em_andamento") or {}
     usos = {}
     for _, w in P.widgets(spec):
         for c in P.colunas_do_widget(w):
@@ -101,12 +103,14 @@ def indicadores(spec: dict, dados: dict, direcao: dict | None = None) -> list[di
             u["nome"] = u.get("nome") or rot.get("rotulo") or w.get("rotulos", {}).get(c)
     for n, ds in dados["datasets"].items():
         ls = P.linhas_dict(ds)
-        if not ls:
+        if not ls or n in (spec.get("so_tabela") or []):
             continue
         txt = [c for c in ds["colunas"] if any(isinstance(l[c], str) for l in ls)]
         tempo = next((c for c in txt if "safra" not in c and all(TEMPO.match(str(l[c])) for l in ls)), None)
         if not tempo:
             continue
+        if n in aberto:          # o período que não acabou aparece no gráfico, mas não se compara com um inteiro
+            ls = [l for l in ls if str(l[tempo]) < aberto[n]]
         cortes = [c for c in txt if c != tempo]
         for c in ds["colunas"]:
             if c in txt or (n, c) not in usos or not any(l[c] is not None for l in ls):
@@ -135,7 +139,7 @@ def indicadores(spec: dict, dados: dict, direcao: dict | None = None) -> list[di
                 if incompleto:
                     z, fora = None, False
                 d = None if incompleto else ys[-1] - ys[-2]
-                sent = direcao.get(ident) or direcao.get(c) or DIRECAO.get(k.get("id") or c)
+                sent = direcao.get(ident) or direcao.get(c) or (DIRECAO.get(k.get("id") or c) if proprio else None)
                 r.append({"id": ident, "nome": nome + (f" · {g}" if g else ""), "total": not g, "coluna": c, "dataset": n, "tempo": tempo,
                           "kpi": k.get("id"), "formato": u.get("formato") or "numero", "xs": xs, "ys": ys, "d": d, "z": z, "fora": fora, "falta": falta, "incompleto": incompleto,
                           "sentido": sent, "favor": None if not sent or not d else (d > 0) == (sent > 0)})
@@ -215,7 +219,7 @@ class Baralho:
         self.slides.append(("", f'<h2>{e_(titulo)}</h2>' + (f'<p class="m">{e_(sub)}</p>' if sub else "") + f'<div class="corpo">{corpo}</div>'))
 
     def grafico(self, v, linhas, cores=None, alto=316):
-        self.graf.append({"v": {**v, "w": 856, "h": alto}, "linhas": linhas, "cores": cores or marca.SERIES})
+        self.graf.append({"v": {**v, "w": 856, "h": alto}, "linhas": linhas, "cores": cores or self.spec.get("cores") or marca.SERIES})
         return f'<div class="g pm" data-g="{len(self.graf) - 1}"></div>'
 
     def widget(self, w, alto=316):
@@ -345,6 +349,9 @@ def graficos(b, so_um=False):
 
 
 def calculo(b):
+    if b.spec.get("calculos"):
+        return paginado(b, "Como cada número é calculado", b.spec["calculos"],
+                        lambda ks: tab(["Indicador", "O que é", "Conta no Power BI"], [[k["nome"], k["definicao"], k["formula"]] for k in ks]), por=4)
     fic = P.fichas()
     ids = dict.fromkeys(w["kpi"] for _, w in P.widgets(b.spec) if w.get("kpi") in fic)
     if ids:
@@ -364,6 +371,9 @@ def destaque_risco(b, inds):
         f'<div class="k"><div>{r}</div><div class="m">Nenhum indicador nesta situação no último período.</div></div>'      # noqa: E731
     fora = [f"{i['nome']} (falta {buracos(i, True)})" for i in sorted(inds, key=peso, reverse=True) if i["incompleto"]]
     av = f'<p class="p">Fora desta escolha, por dado incompleto: {e_("; ".join(fora[:4]))}{f" e mais {len(fora) - 4}" if len(fora) > 4 else ""}.</p>' if fora else ""
+    sem = [i["nome"] for i in inds if not i["sentido"]] if b.spec.get("sem_fichas") else []
+    if sem:
+        av += f'<p class="p">Ninguém disse se é bom subir ou descer: {e_("; ".join(dict.fromkeys(sem[:4])))}{f" e mais {len(sem) - 4}" if len(sem) > 4 else ""}.</p>'
     b.slide("O destaque e o ponto de atenção", f'<div class="ks">{t(bom, "Melhorou")}{t(ruim, "Piorou")}</div>{av}', "Escolhidos pelo tamanho da mudança e por estarem ou não fora do padrão do histórico.")
 
 

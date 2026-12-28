@@ -218,6 +218,8 @@
   paridade (P23).
   - Verificação: `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, cada
     dataset com dado e a consulta de cada widget compilando; painel = BI indicador a indicador.
+  - Entrega em painel HTML (skill `/painel-html`) ou relatório migrado do Power BI (skill `/migrar-powerbi`): vale a
+    conferência daquele caminho, `painel_html.py checar` e `conferir` ou o parecer do `migrar.py homologar`, com a pasta anotada aqui.
   - Resultado:
 
 ## E7 · Operação, custo e conformidade
@@ -251,7 +253,7 @@
 ## E8 · Sustentação (faça antes do T7.4, que liga as agendas)
 
 - [ ] **T8.1** Adaptar `sustentacao/gerar_sustentacao.py` (job da carga, pipeline, `SLA`, `TAREFAS`, tabelas de volume) e rodar `testar` (P40).
-  - Verificação: `testar` passa sem criar objeto.
+  - Verificação: `python3 sustentacao/gerar_sustentacao.py testar` passa sem criar objeto.
   - Resultado:
 - [ ] **T8.2 · G5** Aplicar as visões de sustentação e rodar `conferir`.
   - Verificação: execuções e updates = tabelas de sistema; volume por execução = tabelas; toda coluna descrita.
@@ -260,17 +262,21 @@
   - Verificação: `bundle validate` ok; alerta PAUSED; até 4 disparos por dia (PLT06).
   - Resultado:
 - [ ] **T8.4** Escrever o manual de sustentação da base a partir de `docs/07_SUSTENTACAO.md`: catálogo, SLAs, rotina, runbooks, RACI e indicadores.
-  - Verificação: cada tarefa do job com runbook; metas da base curta marcadas como provisórias; links resolvem.
+  - Verificação: cada tarefa do job com runbook; metas da base curta marcadas como provisórias; links resolvem
+    (`python3 docs/validar_docs.py`).
   - Resultado:
 
 ## E9 · Antes × depois (fechamento, P49)
 
 - [ ] **T9.1** Registrar a base em `DOMINIOS` de `governanca/antes_depois.py` e gerar o antes × depois
   (`gerar --dominio <nome>`), sem rede e sem cota.
-  - Verificação: `antes_depois.py checar` sem falha; as 9 dimensões medidas dos dois lados, ou o motivo de cada
+  - Verificação: `python3 governanca/antes_depois.py checar` sem falha; as 9 dimensões medidas dos dois lados, ou o motivo de cada
     "não medido" anotado aqui; nenhum número fora do que os arquivos citados dão.
   - Resultado:
 - [ ] **T9.2** Levar o antes × depois às entregas por público (P48): o slide de antes × depois cita
   `ANTES_DEPOIS.md`, e o que ficou pendente com o dono aparece ao lado.
-  - Verificação: cada número do slide está na tabela gerada; nada de ganho de negócio sem o número do negócio.
+  - Os números do painel viram apresentação sem redigitar: `apresentacao.py sugerir` e `gerar` na pasta do painel HTML;
+    no relatório migrado, `migrar.py apresentar <apelido>` antes.
+  - Verificação: cada número do slide está na tabela gerada; nada de ganho de negócio sem o número do negócio;
+    `python3 paineis_html/apresentacao.py conferir <pasta do painel>` ok (troque a lacuna pela pasta e rode `fabrica.py evidencia`).
   - Resultado:

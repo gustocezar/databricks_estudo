@@ -45,7 +45,7 @@ GH = re.compile(r"\bgh\s+(?:(?:pr|issue|release|repo|workflow|run|secret|variabl
 DATABRICKS = re.compile(r"(?:^|[\s;&|(`'\"/])databricks(?:\.exe)?\s+([^;&|\n]*)")
 SO_LE = re.compile(r"^(?:--?[\w-]+(?:[= ]\S+)?\s+)*(?:--version|-v|version|help|--help|auth\s+(?:profiles|describe|env)|bundle\s+(?:validate|summary|schema)|current-user\s+me|[\w-]+\s+(?:list|get|describe)(?:-[\w-]+)?)\b")
 AMBIENTE = re.compile(r"\benv\s+-u\s*DATABRICKS_|\bunset\s+DATABRICKS_|\benv:DATABRICKS_|\bDATABRICKS_\w+\s*=", re.I)
-SCRIPT = re.compile(r"([\w./\\-]+\.py)\s+([a-z_]+)")
+SCRIPT = re.compile(r"([\w./\\-]+\.py)['\"]?[ \t]+([^;&|\n]+)")
 GASTA = {"aplicar", "consultar", "conferir", "refazer", "publicar", "executar", "implantar", "coletar", "coletar_api", "descobrir", "analisar", "avaliar", "validar", "uso",
          "preparar", "conceder", "limpar", "provar", "pausar", "ligar", "exportar", "rodar", "qualidade", "ler", "recortes", "homologar", "detectar", "criar", "cadastrar"}
 # os mesmos nomes, em scripts que só leem arquivos desta máquina
@@ -59,7 +59,7 @@ EXECUTA = re.compile(r"\.py\b[^;&|\n]*\s--executar(?:-widgets)?\b")
 VERBOS_LIVRES = {"testar", "checar", "gerar", "exemplo", "sugerir", "servir", "status"}
 LIVRES = {"apelidos.py": "verificar", "bootstrap.py": "instalar", "fabrica.py": "evidencia", "gerar_catalogo.py": "ensaio", "gerar_conformidade.py": "politicas",
           "gerar_powerbi.py": "referencia visoes", "licoes.py": "buscar", "linhagem_base.py": "verificar comparar", "modulos.py": "planejar", "tags_obrigatorias.py": "politicas",
-          "migrar.py": "assessment desempenho escopo ficticio layout linhagem lote melhorias observar tudo", "mudar.py": "propor regressao ver",
+          "migrar.py": "apresentar assessment desempenho escopo ficticio layout linhagem lote melhorias observar tudo", "mudar.py": "propor regressao ver",
           "painel_html.py": "appkit desenhar escolher variantes", "tuning.py": "inventario"}
 GUIAS = (".agents/skills/*/SKILL.md", "specs/harness/ROTEIRO_TRABALHO.md", "specs/aplicar-base-bruta/PASSO_A_PASSO.md", "specs/aplicar-base-bruta/modelos/TAREFAS.md",
          "powerbi_migracao/README.md", "powerbi_migracao/MUDAR.md", "paineis_html/README.md")
@@ -153,7 +153,23 @@ def alvos_do_terminal(c: str) -> list[str]:
     return alvos
 
 
+def acoes(resto: str) -> list[str]:
+    """O que pode ser o subcomando depois do script. Opção pode vir antes dele (`--perfil p consultar`), e daqui não se sabe se ela
+    leva valor: a palavra seguinte a uma opção conta, e a busca segue até a primeira palavra que não vem depois de uma."""
+    out, depois_de_opcao = [], False
+    for t in (x.strip("'\"") for x in resto.split()):
+        if t.startswith("-"):
+            depois_de_opcao = "=" not in t
+            continue
+        out.append(t)
+        if not depois_de_opcao:
+            break
+        depois_de_opcao = False
+    return out
+
+
 def pergunta_do_comando(c: str) -> str | None:
+    c = re.sub(r"[\\`]\r?\n", " ", c)          # comando quebrado em linhas
     m = GIT.search(c)
     if m:
         return f"`git {m.group(1)}` pede o seu sim (AGENTS.md, Segurança e limites)"
@@ -170,10 +186,11 @@ def pergunta_do_comando(c: str) -> str | None:
         return "`--executar` roda as consultas no warehouse e gasta cota"
     for m in SCRIPT.finditer(c):
         nome = re.split(r"[/\\]", m.group(1))[-1]
-        if (nome, m.group(2)) in NO_PROJETO:
-            return f"`{nome} {m.group(2)}` escreve no projeto do Power BI"
-        if m.group(2) in GASTA and (nome, m.group(2)) not in SEM_COTA:
-            return f"`{nome} {m.group(2)}` pode gastar a cota do warehouse ou mudar o workspace"
+        for acao in acoes(m.group(2)):
+            if (nome, acao) in NO_PROJETO:
+                return f"`{nome} {acao}` escreve no projeto do Power BI"
+            if acao in GASTA and (nome, acao) not in SEM_COTA:
+                return f"`{nome} {acao}` pode gastar a cota do warehouse ou mudar o workspace"
     return None
 
 
@@ -331,10 +348,12 @@ def testar() -> int:
               "databricks jobs list; databricks jobs delete 3", "python3 governanca/paineis.py conferir", "python3 powerbi_migracao/migrar.py consultar x", "python governanca/kpis.py aplicar",
               "py governanca\\kpis.py conferir", "python3 governanca/aplicar_sql.py x.sql", "python3 powerbi_migracao/migrar.py recortes x --perfil p",
               "py powerbi_migracao\\migrar.py homologar x", "python3 governanca/cenario.py detectar --perfil p --destino c.s", "python3 governanca/genie.py criar",
-              "python3 governanca/linhagem_base.py comparar --saida x --novo c.s --executar", "python3 powerbi_migracao/mudar.py aplicar x --aprovado-por eu", "python3 powerbi_migracao/mudar.py desfazer x"):
+              "python3 governanca/linhagem_base.py comparar --saida x --novo c.s --executar", "python3 powerbi_migracao/mudar.py aplicar x --aprovado-por eu", "python3 powerbi_migracao/mudar.py desfazer x",
+              "python3 powerbi_migracao/migrar.py --perfil p --warehouse w consultar x", "python3 powerbi_migracao/migrar.py --perfil=p consultar x", "python3 powerbi_migracao/migrar.py --mais refazer x",
+              "python3 powerbi_migracao/migrar.py \\\n  --perfil p \\\n  recortes x", "python3 'powerbi_migracao/migrar.py' consultar x"):
         ok(f"pede o sim: {c}", sh(c) == "ask")
     for c in ("git status", "git diff --stat", "git log --oneline -3", "ls docs", "python3 governanca/fabrica.py status --pasta specs/x", "python3 docs/validar_docs.py", "python3 governanca/kpis.py testar",
-              "python3 bootstrap.py conferir", "python3 paineis_html/apresentacao.py conferir x", "python3 powerbi_migracao/mudar.py conferir x", "python3 powerbi_migracao/migrar.py ficticio x --destino c.s", "python3 governanca/linhagem_base.py comparar --saida x --novo c.s", "python3 noturno/brief.py validar -", "databricks jobs list --profile p", "databricks bundle validate -t dev", "databricks --version", "databricks auth profiles",
+              "python3 bootstrap.py conferir", "python3 paineis_html/apresentacao.py conferir x", "python3 powerbi_migracao/mudar.py conferir x", "python3 powerbi_migracao/migrar.py ficticio x --destino c.s", "python3 governanca/linhagem_base.py comparar --saida x --novo c.s", "python3 powerbi_migracao/migrar.py --nome x tudo consultar", "python3 noturno/brief.py validar -", "databricks jobs list --profile p", "databricks bundle validate -t dev", "databricks --version", "databricks auth profiles",
               "gh run view 1", "gh pr list", "python3 governanca/portas.py gerar", "python3 governanca/aplicar_semantica.py testar", "cat docs/INVENTARIO.md | head", "git diff | rg -n '(token|senha|\\.databrickscfg)'", "cp docs/INVENTARIO.md /tmp/x", "python3 docs/gerar_inventario.py 2>&1"):
         ok(f"passa sem opinar: {c}", sh(c) == "nada")
     ok("mudar o projeto do Power BI pede o sim pelo motivo certo, sem falar em cota", all("projeto do Power BI" in pergunta_do_comando(f"python3 mudar.py {x} a") for x in ("aplicar", "desfazer")))

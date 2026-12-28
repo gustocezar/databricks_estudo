@@ -356,6 +356,17 @@ bloqueiam: **defeito nosso**, **contrato ambíguo** (os dois lados leem dias dif
 explicam são do dono, em `classe` no aceite: **defeito na origem**, **defeito no antigo** ou **mudança aprovada** (a que vale quando
 ele não escreve nenhuma). As mesmas classes valem no `linhagem_base.py comparar` (`governanca/classes_diferenca.py`). As travas têm mutantes em `governanca/mutantes.py` (portão `homologacao`).
 
+## Do relatório à apresentação
+
+`migrar.py apresentar <apelido>` leva os números já consultados ao formato da [apresentação](../paineis_html/README.md#apresentações-os-mesmos-números-por-público),
+sem consulta nova; `--ficticio` faz o mesmo com o dado inventado. Depois, `apresentacao.py gerar` e `conferir` na pasta que ele mostra.
+
+- **Que número vale:** o do relatório sem filtro de tela. O período em andamento aparece no gráfico e fica fora das comparações.
+- **O que é bom ou ruim:** só a pessoa diz, com `--subir` e `--descer` e o nome do indicador. Sem isso, não há conquista nem alerta.
+- **Definição e conta:** as do Power BI. As fichas de indicador deste projeto não entram.
+- **Homologação:** reprovada, não vira apresentação; sem ela, o rodapé de cada slide diz que os números ainda não foram homologados.
+- **O que fica de fora** sai com o motivo: forma que os slides não desenham, dado pessoal, linha repetida. Cartão repetido em várias páginas sai uma vez.
+
 ## O que ele não faz
 
 - **Não inventa.** Função que não conhece com certeza vira pendência, e não um número aproximado. `RANKX`,

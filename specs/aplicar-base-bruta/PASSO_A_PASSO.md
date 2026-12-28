@@ -158,7 +158,7 @@ Recriou uma view? Rode `aplicar_semantica.py` de novo: `CREATE OR REPLACE VIEW` 
 | T6.2 | `python3 genie.py avaliar` | acerto ≥ meta (no pos_venda, 30 de 30 desde 01/12/2026) |
 | T6.3 ⛔ G6 | `python3 <pasta>/paineis_financeiros/gerar_paineis.py` e `bundle deploy`; depois `python3 governanca/paineis.py checar --painel <nome>`, `api --painel <nome>` e `conferir --painel <nome> --gravar --saida specs/<apelido>` (gasta cota); se houver Power BI: `gerar_powerbi.py visoes`, depois `gerar_powerbi.py`, depois `gerar_powerbi.py referencia` | "conferência: ok"; 0 erros nos três portões do P46 (dataset sem dado e widget que não compila são erro); PARIDADE 100%; dimensões do BI com chave única (L101) |
 
-**Opcional, sem tarefa própria: painel a partir de um pedido em texto livre.** Serve para a pessoa ver o dado antes de
+**Painel HTML: opcional; quando é ele a entrega, conta na T6.3 e vira apresentação na T9.2.** Serve para a pessoa ver o dado antes de
 decidir qual painel fixo vale a pena.
 
 | Caminho | Comando | Esperado |
@@ -206,7 +206,7 @@ A saída fica em `specs/.local/powerbi/`, fora do Git. Publicar é decisão do d
 | Passo | Comando | Esperado |
 |---|---|---|
 | T9.1 | `python3 governanca/antes_depois.py gerar --dominio <nome>` e depois `checar` | `ANTES_DEPOIS.md` com 9 de 9 dimensões medidas; sem rede, sem cota |
-| T9.2 | — (slide de antes × depois nas apresentações da P48, a partir de `ANTES_DEPOIS.md`) | cada número do slide está na tabela gerada |
+| T9.2 | `python3 paineis_html/apresentacao.py sugerir <pasta do painel>`, depois `gerar` e `conferir`; se o painel é um relatório migrado, antes `python3 powerbi_migracao/migrar.py apresentar <apelido>`; o slide de antes × depois sai de `ANTES_DEPOIS.md` (P48) | "conferência ok"; cada número do slide está na tabela gerada |
 
 ## Fechamento · agendas, commit e push (T7.4 ⛔ G9)
 

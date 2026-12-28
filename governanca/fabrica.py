@@ -414,6 +414,11 @@ def cmd_testar(_argv):
         print(("ok    " if cond else "FALHA ") + nome)
 
     gates = gates_do_spec()
+    modelo = {t["id"]: t for t in ler_tarefas((RAIZ / "specs" / "aplicar-base-bruta" / "modelos" / "TAREFAS.md").read_text(encoding="utf-8"))}
+    caso("no modelo, o que se confere sem rede tem comando que prova", all(provar(modelo[t], lambda c: 0)["estado"] == "PASS" for t in ("T8.1", "T8.4", "T9.1")))
+    caso("a apresentação só prova com a pasta preenchida", provar(modelo["T9.2"], lambda c: 0)["estado"] == "UNPROVEN"
+         and provar({**modelo["T9.2"], "verificacao": modelo["T9.2"]["verificacao"].replace("<pasta do painel>", "x")}, lambda c: 0)["estado"] == "PASS")
+    caso("o painel continua sendo decisão do dono", provar(modelo["T6.3"], lambda c: 0)["estado"] == "UNPROVEN")
     caso("o SPEC § 7 tem os gates G0 a G11", set(gates) == {f"G{i}" for i in range(12)})
 
     def rodar(dec="| D-000 | bases |\n| D-002 | trilha A |\n", criar=True, **kw):

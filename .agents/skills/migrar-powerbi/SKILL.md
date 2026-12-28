@@ -180,5 +180,9 @@ propor o aceite. Divergência aceita dá HOMOLOGADO COM RESSALVAS, nunca HOMOLOG
 - AI/BI: `migrar.py publicar <apelido>` mostra o comando. O painel nasce como rascunho: abra, confira e só então publique.
 - React: siga `react/LEIA.md`. O deploy ocupa uma vaga de app.
 - HTML: avise que quem tem o arquivo tem os dados.
+- Apresentação: `python3 powerbi_migracao/migrar.py apresentar <apelido>` (com dado inventado, `--ficticio`) leva os números já
+  consultados aos slides, sem consulta nova, e lista os indicadores. **Pergunte à pessoa** o que é bom subir e o que é bom descer e rode de novo
+  com `--subir "A,B"` e `--descer "C"`; nunca decida isso por ela. Depois, `paineis_html/apresentacao.py gerar` e `conferir` na pasta que o
+  comando mostra. Mostre as linhas `fora:`. Homologação reprovada é recusada; sem homologação, cada slide avisa.
 
 Feche com o Outcome Brief da skill `/fechar-entrega`: o que foi provado, o que não foi e o que espera a pessoa.

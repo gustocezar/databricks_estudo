@@ -234,7 +234,7 @@
   {
    "id": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
-   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público.",
+   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público; do relatório migrado do Power BI, também.",
    "onde": [
     [
      "governanca/genie/scanner/TRIAGEM.md",
@@ -266,6 +266,7 @@
     "Painéis AI/BI",
     "Power BI",
     "Apresentações com os números do painel (22/12)",
+    "Relatório migrado do Power BI vira apresentação (27/12)",
     "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
     "Migrar um relatório do Power BI (17/12)",
     "Classe de cada diferença (23/12)",
@@ -345,7 +346,7 @@
      "segundos": 1.2
     }
    ],
-   "lacunas": 14
+   "lacunas": 15
   },
   {
    "id": "catalogo",
@@ -743,6 +744,16 @@
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Apresentações com os números do painel (22/12)",
    "falta": "dado real; o PDF impresso; o percurso da duplicata no navegador",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Relatório migrado do Power BI vira apresentação (27/12)",
+   "falta": "relatório real, com homologação de verdade; o caminho na tela do estúdio",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",

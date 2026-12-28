@@ -177,8 +177,9 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
     fic = fichas() if fic is None else fic
     r = []
     ds_spec = spec.get("datasets", {}) or {}
+    solto = not spec.get("sem_fichas")          # no relatório migrado, o nome com número ("acima de 60 dias") veio do Power BI, e não de um modelo
     for campo in ("titulo", "descricao"):
-        if spec.get(campo) and NUMERO_SOLTO.search(str(spec[campo])):
+        if solto and spec.get(campo) and NUMERO_SOLTO.search(str(spec[campo])):
             r.append(achado("H07", campo, str(spec[campo])[:80]))
     for nome, d in ds_spec.items():
         if not d.get("fonte") or not d.get("sql"):
@@ -191,7 +192,7 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
     for pag, w in widgets(spec):
         onde = f"{pag.get('nome', '?')} › {w.get('titulo', w.get('tipo', '?'))}"
         for campo in ("titulo", "nota", "texto"):
-            if w.get(campo) and NUMERO_SOLTO.search(str(w[campo])):
+            if solto and w.get(campo) and NUMERO_SOLTO.search(str(w[campo])):
                 r.append(achado("H07", onde, f"{campo}: {str(w[campo])[:60]}"))
         if w.get("tipo") not in TIPOS:
             r.append(achado("H10", onde, f"tipo {w.get('tipo')}"))
@@ -239,7 +240,7 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
             n = len({l[w["serie"]] for l in linhas_dict(ds)})
             if n > MAX_CATEGORIAS:
                 r.append(achado("H08", onde, f"{n} categorias em {w['serie']}"))
-        if w.get("formato") == "percentual":
+        if w.get("formato") == "percentual" and not spec.get("sem_fichas"):      # no relatório migrado, o formato já é o do Power BI, e variação cai ou passa de cem
             ys = w.get("y") or w.get("coluna")
             ys = ys if isinstance(ys, list) else [ys]
             fora = [l[c] for l in linhas_dict(ds) for c in ys if isinstance(l.get(c), (int, float)) and not 0 <= l[c] <= 1]

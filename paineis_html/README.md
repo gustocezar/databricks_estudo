@@ -66,6 +66,12 @@ python3 paineis_html/apresentacao.py sugerir paineis_html/exemplos/carteira
 python3 paineis_html/apresentacao.py gerar paineis_html/exemplos/carteira
 ```
 
+Relatório migrado do Power BI entra pelo mesmo caminho. Este comando prepara a pasta com os números já consultados e diz o que ficou de fora:
+
+```bash
+python3 powerbi_migracao/migrar.py apresentar <apelido> --subir "Receita" --descer "Cancelamento"
+```
+
 | Modelo | Para quê |
 |---|---|
 | `executiva` | diretoria: o que mudou, o destaque, o risco e o que decidir |

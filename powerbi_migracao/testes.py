@@ -351,6 +351,9 @@ def testar(exigir_contas=False) -> int:
     import testes_layout
     for x in testes_layout.testar():
         ok(x, False)
+    import ponte
+    for x in ponte.testar():
+        ok("ponte: " + x, False)
     import testes_revisao
     for x in testes_revisao.testar():
         ok(x, False)

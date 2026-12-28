@@ -25,6 +25,8 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              diagnóstico de cada valor que não bate e o parecer; o catálogo é lido só pela API
   refazer    <apelido>       relê a origem com as correções de decisoes.yml, consulta (warehouse) e homologa de novo;
                              no máximo 3 rodadas sem o sim do dono (--mais)
+  apresentar <apelido> [--ficticio] [--subir "A,B"] [--descer "C"]   leva os números já consultados ao formato da apresentação e
+                             mostra os indicadores; não consulta nada. Depois, `paineis_html/apresentacao.py gerar`
   publicar   <apelido>       só mostra o comando que cria o painel AI/BI; quem decide rodar é a pessoa
   escopo     <apelido> [--pagina original|organizado|executivo|detalhado]   aplica escopo.yml (o relatório inteiro ou só o que
                              está marcado, indicadores e visuais novos) e gera de novo, sem reler o arquivo
@@ -758,7 +760,7 @@ def exemplo():
 def main(args=None) -> int:
     args = list(sys.argv[1:] if args is None else args)
     op = {}
-    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino", "--por", "--itens", "--motivo", "--evidencia"):
+    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino", "--subir", "--descer", "--por", "--itens", "--motivo", "--evidencia"):
         if k in args:
             i = args.index(k)
             op[k[2:]] = args[i + 1] if i + 1 < len(args) else sys.exit(f"falta o valor de {k}")
@@ -894,6 +896,19 @@ def main(args=None) -> int:
                              H.NAO_CONCLUSIVO: "faltam valores do Power BI: dê acesso ao modelo (link) ou preencha a coluna power_bi do CONFERENCIA.csv",
                              H.REPROVADO_P: "corrija em decisoes.yml o que o diagnóstico aponta ao agente e rode `refazer`; o que aponta ao dono vai para ele"}[p])
             return H.codigo(p)
+        if cmd == "apresentar" and alvo:
+            import ponte                                   # põe paineis_html/ no caminho
+            import apresentacao as AP
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "plano.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            try:
+                dest, fora, _ = ponte.gravar(pasta, "--ficticio" in args, op.get("subir"), op.get("descer"))
+                print(AP.sugerir(dest))
+            except (ValueError, AP.Recusa) as e:
+                sys.exit(f"sem apresentação: {e}")
+            print("".join(f"fora: {x}\n" for x in fora) + f"NEXT=diga o que é bom subir ou descer (--subir, --descer) e rode `python3 paineis_html/apresentacao.py gerar {onde(dest)}`")
+            return 0
         if cmd == "layout" and alvo:
             import conferir_layout as CL
             pasta = SAIDA / Q.apelido(alvo)

@@ -31,3 +31,14 @@ A [reavaliação](REAVALIACAO.md), no commit `347a677`, confirmou A1 a A3 e o av
 | D3 | `/mudar-powerbi` e `/aplicar-base-bruta` não mandam fechar com o Outcome Brief | procede; o `AGENTS.md` já mandava | corrigido, e `portas.py checar` reprova skill sem isso |
 | D4 | O relatório migrado não vira apresentação, e a fábrica não chega aos painéis | procede, já visto aqui no mesmo dia | depois do teste no trabalho, por decisão do dono |
 | — | `aprovador.py` aceita "Claude Opus" | não verificado aqui; não bloqueia: o nome é um registro, não uma assinatura | depois do teste no trabalho |
+
+## Reavaliação da v1.18.2
+
+A [segunda reavaliação](REAVALIACAO_2.md), no commit `8950a01`, confirmou D2 e D3 e não achou bloqueio para o teste no trabalho. No mesmo dia, o dono pediu para adiantar as
+ligações (D-107), e o que tinha ficado para depois entrou na v1.19.0.
+
+| # | Achado | Conclusão | Situação |
+|---|---|---|---|
+| — | Opção antes do subcomando (`migrar.py --perfil p consultar x`) passa sem pergunta | procede, prioridade 3 | corrigido: a trava lê as opções, com ou sem valor, e o comando quebrado em linhas |
+| D1 | Nenhuma tarefa do modelo chega a `PASS` | procede | corrigido onde a prova cabe sem rede: T8.1, T8.4, T9.1 e, com a pasta preenchida, T9.2. As outras dependem do Databricks ou da pessoa e seguem `UNPROVEN` |
+| D4 | O relatório migrado não vira apresentação, e a fábrica não chega aos painéis | procede | corrigido: `migrar.py apresentar`, e as tarefas T6.3 e T9.2 citam o painel HTML, a migração e a apresentação |
