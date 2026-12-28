@@ -1,0 +1,16 @@
+<section id="cmd_painel" class="alt">
+<p class="eyebrow">Comandos · painel e apresentação</p>
+<h2 class="title">Do pedido em texto aos slides</h2>
+<table class="tab">
+<tr class="head"><th>Comando, depois de python3</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
+<tr><td class="c">paineis_html/estudio.py servir</td><td>a tela em http://127.0.0.1:8787, com dados fictícios</td><td class="q">não</td></tr>
+<tr><td class="c">paineis_html/painel_html.py consultar &lt;pasta&gt;</td><td>dados.json, só com agregados e com a hora</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">paineis_html/painel_html.py desenhar &lt;pasta&gt;</td><td>painel.html, que abre sem internet</td><td class="q">não</td></tr>
+<tr><td class="c">paineis_html/painel_html.py conferir &lt;pasta&gt;</td><td><b>conferência ok</b>: os KPIs batem</td><td class="q">não</td></tr>
+<tr><td class="c">paineis_html/apresentacao.py sugerir &lt;pasta&gt;</td><td>os indicadores, o que melhorou e o que piorou</td><td class="q">não</td></tr>
+<tr><td class="c">paineis_html/apresentacao.py gerar &lt;pasta&gt;</td><td>até seis modelos; diz qual ficou fora e por quê</td><td class="q">não</td></tr>
+<tr><td class="c">paineis_html/apresentacao.py conferir &lt;pasta&gt;</td><td><b>conferência ok</b>: os slides vêm do dado</td><td class="q">não</td></tr>
+</table>
+<div class="footer"><p class="fsrc">Fonte: paineis_html/README.md e paineis_html/MANUAL.md</p><p class="pagenum"></p></div>
+<aside>Quem não programa usa a tela; quem usa um agente de código chama a skill painel html. Os seis modelos são executiva, mista, técnica, conquista, alerta e acompanhamento. Se nenhum indicador melhorou, o modelo de conquista não é gerado, e o comando diz o motivo. Para treinar, use a pasta paineis_html/exemplos/carteira.</aside>
+</section>

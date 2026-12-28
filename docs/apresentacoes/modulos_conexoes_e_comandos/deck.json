@@ -1,0 +1,63 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T01:20:20Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Pós-venda: módulos, conexões e comandos",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "mapa",
+  "conexoes",
+  "modulos_a",
+  "modulos_b",
+  "conversam",
+  "cmd_inicio",
+  "cmd_nucleo",
+  "cmd_dado",
+  "cmd_consumo",
+  "cmd_migrar",
+  "cmd_mudar",
+  "cmd_painel",
+  "controle",
+  "estado",
+  "comecar"
+ ],
+ "sections": {
+  "s1": {
+   "description": "As partes do projeto e como uma alimenta a outra",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Os comandos de cada parte e o resultado esperado",
+   "start": "cmd_inicio"
+  },
+  "s3": {
+   "description": "Os controles, o que falta provar e por onde começar",
+   "start": "controle"
+  }
+ },
+ "faces": {
+  "space-grotesk": {
+   "family": "Space Grotesk",
+   "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+  },
+  "jetbrains-mono": {
+   "family": "JetBrains Mono",
+   "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

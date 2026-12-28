@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 27/12/2026
 
+### Duas apresentações novas, com cópia no Git
+- **O que mudou:** nascem "Do dado bruto à decisão" (15 slides animados, sem código, para quem decide) e "Pós-venda: módulos, conexões e comandos" (16 slides, com o resultado esperado de cada comando). As duas são privadas no Claude, e a cópia dos slides fica em `docs/apresentacoes/`.
+- **Por quê:** nenhuma apresentação explicava módulo por módulo, e os slides do Claude não tinham histórico no repositório.
+- **Onde:** `docs/apresentacoes/` (novo), manual do cliente e onde está.
+- **Alcance:** só texto e desenho. Nenhum código, gate ou objeto do workspace mudou.
+- **Conferência:** os 31 slides medidos numa prévia local, sem texto fora da página; o movimento foi visto nela.
+- **Não verificado:** os slides dentro do Claude, onde aparecem os ícones; os comandos que gastam cota não foram rodados de novo, e os números deles são os últimos registrados; as apresentações antigas continuam sem cópia.
+- **Docs atualizadas:** manual do cliente · onde está · inventário
+
 ### Trilha, playbook, specs, guias e apresentações em dia até a v1.19.1
 - **O que mudou:** a trilha ganha as fases 38 a 40 (harness; mudar o Power BI por código e a migração que compara tudo; do número à apresentação). O playbook M8 ganha dois passos, mudar um indicador por código e montar a apresentação, e a migração cita recortes e layout. O spec da base bruta vai à versão 2.13, o roteiro do trabalho ganha a apresentação como passo opcional, e os fluxos, o guia da base bruta, o manual do cliente, o manual do estúdio e o fluxograma do README mostram os mesmos caminhos. Três apresentações privadas no Claude (framework, diretor de dados e time técnico) foram à v1.19.1, com as contagens novas; as medições de custo e operação continuam as de 18/12.
 - **Por quê:** o dono pediu a documentação em dia; a trilha e o playbook tinham parado em 18 e 19/12.

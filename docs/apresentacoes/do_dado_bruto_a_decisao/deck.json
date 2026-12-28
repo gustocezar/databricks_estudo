@@ -1,0 +1,62 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T01:25:02Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Do dado bruto à decisão",
+ "cover": "capa",
+ "order": [
+  "capa",
+  "problema",
+  "ideia",
+  "pecas",
+  "etapa1",
+  "etapa2",
+  "etapa3",
+  "etapa4",
+  "etapa5",
+  "conexoes",
+  "pessoas",
+  "powerbi",
+  "ganho",
+  "situacao",
+  "fecho"
+ ],
+ "sections": {
+  "s1": {
+   "description": "O problema, a ideia e as peças",
+   "start": "capa"
+  },
+  "s2": {
+   "description": "As cinco etapas, uma a uma",
+   "start": "etapa1"
+  },
+  "s3": {
+   "description": "Como as peças se conversam e quem decide",
+   "start": "conexoes"
+  },
+  "s4": {
+   "description": "O que muda, onde estamos e o próximo passo",
+   "start": "ganho"
+  }
+ },
+ "faces": {
+  "space-grotesk": {
+   "family": "Space Grotesk",
+   "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

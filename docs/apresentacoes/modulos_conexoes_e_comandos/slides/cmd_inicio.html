@@ -1,0 +1,14 @@
+<section id="cmd_inicio" class="alt">
+<p class="eyebrow">Comandos · começar</p>
+<h2 class="title">Preparar a máquina e saber o próximo passo</h2>
+<table class="tab">
+<tr class="head"><th>Comando</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
+<tr><td class="c">python3 bootstrap.py conferir</td><td><b>ok</b> em toda linha obrigatória e, no fim, <b>NEXT=</b></td><td class="q">não</td></tr>
+<tr><td class="c">python3 governanca/fabrica.py status --pasta specs/&lt;apelido&gt;</td><td>estado, de quem é a vez e um só <b>NEXT=</b></td><td class="q">não</td></tr>
+<tr><td class="c">python3 governanca/fabrica.py evidencia --pasta specs/&lt;apelido&gt; --tarefa T1.2</td><td><b>PASS</b>, <b>FAIL</b> ou <b>UNPROVEN</b></td><td class="q">não</td></tr>
+<tr><td class="c">python3 governanca/licoes.py buscar "&lt;mensagem de erro&gt;"</td><td>o caso, o que já foi tentado e a solução; ou "nada parecido"</td><td class="q">não</td></tr>
+<tr><td class="c">python3 governanca/testes_sem_rede.py</td><td><b>70 de 70 passaram</b></td><td class="q">não</td></tr>
+</table><p class="sub"><b>Estados da fábrica:</b> INICIAR, SEGUIR, ESPERA_DONO, BLOQUEADO, PRONTO e ARQUIVADA. Hoje o piloto de crédito está em PRONTO.</p>
+<div class="footer"><p class="fsrc">Fonte: governanca/fabrica.py e bootstrap.py</p><p class="pagenum"></p></div>
+<aside>Se ficar na dúvida, rode o status: ele só lê arquivos e diz um único próximo passo. SEGUIR quer dizer que a vez é do agente. ESPERA_DONO quer dizer que só o dono decide. BLOQUEADO quer dizer que há tarefa marcada sem prova. No Windows, use py no primeiro comando e python nos demais.</aside>
+</section>

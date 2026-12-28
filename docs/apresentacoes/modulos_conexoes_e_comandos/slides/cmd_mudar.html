@@ -1,0 +1,15 @@
+<section id="cmd_mudar">
+<p class="eyebrow">Comandos · Power BI</p>
+<h2 class="title">Mudar um indicador sem abrir o Power BI</h2>
+<table class="tab">
+<tr class="head"><th>Comando, depois de python3</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
+<tr><td class="c">powerbi_migracao/converter.py &lt;arquivo.pbix&gt;</td><td>um projeto .pbip editável; o original não muda</td><td class="q">não</td></tr>
+<tr><td class="c">powerbi_migracao/mudar.py ver &lt;projeto&gt;</td><td>tabelas, medidas e páginas</td><td class="q">não</td></tr>
+<tr><td class="c">powerbi_migracao/mudar.py propor &lt;projeto&gt; pedido.yml --nome &lt;nome&gt;</td><td>MUDANCA.md; <b>o projeto não foi tocado</b></td><td class="q">não</td></tr>
+<tr><td class="c">powerbi_migracao/mudar.py regressao &lt;nome&gt;</td><td><b>regressão ok</b>, com <b>0 sem explicação</b></td><td class="q">não</td></tr>
+<tr><td class="c">powerbi_migracao/mudar.py aplicar &lt;nome&gt; --aprovado-por &lt;quem&gt;</td><td>os arquivos mudados, com o nome de quem aprovou</td><td class="q sim">sim: muda</td></tr>
+<tr><td class="c">powerbi_migracao/mudar.py desfazer &lt;nome&gt;</td><td>o projeto igual ao que era</td><td class="q sim">sim: muda</td></tr>
+</table><p class="sub"><b>Ensaio de hoje:</b> 80 visuais de 2 relatórios comparados, 0 sem explicação. O desfazer devolveu os arquivos idênticos.</p>
+<div class="footer"><p class="fsrc">Fonte: powerbi_migracao/MUDAR.md e ensaio de 27/12/2026</p><p class="pagenum"></p></div>
+<aside>A mudança segue proposta, comparação, aprovação e volta. A regressão usa o mesmo dado fictício antes e depois e mostra o que mais mudou nos relatórios da pasta. Publicar no serviço do Power BI continua com a pessoa. Ainda falta abrir o projeto mudado no Power BI Desktop.</aside>
+</section>

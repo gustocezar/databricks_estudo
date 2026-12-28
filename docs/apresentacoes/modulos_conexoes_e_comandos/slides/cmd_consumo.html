@@ -1,0 +1,15 @@
+<section id="cmd_consumo">
+<p class="eyebrow">Comandos · consumo e fechamento</p>
+<h2 class="title">Publicar, vigiar e mostrar o ganho</h2>
+<table class="tab">
+<tr class="head"><th>Comando, depois de python3</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
+<tr><td class="c">governanca/genie.py avaliar</td><td>acerto contra o gabarito: 29 de 30, meta de 90%</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">governanca/paineis.py checar</td><td><b>erros 0</b>, sem rede</td><td class="q">não</td></tr>
+<tr><td class="c">governanca/paineis.py conferir</td><td>todo conjunto de dados responde e tem linha</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">sustentacao/gerar_sustentacao.py conferir</td><td>execuções iguais às das tabelas de sistema</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">governanca/antes_depois.py checar --dominio &lt;nome&gt;</td><td><b>9 de 9 dimensões medidas</b>, no piloto de crédito</td><td class="q">não</td></tr>
+<tr><td class="c">governanca/maturidade.py avaliar</td><td>nível de cada um dos 8 pilares; média hoje: 2,8 de 3</td><td class="q">não</td></tr>
+</table>
+<div class="footer"><p class="fsrc">Fonte: governanca/genie/avaliacao.json, MATURIDADE.md e ANTES_DEPOIS.md</p><p class="pagenum"></p></div>
+<aside>O painel só conta como pronto depois de três portões: a checagem sem rede, a da API e a do warehouse. A avaliação da Genie compara cada resposta com um gabarito em SQL. O antes por depois sai de arquivos já gravados e não gasta nada.</aside>
+</section>
