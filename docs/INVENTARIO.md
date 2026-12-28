@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 28/12/2026 19:19. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 28/12/2026 19:26. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -254,12 +254,11 @@
 | pos_venda_medalhao_lakeflow_job | `827822094941996` | PAUSED |
 | pos_venda_medalhao_sql | `446390966394300` | PAUSED |
 
-### Apps do workspace (o Free Edition permite 3; o dqx-studio para sozinho após 24 h)
+### Apps do projeto (o Free Edition permite 3; o dqx-studio para sozinho após 24 h)
 
 | App | Estado |
 |---|---|
 | dqx-studio | STOPPED |
-| fabrica-dge-portal-dev | STOPPED |
 | painel-carteira | STOPPED |
 
 ## Metadados (última auditoria)

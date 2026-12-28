@@ -4,13 +4,13 @@
 
 **Rodada de 26/12/2026.** Revisão da v1.18.0: 3 achados de prioridade 1 (dado pessoal no HTML, travas ausentes no comando de mudança e relatório sobrescrito no lote), repetidos e corrigidos no mesmo dia. [Ler a rodada](rodada_2026-12-26/README.md) · [Triagem do projeto](rodada_2026-12-26/TRIAGEM.md)
 
-**Rodada de 25/12/2026.** Revisão feita por outra LLM antes da v2.0.0: 9 achados, com 7 contraprovas repetidas e corrigidas no mesmo dia. [Ler a rodada](rodada_2026-12-25/README.md) · [Triagem do projeto](rodada_2026-12-25/TRIAGEM.md) · [Reavaliação](rodada_2026-12-25/REAVALIACAO.md), com 5 brechas novas, também corrigidas · [Segunda reavaliação](rodada_2026-12-25/REAVALIACAO_2.md), que aprovou a versão para o teste no trabalho
+**Rodada de 25/12/2026.** Revisão feita por outra LLM antes da v2.0.0: 9 achados, com 7 contraprovas repetidas e corrigidas no mesmo dia. [Ler a rodada](rodada_2026-12-25/README.md) · [Triagem do projeto](rodada_2026-12-25/TRIAGEM.md) · [Reavaliação](rodada_2026-12-25/REAVALIACAO.md), com 5 brechas novas, também corrigidas · [Segunda reavaliação](rodada_2026-12-25/REAVALIACAO_2.md), que aprovou a versão para o teste externo
 
 **Rodada de 23/12/2026.** A revisão da v1.16.0 reproduziu a conquista indevida com uma linha duplicada. A v1.17.0 bloqueia a geração e a conferência, e a prévia ainda sugere a conquista incorreta. [Ler a rodada](rodada_2026-12-23/README.md) · [Reavaliação da v1.17.0](rodada_2026-12-23/REAVALIACAO_V1.17.0.md)
 
 **Rodada de 22/12/2026.** A revisão da v1.14.1 confirma as duas correções de aceite e reproduz dois problemas nas apresentações HTML: um total parcial tratado como completo e a aprovação de um índice quebrado ou ausente. [Ler a rodada](rodada_2026-12-22/README.md)
 
-**Rodada de 20/12/2026.** A revisão confirma as correções anteriores e verifica a adoção após a v1.12.0, incluindo o roteiro no trabalho, o harness e dois limites de aceite reproduzíveis. [Ler a rodada](rodada_2026-12-20/README.md)
+**Rodada de 20/12/2026.** A revisão confirma as correções anteriores e verifica a adoção após a v1.12.0, incluindo o roteiro do teste externo, o harness e dois limites de aceite reproduzíveis. [Ler a rodada](rodada_2026-12-20/README.md)
 
 **Rodada de 14/12/2026.** A revisão da v1.7.0 e da fábrica P54 confirma as correções anteriores, reavalia o fluxo do primeiro piloto real e reproduz dois limites de aceite. [Ler a rodada](rodada_2026-12-14/README.md) · [Triagem do projeto](rodada_2026-12-14/TRIAGEM.md): os dois limites corrigidos em `3366bfb`, e o relatório externo (Kimi) conferido
 

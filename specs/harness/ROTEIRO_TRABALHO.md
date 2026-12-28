@@ -1,7 +1,7 @@
-# Roteiro do teste no trabalho
+# Roteiro do teste externo
 
 > Para o dono rodar à mão, numa ida só, numa máquina com Windows. Etapa 4 do plano da versão madura; fecha a T1.2 e a T3.4 das
-> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 27/12/2026 (período, recortes, layout, planilha completa e apresentação) e **ainda não rodado na máquina da empresa** (desde 26/12, as partes 1, 3 e 3B passam num Windows do GitHub, só com dado fictício): se um passo falhar, anote a mensagem e siga
+> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 27/12/2026 (período, recortes, layout, planilha completa e apresentação) e **ainda não rodado na máquina de destino** (desde 26/12, as partes 1, 3 e 3B passam num Windows do GitHub, só com dado fictício): se um passo falhar, anote a mensagem e siga
 > para a próxima parte. As partes 2, 3, 3B e 4 não dependem uma da outra.
 
 | Parte | O que prova | Usa o Databricks? |
@@ -19,7 +19,7 @@ Se o tempo for curto, faça a 1, a 2, a 3 e a 3B. A 4 é desejável.
 
 Pergunte a quem responde pela segurança ou pelos dados e anote sim, não ou não sei:
 
-1. Posso baixar este repositório público na máquina da empresa?
+1. Posso baixar este repositório público na máquina de destino?
 2. O Copilot pode usar skills e hooks que vêm do repositório, e gravar o rastro num arquivo local? (é a D-102)
 3. O Copilot pode ler nomes de tabelas, de colunas e fórmulas de um relatório? E totais e faixas de valores de uma base?
 4. Posso rodar consultas de leitura no warehouse? Em qual?

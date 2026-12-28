@@ -1,4 +1,4 @@
-# O roteiro do teste no trabalho (specs/harness/ROTEIRO_TRABALHO.md) ensaiado numa máquina Windows limpa, no PowerShell.
+# O roteiro do teste externo (specs/harness/ROTEIRO_TRABALHO.md) ensaiado numa máquina Windows limpa, no PowerShell.
 # Sem segredo, sem Databricks e só com dado fictício. Não prova o Power BI Desktop, um relatório real nem os bloqueios da empresa.
 name: windows
 

@@ -25,7 +25,7 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 
 ## v1.19.1 · 27/12/2026 · o slide diz com que filtro o número foi calculado
 
-Correção sobre a v1.19.0. É a versão do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+Correção sobre a v1.19.0. É a versão do [teste externo](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
 
 ### O que foi corrigido
 
@@ -48,7 +48,7 @@ Correção sobre a v1.19.0. É a versão do [teste no trabalho](../specs/harness
 
 ## v1.19.0 · 27/12/2026 · do relatório migrado à apresentação
 
-Versão menor sobre a v1.18.2, pedida pelo dono antes do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). A v1.19.1 tomou o lugar dela no teste.
+Versão menor sobre a v1.18.2, pedida pelo dono antes do [teste externo](../specs/harness/ROTEIRO_TRABALHO.md). A v1.19.1 tomou o lugar dela no teste.
 
 ### O que entra
 
@@ -81,7 +81,7 @@ Versão menor sobre a v1.18.2, pedida pelo dono antes do [teste no trabalho](../
 ## v1.18.2 · 26/12/2026 · nada gasta cota sem perguntar
 
 Correção sobre a v1.18.1, a partir da [reavaliação independente](../analise_independente/rodada_2026-12-26/TRIAGEM.md#reavaliação-da-v1181). A v1.19.0 tomou
-o lugar dela no teste no trabalho.
+o lugar dela no teste externo.
 
 ### O que foi corrigido
 
@@ -149,7 +149,7 @@ defeitos que já vinham de versões anteriores.
 ## v1.18.0 · 26/12/2026 · a migração do Power BI que não aprova o que ninguém conferiu
 
 **Trocada pela v1.18.1 no mesmo dia**, por defeitos que não estavam nestas notas. Versão menor sobre a v1.17.0. Junta o que entrou de 23 a 26/12: a migração compara período, filtros e desenho com o original, o projeto funciona numa máquina
-Windows do GitHub e as brechas achadas por uma revisão independente foram fechadas. Sai **antes** do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md),
+Windows do GitHub e as brechas achadas por uma revisão independente foram fechadas. Sai **antes** do [teste externo](../specs/harness/ROTEIRO_TRABALHO.md),
 por decisão do dono; é o resultado dele que decide se a `v2.0.0` pode sair.
 
 ### O que entra
@@ -196,7 +196,7 @@ por decisão do dono; é o resultado dele que decide se a `v2.0.0` pode sair.
 
 ## v1.17.0 · 23/12/2026 · saber o que mais mudou no Power BI
 
-Versão menor sobre a v1.16.0, preparada para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md); a v1.18.0 tomou o lugar dela. Mudar um indicador por código
+Versão menor sobre a v1.16.0, preparada para o [teste externo](../specs/harness/ROTEIRO_TRABALHO.md); a v1.18.0 tomou o lugar dela. Mudar um indicador por código
 agora mostra o que mais mudou, e linha repetida não vira mais total errado. **O resultado do teste decide se a `v2.0.0` pode sair.**
 
 ### O que entra
@@ -233,7 +233,7 @@ agora mostra o que mais mudou, e linha repetida não vira mais total errado. **O
 
 ## v1.16.0 · 23/12/2026 · mudar o Power BI por código
 
-Versão menor sobre a v1.15.1, preparada para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md); a v1.17.0 tomou o lugar dela. Quem continua no Power BI agora muda os
+Versão menor sobre a v1.15.1, preparada para o [teste externo](../specs/harness/ROTEIRO_TRABALHO.md); a v1.17.0 tomou o lugar dela. Quem continua no Power BI agora muda os
 indicadores por código, com regras, aprovação e volta atrás. **O resultado do teste decide se a `v2.0.0` pode sair.**
 
 ### O que entra
@@ -269,7 +269,7 @@ Nada foi implantado.
 
 ## v1.15.1 · 22/12/2026 · as apresentações não tratam total parcial como total
 
-Versão de correção sobre a v1.15.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). Corrige os dois defeitos que a
+Versão de correção sobre a v1.15.0, e a que deve ir para o [teste externo](../specs/harness/ROTEIRO_TRABALHO.md). Corrige os dois defeitos que a
 [revisão de 22/12](../analise_independente/rodada_2026-12-22/README.md) achou nas apresentações, presentes desde a v1.14.0.
 
 ### O que muda
@@ -299,7 +299,7 @@ Nada foi implantado.
 ## v1.15.0 · 22/12/2026 · modelo de esteira para o Azure DevOps
 
 Versão menor sobre a v1.14.1, com uma novidade: um modelo para levar um projeto do Databricks de dev à produção pelo Azure DevOps. É a versão para o
-[teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que ganhou uma pergunta sobre ambientes e aprovação.
+[teste externo](../specs/harness/ROTEIRO_TRABALHO.md), que ganhou uma pergunta sobre ambientes e aprovação.
 
 ### O que entra
 
@@ -332,7 +332,7 @@ Nada foi implantado.
 
 ## v1.14.1 · 22/12/2026 · dois defeitos do aceite corrigidos
 
-Versão de correção sobre a v1.14.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). A
+Versão de correção sobre a v1.14.0, e a que deve ir para o [teste externo](../specs/harness/ROTEIRO_TRABALHO.md). A
 [revisão de 20/12](../analise_independente/rodada_2026-12-20/README.md) achou dois defeitos de prioridade alta no aceite. Eles existiam na
 v1.13.0 e na v1.14.0, e as notas dessas versões não os citaram.
 
@@ -362,7 +362,7 @@ Nada foi implantado.
 ## v1.14.0 · 22/12/2026 · apresentações com os números do painel
 
 Versão menor sobre a v1.13.0, com uma novidade só: gerar a apresentação a partir de um painel já pronto. O
-[roteiro do teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md) não mudou, e o resultado dele continua decidindo a `v2.0.0`.
+[roteiro do teste externo](../specs/harness/ROTEIRO_TRABALHO.md) não mudou, e o resultado dele continua decidindo a `v2.0.0`.
 
 ### O que entra
 
@@ -389,17 +389,17 @@ Nada foi implantado.
 - A apresentação mostra que o número mudou, não a causa. A causa entra como fala de quem apresenta, marcada assim no slide.
 - Continuam valendo as limitações da v1.13.0.
 
-## v1.13.0 · 22/12/2026 · pronta para o teste no trabalho
+## v1.13.0 · 22/12/2026 · pronta para o teste externo
 
-Versão menor sobre a v1.12.0. É a versão para rodar no trabalho: a máquina se prepara com um comando, o teste tem um roteiro com
+Versão menor sobre a v1.12.0. É a versão para rodar em outra máquina: a máquina se prepara com um comando, o teste tem um roteiro com
 critério de aprovação em cada parte, e a migração do Power BI entende relatórios maiores. Os painéis ganharam cinco formas novas
-de gráfico. **O resultado do teste no trabalho decide se a `v2.0.0` pode sair.**
+de gráfico. **O resultado do teste externo decide se a `v2.0.0` pode sair.**
 
 ### O que entra
 
 | Mudança | Resultado | Onde |
 |---|---|---|
-| Roteiro do teste no trabalho | passo a passo, do que perguntar à empresa até a tabela de resultado | [ROTEIRO_TRABALHO.md](../specs/harness/ROTEIRO_TRABALHO.md) |
+| Roteiro do teste externo | passo a passo, do que perguntar à empresa até a tabela de resultado | [ROTEIRO_TRABALHO.md](../specs/harness/ROTEIRO_TRABALHO.md) |
 | Preparo da máquina | um comando instala e confere o que falta | `bootstrap.py` |
 | Fábrica guiada | o próximo passo e de quem é a vez; "feito" só com prova | `governanca/fabrica.py`, [spec do harness](../specs/harness/) |
 | Histórico de erros | procurar o erro antes de consertar (P55) | `governanca/licoes.py` |

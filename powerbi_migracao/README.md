@@ -5,7 +5,7 @@ relatório refeito em três formas, a situação de cada visual e uma matriz de 
 
 **O relatório vai continuar no Power BI?** Para criar ou mudar um indicador por código, veja [MUDAR.md](MUDAR.md).
 
-**Vai testar no trabalho?** Siga o [guia de teste](TESTE_NO_TRABALHO.md).
+**Vai testar em outra máquina?** Siga o [guia de teste](TESTE_NO_TRABALHO.md).
 
 ```mermaid
 flowchart LR

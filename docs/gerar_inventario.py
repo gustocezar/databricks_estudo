@@ -19,6 +19,7 @@ import tempfile
 from collections import Counter
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent          # pasta pos_venda
+APPS_DO_PROJETO = ("dqx-studio", "genie-ontology-readiness", "painel-carteira")
 PERFIL, CATALOGO = "dbx-workshop", "pos_venda"
 IGNORAR = {"referencias", ".databricks", ".claude", "resultados", "__pycache__", "src", ".venv", "venv", "site-packages", ".local", "node_modules"}          # .local: fora do Git, não vai para o inventário público
 
@@ -108,8 +109,9 @@ def workspace():
         ag = j["settings"].get("schedule", {}).get("pause_status", "sem agenda")
         linhas.append(f"| {j['settings']['name']} | `{j['job_id']}` | {ag} |")
 
-    apps = lista(cli("apps", "list"), "apps")
-    linhas += ["", "### Apps do workspace (o Free Edition permite 3; o dqx-studio para sozinho após 24 h)", "",
+    # só os apps deste projeto: o repositório é público, e o nome de um app de fora não entra nele
+    apps = [a for a in lista(cli("apps", "list"), "apps") if a["name"] in APPS_DO_PROJETO]
+    linhas += ["", "### Apps do projeto (o Free Edition permite 3; o dqx-studio para sozinho após 24 h)", "",
                "| App | Estado |", "|---|---|"]
     linhas += [f"| {a['name']} | {a.get('compute_status', {}).get('state', '?')} |" for a in apps]
     return linhas

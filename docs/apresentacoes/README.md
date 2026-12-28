@@ -23,5 +23,5 @@ para enviar ao Claude. Confira a versão antes, para não apagar uma edição fe
 **Para refazer:** peça ao Claude uma apresentação do tipo Slides com os arquivos da pasta. Aberto direto no navegador, um
 slide aparece sem o estilo.
 
-**Cuidado:** este repositório é público. Nada do Power BI do trabalho, nome real de base ou dado pessoal entra aqui, nem
+**Cuidado:** este repositório é público. Nenhum relatório real de Power BI, nome real de base ou dado pessoal entra aqui, nem
 nas notas.

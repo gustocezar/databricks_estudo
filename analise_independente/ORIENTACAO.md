@@ -9,7 +9,7 @@
 Um framework que leva uma base bruta do Databricks até indicador, painel e documentação, com portões que só aprovam com
 prova. O exemplo é o pós-venda de seguro de vida, com **dados sintéticos**. A parte mais nova migra relatórios do Power
 BI para HTML, React ou AI/BI e muda indicadores do Power BI por código. O objetivo agora é fechar a **v2.0.0**, a
-primeira versão para uso no trabalho por alguém que não programa.
+primeira versão para uso real por alguém que não programa.
 
 ## 2 · Limites
 
@@ -43,7 +43,7 @@ não são achados. Você pode discordar de uma, numa linha, na seção de opini�
 1. **Existe aprovação falsa?** Procure uma entrada errada que o projeto aprova: número diferente, linha repetida, valor
    nulo, filtro trocado, visual que sumiu, indicador traduzido errado. Comece por `homologar.py`, `recortes.py`,
    `conferir_layout.py`, `regressao.py` e `converter.py`, em `powerbi_migracao/`. É a pergunta que mais importa.
-2. **O dono consegue usar sozinho no trabalho?** Siga o roteiro como quem não programa, em Windows, sem administrador e
+2. **O dono consegue usar sozinho em outra máquina?** Siga o roteiro como quem não programa, em Windows, sem administrador e
    sem ajuda. Onde ele trava, onde a mensagem de erro não diz o que fazer, que passo falta?
 3. **Algum dado privado pode vazar** para o Git, para um HTML gerado ou para uma página?
 4. **O que a documentação promete e o código não faz?** Compare as promessas do README com o comportamento.
@@ -106,7 +106,7 @@ Regras do relatório:
 
 ## 7 · Para o dono: como começar
 
-Crie o clone. Ele leva só o que está no Git, então o material do trabalho fica de fora:
+Crie o clone. Ele leva só o que está no Git, então o material local fica de fora:
 
 ```bash
 git clone ~/Projects/databricks_estudo ~/Projects/databricks_estudo_analise

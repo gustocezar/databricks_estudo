@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/12/2026
 
+### Textos mais neutros, e inventário só com os apps do projeto
+- **O que mudou:** os documentos falam de teste externo ou de outro ambiente, sem descrever onde ele acontece. O inventário lista só os apps deste projeto: antes, trazia o nome de um app de fora.
+- **Por quê:** o dono pediu uma revisão de dados sensíveis. O repositório é público.
+- **Onde:** `docs/`, `specs/harness/`, `powerbi_migracao/`, `analise_independente/`, `referencias/fabrica_agentica/`, `README.md`, `windows.yml` (só comentário) e `docs/gerar_inventario.py`.
+- **Alcance:** texto e a lista de apps do inventário. Nenhum cálculo, gate ou objeto do workspace mudou.
+- **Conferência:** os nomes proibidos do mapa local e os nomes de tabelas, colunas, medidas e páginas do material de estudo foram procurados nos arquivos do Git e no histórico: nos dois só há termos genéricos. Não há imagem, PDF, planilha nem arquivo do Power BI no Git, nem no histórico. O nome do app de fora entrou no mapa local, e `apelidos.py verificar` passa a barrar o envio dele.
+- **Não verificado:** o histórico do Git, as notas das versões já publicadas e os relatórios das rodadas de análise independente guardam os textos antigos; mudar o histórico pede uma decisão do dono.
+- **Docs atualizadas:** README · situação · 09 · onde está · trilha · lições · versões · roteiro do teste · inventário
+
 ### Licença MIT
 - **O que mudou:** o repositório ganhou o arquivo `LICENSE`, com a licença MIT, e o README, a seção "Licença".
 - **Por quê:** o dono pediu. O repositório é público e, sem licença, ninguém tinha permissão clara para usar ou copiar o código.
@@ -43,7 +52,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Alcance:** só acrescenta um comando, sem rede e sem cota. Rodar `tudo` de novo apaga o mapa antigo. Nada mudou no workspace.
 - **Conferência:** `mapa.py testar` 35/35; 14 de 14 mutantes do portão `mapa` pegos; nos dois relatórios do projeto, 8 de 8 tabelas achadas no catálogo, só pela API; página vista no navegador, com clique, abas e filtro. As cores saem de `docs/marca/marca.json`, que é a paleta do projeto, e não a marca da empresa. Bateria completa: 71 de 71 testes sem rede e 661 de 661 mutantes.
 - **Não verificado:** relação com chave declarada num relatório real (as tabelas dos relatórios do projeto são views, que não guardam chave); relatório de outra empresa com o catálogo dela; o desenho Mermaid no GitHub; a página no Windows.
-- **Docs atualizadas:** README · situação · 09 · ONDE_ESTA · README da migração · skill `/migrar-powerbi` · roteiro do trabalho · inventário
+- **Docs atualizadas:** README · situação · 09 · ONDE_ESTA · README da migração · skill `/migrar-powerbi` · roteiro do teste externo · inventário
 
 ### Situação em dia com as apresentações novas, o CI e as duas noites do loop
 - **O que mudou:** o README, a situação e o quadro testado × falta testar citam as duas apresentações de 27/12 e a cópia delas. A situação registra que o loop noturno não fez nenhum item em 27/12 e 28/12, com a causa. As datas de última atualização da trilha, do playbook, do framework e do manual do cliente passam a dizer 27/12, o dia em que o texto mudou.
@@ -66,12 +75,12 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Docs atualizadas:** manual do cliente · onde está · inventário
 
 ### Trilha, playbook, specs, guias e apresentações em dia até a v1.19.1
-- **O que mudou:** a trilha ganha as fases 38 a 40 (harness; mudar o Power BI por código e a migração que compara tudo; do número à apresentação). O playbook M8 ganha dois passos, mudar um indicador por código e montar a apresentação, e a migração cita recortes e layout. O spec da base bruta vai à versão 2.13, o roteiro do trabalho ganha a apresentação como passo opcional, e os fluxos, o guia da base bruta, o manual do cliente, o manual do estúdio e o fluxograma do README mostram os mesmos caminhos. Três apresentações privadas no Claude (framework, diretor de dados e time técnico) foram à v1.19.1, com as contagens novas; as medições de custo e operação continuam as de 18/12.
+- **O que mudou:** a trilha ganha as fases 38 a 40 (harness; mudar o Power BI por código e a migração que compara tudo; do número à apresentação). O playbook M8 ganha dois passos, mudar um indicador por código e montar a apresentação, e a migração cita recortes e layout. O spec da base bruta vai à versão 2.13, o roteiro do teste externo ganha a apresentação como passo opcional, e os fluxos, o guia da base bruta, o manual do cliente, o manual do estúdio e o fluxograma do README mostram os mesmos caminhos. Três apresentações privadas no Claude (framework, diretor de dados e time técnico) foram à v1.19.1, com as contagens novas; as medições de custo e operação continuam as de 18/12.
 - **Por quê:** o dono pediu a documentação em dia; a trilha e o playbook tinham parado em 18 e 19/12.
 - **Onde:** `README.md`, `AGENTS.md` (só a data), `docs/`, `specs/aplicar-base-bruta/SPEC.md`, `specs/harness/ROTEIRO_TRABALHO.md` e `paineis_html/MANUAL.md`.
 - **Alcance:** só texto e desenho. Nenhum código, gate ou objeto do workspace mudou.
 - **Conferência:** 70 de 70 testes sem rede; `validar_docs.py`, `gerados.py checar`, `apelidos.py verificar` e `guarda.py checar` sem falha; os slides mudados foram medidos numa prévia local, e nenhum passa do rodapé.
-- **Não verificado:** os comandos novos do roteiro na máquina da empresa; os desenhos Mermaid não foram vistos na tela do GitHub.
+- **Não verificado:** os comandos novos do roteiro na máquina de destino; os desenhos Mermaid não foram vistos na tela do GitHub.
 - **Docs atualizadas:** trilha (fases 38 a 40) · playbook (M8) · framework · skills · guia da base bruta · manual do cliente · fluxos · specs · roteiro · README · inventário
 
 ### O slide do relatório migrado diz o período e o filtro que o Power BI tinha salvo
@@ -99,7 +108,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `governanca/guarda.py`, `governanca/portas.py`, `governanca/mutantes.py`, `.agents/skills/` e `analise_independente/rodada_2026-12-26/`.
 - **Alcance:** só o Copilot usa a trava; `fabrica.py evidencia` também a consulta, e por isso não roda sozinha os comandos acima.
 - **Conferência:** `guarda.py testar` 124/124; `portas.py testar` 23/23; 70 de 70 testes sem rede; 630 de 630 mutantes pegos; os dois relatórios do projeto migrados com dado fictício, sem visual de fora.
-- **Não verificado:** estes comandos no Copilot de verdade; Windows, até o CI deste commit. A prova automática das tarefas da fábrica e a ponte da migração para a apresentação ficaram para depois do teste no trabalho.
+- **Não verificado:** estes comandos no Copilot de verdade; Windows, até o CI deste commit. A prova automática das tarefas da fábrica e a ponte da migração para a apresentação ficaram para depois do teste externo.
 - **Docs atualizadas:** versões · README · situação · 09 · onde está · skills · triagem · inventário
 
 ### Travas da migração e da mudança do Power BI valem também fora da tela
@@ -109,15 +118,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Alcance:** mais visuais podem ficar fora do HTML; no React e no AI/BI nada mudou. A regra que marca coluna no catálogo (`sugere_dado_pessoal`) e o SQL da conformidade não mudaram.
 - **Conferência:** 70 de 70 testes sem rede; `padroes_pii.py testar` 79/79, `mudar.py testar` 121/121, `testes_revisao.py` 52/52, `painel_html.py testar` 82/82; 623 de 623 mutantes pegos; as contraprovas da revisão não reproduzem mais os defeitos; propor, aplicar e desfazer pelo comando devolveram o projeto igual.
 - **Não verificado:** arquivo preso pelo Power BI Desktop de verdade (só simulado); relatório real; Windows, até o CI deste commit.
-- **Docs atualizadas:** versões · README · situação · 09 · lições (L169) · histórico de erros · framework · onde está · roteiro do trabalho · skill · inventário
+- **Docs atualizadas:** versões · README · situação · 09 · lições (L169) · histórico de erros · framework · onde está · roteiro do teste externo · skill · inventário
 
-### v1.18.0 preparada, antes do teste no trabalho
-- **O que mudou:** as notas da v1.18.0 estão escritas, com o que entrou de 23 a 26/12. Ela toma o lugar da v1.17.0 no teste no trabalho.
+### v1.18.0 preparada, antes do teste externo
+- **O que mudou:** as notas da v1.18.0 estão escritas, com o que entrou de 23 a 26/12. Ela toma o lugar da v1.17.0 no teste externo.
 - **Por quê:** o dono decidiu publicar sem esperar o teste. A v1.17.0 ainda aprova migração que ninguém conferiu e pode levar dado pessoal ao HTML. A v2.0.0 continua esperando o teste.
 - **Onde:** `docs/VERSOES.md`, `docs/README.md` e `README.md`.
 - **Alcance:** só texto. Nenhum código e nada no workspace mudou.
 - **Conferência:** 70 de 70 testes sem rede; os 9 painéis publicados, só pela API, sem erro nem aviso.
-- **Não verificado:** as tags dos jobs e o commit do último deploy de cada bundle não foram relidos, porque nenhum bundle mudou desde a v1.17.0. Relatório real, Power BI Desktop, Copilot e máquina da empresa continuam sem prova.
+- **Não verificado:** as tags dos jobs e o commit do último deploy de cada bundle não foram relidos, porque nenhum bundle mudou desde a v1.17.0. Relatório real, Power BI Desktop, Copilot e máquina de destino continuam sem prova.
 - **Docs atualizadas:** versões · README · situação · inventário
 
 ### O README mostra a situação de 26/12
@@ -129,13 +138,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Docs atualizadas:** README · inventário
 
 ### O CI roda também numa máquina Windows, e os erros que ela achou foram corrigidos
-- **O que mudou:** o CI ganhou uma etapa em Windows, no PowerShell, que ensaia o roteiro do teste no trabalho: prepara a máquina, roda as checagens do `bootstrap.py conferir` e os testes sem rede do CI, migra um relatório e muda, compara, aplica e desfaz uma mudança no Power BI, com dado fictício. Os erros achados foram corrigidos: caminho com barra invertida, arquivo temporário lido ainda aberto e caminho relativo entre dois discos.
+- **O que mudou:** o CI ganhou uma etapa em Windows, no PowerShell, que ensaia o roteiro do teste externo: prepara a máquina, roda as checagens do `bootstrap.py conferir` e os testes sem rede do CI, migra um relatório e muda, compara, aplica e desfaz uma mudança no Power BI, com dado fictício. Os erros achados foram corrigidos: caminho com barra invertida, arquivo temporário lido ainda aberto e caminho relativo entre dois discos.
 - **Por quê:** o projeto só tinha sido testado no Mac e no Linux. Na primeira rodada, 10 de 70 testes falharam. No trabalho, o `bootstrap.py conferir` teria reprovado 3 das 6 checagens, e um `.pbix` de dentro de um `.zip` não abriria.
 - **Onde:** `.github/workflows/windows.yml`, `governanca/testes_sem_rede.py` (novo; lê a lista do `ci.yml`), `powerbi_migracao/leitor.py` e `mudar.py`, `noturno/noturno.py`, `paineis_html/estudio_guia.py` e, em `governanca/`, `portas.py`, `regressao_ensaios.py`, `deriva_deploy.py`, `cenario.py`, `antes_depois.py`, `fabrica.py`, `modulos.py`, `paineis.py` e `tags_obrigatorias.py`.
 - **Alcance:** a etapa não usa segredo nem Databricks. O `mutantes.py checar` fica só no Linux. No Windows, o teste da permissão 600 do arquivo de perfil do loop não se aplica, porque lá não existe essa permissão.
 - **Conferência:** no GitHub Actions, com Windows e Python 3.12, a primeira rodada passou em 60 de 70, e a segunda, em 70 de 70, com as 6 checagens e os passos do Power BI; o `desfazer` devolveu o projeto igual ao original. No Mac, 70 de 70. O mutante do `.pbix` em arquivo aberto é pego.
 - **Não verificado:** Power BI Desktop, relatório e `.pbix` reais no Windows; Copilot no Windows; instalação pelo winget; máquina com os bloqueios da empresa.
-- **Docs atualizadas:** lições (L168) · 09 · situação · onde está · roteiro do trabalho · inventário
+- **Docs atualizadas:** lições (L168) · 09 · situação · onde está · roteiro do teste externo · inventário
 
 ### Mutantes dos portões rodam em paralelo
 - **O que mudou:** `mutantes.py checar` divide os mutantes em lotes de 8 e roda até 6 lotes ao mesmo tempo, cada um na sua cópia do repositório. O julgamento e a ordem da saída são os mesmos.
@@ -150,7 +159,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ### Dado pessoal renomeado é achado com qualquer escrita na fórmula
 - **O que mudou:** a trava do HTML reconhece a coluna que vem de dado pessoal mesmo quando a fórmula a escreve com outras maiúsculas (`lojas[DOC]`) ou sem a tabela na frente (`[Doc]`).
-- **Por quê:** achado R6 da segunda reavaliação independente, que aprovou a versão para o teste no trabalho. A forma sem a tabela apareceu ao corrigir.
+- **Por quê:** achado R6 da segunda reavaliação independente, que aprovou a versão para o teste externo. A forma sem a tabela apareceu ao corrigir.
 - **Onde:** `powerbi_migracao/desenho.py`, `powerbi_migracao/testes_revisao.py`, `governanca/mutantes.py` e `analise_independente/rodada_2026-12-25/`.
 - **Conferência:** 68 de 68 testes sem rede; `testes_revisao.py` 48/48; mutantes `revisao_*` 38 de 38; os 2 relatórios do projeto com dado fictício, sem nenhum visual barrado.
 - **Não verificado:** relatório real, Power BI de verdade e Windows.
@@ -158,11 +167,11 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ### Contagem de CPF inválido volta a aparecer no HTML da migração
 - **O que mudou:** somar uma marca ou quantidade, como `cpf_invalido` ou `qtd_email`, não conta mais como mostrar dado pessoal. Texto e número do tamanho de um documento continuam barrados.
-- **Por quê:** a trava fechada mais cedo neste dia ficou larga demais. O ensaio do roteiro do trabalho num clone limpo mostrou um gráfico de avisos de qualidade fora do HTML.
+- **Por quê:** a trava fechada mais cedo neste dia ficou larga demais. O ensaio do roteiro do teste externo num clone limpo mostrou um gráfico de avisos de qualidade fora do HTML.
 - **Onde:** `powerbi_migracao/desenho.py`, `powerbi_migracao/migrar.py`, `powerbi_migracao/testes_revisao.py` e `governanca/mutantes.py`.
 - **Conferência:** no clone, com o relatório do próprio projeto e dado fictício: `tudo`, `ficticio` (25 consultas, 0 fora) e `layout`; `propor`, `regressao` (80 visuais, 0 sem explicação), `aplicar` e `desfazer`, que devolveu os arquivos idênticos. 68 de 68 testes sem rede; `testes_revisao.py` 47/47; mutantes `revisao_*` 36 de 36.
 - **Não verificado:** os passos que usam o Databricks (`linhagem`, `consultar`, `recortes`, `homologar`), a instalação no Windows e o Power BI de verdade.
-- **Docs atualizadas:** 09 · triagem da rodada · roteiro do trabalho · inventário
+- **Docs atualizadas:** 09 · triagem da rodada · roteiro do teste externo · inventário
 
 ### Cinco brechas da reavaliação fechadas na migração do Power BI
 - **O que mudou:** linha apagada ou de outra consulta no `CONFERENCIA.csv` impede o `HOMOLOGADO`, e vale o número consultado, não o escrito na planilha; dado pessoal não vai ao HTML por filtro renomeado, valor salvo no filtro, coluna calculada, renome na carga nem código de cliente pequeno; `IFERROR` em volta de `DIVIDE` que esconde outra divisão fica pendente; cartão que perdeu só o número aparece como "olhar"; a tela e o `RECORTES.csv` aceitam `vazio`.
@@ -171,7 +180,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Alcance:** coluna calculada a partir de dado pessoal passa a ser barrada no HTML mesmo quando só diz "válido" ou "inválido"; contar pessoas e somar por pessoa continuam indo. No React, só o valor salvo de um filtro de dado pessoal deixa de ir; no AI/BI nada mudou nessa trava.
 - **Conferência:** 68 de 68 testes sem rede; `testes_revisao.py` 45/45; mutantes `revisao_*` 34 de 34 e `tela_powerbi` 24 de 24; o script do revisor não reproduz mais nenhuma das 5.
 - **Não verificado:** relatório real, Power BI de verdade e Windows. A regra nova do layout só foi testada com imagens desenhadas no teste.
-- **Docs atualizadas:** triagem e reavaliação da rodada · 09 · roteiro do trabalho · situação · inventário
+- **Docs atualizadas:** triagem e reavaliação da rodada · 09 · roteiro do teste externo · situação · inventário
 
 ### Skills, guarda e chamadas ao CLI ficam prontas para o Windows
 - **O que mudou:** as 5 skills avisam que no Windows o comando é `python`; os lembretes da guarda usam o nome certo em cada sistema; as chamadas a programas externos de 13 arquivos leem UTF-8, sem depender da configuração da máquina.
@@ -180,7 +189,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Alcance:** nenhuma trava da guarda mudou, só o texto dos lembretes.
 - **Conferência:** 68 de 68 testes sem rede; mutantes `guarda`, `conexao` e `portas` todos pegos.
 - **Não verificado:** Windows. Os scripts fora do caminho do Power BI e da fábrica não foram alterados.
-- **Docs atualizadas:** roteiro do trabalho · triagem da rodada · situação · inventário
+- **Docs atualizadas:** roteiro do teste externo · triagem da rodada · situação · inventário
 
 ### A migração do Power BI deixa de aprovar o que ninguém conferiu
 - **O que mudou:** corrigidos os achados 1 a 7 e parte do 8 da revisão independente. Pelo arquivo, cada valor de cada visual tem ao menos um ponto na planilha, e linha em branco impede o `HOMOLOGADO`; linha repetida e dois horários do mesmo dia reprovam; número abreviado ou mal digitado é recusado com a explicação; a regressão reprova a fórmula trocada sem pedido que deixou de calcular e a linha que some levando número de outra medida; medida que mostra CPF não vai ao HTML, e `recortes.json` sai do pacote; visual em branco não passa no layout; `HASONEVALUE`, `SELECTEDVALUE` e `IFERROR` tratam o vazio como o DAX; `.PBIP` em maiúsculas funciona; a publicação usa um arquivo, e não `$(cat ...)`.
@@ -189,7 +198,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Alcance:** `IFERROR` em volta de conta que esconde uma divisão agora fica pendente, em vez de sair errado. Planilha já preenchida ganha linhas novas ao rodar `consultar` de novo.
 - **Conferência:** 68 de 68 testes sem rede; `testes_revisao.py` 31/31; regressão 31/31; mutantes `revisao_*` 19 de 19, `regressao_powerbi` 22 de 22, `tela_guiada` 12 de 12 e `tela_powerbi` 23 de 23; contraprovas do revisor sem reproduzir.
 - **Não verificado:** relatório real, Power BI de verdade e Windows. O `python3` das skills e da guarda e a codificação das chamadas ao CLI continuam como estavam.
-- **Docs atualizadas:** lições (L167) · 09 · README da migração · roteiro do trabalho · situação · inventário
+- **Docs atualizadas:** lições (L167) · 09 · README da migração · roteiro do teste externo · situação · inventário
 
 ### Outra LLM ganha uma orientação para analisar o projeto
 - **O que mudou:** novo `analise_independente/ORIENTACAO.md`, com os limites do revisor, a ordem de leitura, 7 perguntas por prioridade, como provar um achado, o formato do relatório e o texto pronto para o dono colar.
@@ -216,7 +225,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `paineis_html/estudio_powerbi.py`, `paineis_html/estudio/tela.html`, `powerbi_migracao/recortes.py` e `governanca/mutantes.py`.
 - **Conferência:** `estudio.py testar` 325/325 (6 casos novos); mutantes `tela_powerbi` 22/22 (2 novos) e `recortes` 8/8. No navegador, com relatório fictício: valor inválido recusado sem perder o digitado, recorte errado reprovado com a causa, e a página sem estourar a largura de celular.
 - **Não verificado:** um relatório de verdade na tela, e o Windows. Meses e combinações continuam vindo só do comando `migrar.py recortes`; a tela avisa.
-- **Docs atualizadas:** quadro 09 · onde está · README da migração · roteiro do trabalho · funcionalidades · inventário
+- **Docs atualizadas:** quadro 09 · onde está · README da migração · roteiro do teste externo · funcionalidades · inventário
 
 ### Correção: as apresentações de exemplo acompanham o motor de desenho novo
 - **O que mudou:** as seis apresentações do exemplo fictício foram geradas de novo. No gráfico de barras deitadas com uma série só, o número volta a aparecer mesmo com a barra fina.
@@ -226,13 +235,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Não verificado:** nada além do que já estava em aberto na entrada do layout.
 - **Docs atualizadas:** inventário
 
-### O roteiro do teste no trabalho cobre período, recortes e layout
+### O roteiro do teste externo cobre período, recortes e layout
 - **O que mudou:** a parte 3 manda comparar com os mesmos filtros e o mesmo período (dizia "sem filtro"), inclui os comandos `recortes`, `refazer` e `layout`, e a tabela da parte 5 pergunta por eles.
 - **Por quê:** seguido como estava, o teste daria diferença falsa em relatório que abre com período, e deixaria de fora o que falta provar para a `v2.0.0`.
 - **Onde:** `specs/harness/ROTEIRO_TRABALHO.md`; em `powerbi_migracao/TESTE_NO_TRABALHO.md`, a ordem das partes 5c e 5d.
 - **Conferência:** opções dos comandos conferidas no `migrar.py`; `docs/validar_docs.py` ok.
 - **Não verificado:** o roteiro rodado no Windows.
-- **Docs atualizadas:** roteiro do trabalho · teste no trabalho da migração · inventário
+- **Docs atualizadas:** roteiro do teste externo · teste externo da migração · inventário
 
 ### O relatório migrado sai com a aparência do original, e o layout passa a ser conferido
 - **O que mudou:** o HTML e o React usam fonte, cores, bordas, sombra, fundo, rótulos, legenda e unidade do número que estão no arquivo e no tema do Power BI. O filtro fica no lugar do original, e as imagens e as formas simples aparecem. O comando novo `migrar.py layout <apelido>` confere pelo arquivo (posição, tamanho e o que ficou de fora) e, com `--original`, pela imagem: a foto do Power BI contra a do painel, visual por visual.
@@ -242,7 +251,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `powerbi_migracao/aparencia.py`, `conferir_layout.py` e `testes_layout.py` (novos), `leitor.py`, `desenho.py`, `escopo.py`, `migrar.py`, `motor.js`, `motor.css`, `react_modelo/`, `exemplo/`; skill `migrar-powerbi`; portões `aparencia`, `layout` e `layout_pagina`.
 - **Conferência:** `conferir_layout.py` 39/39, com o painel fictício fotografado no Chrome e as cores lidas da foto; `migrar.py testar` 325/325 e melhorias 37/37; `homologar.py testar` 35/35; `mudar.py testar` ok; `estudio.py testar` 319/319; mutantes 6 de 6, 8 de 8 e 1 de 1.
 - **Não verificado:** a foto exportada de um Power BI de verdade contra a nossa; o app React compilado e aberto com o layout novo; o Edge e o Windows; relatório lido pelo link, que vem sem as imagens. Os limites da comparação de imagem foram escolhidos com casos fictícios.
-- **Docs atualizadas:** README e teste no trabalho da migração · skill migrar-powerbi · ONDE_ESTA · 09 · funcionalidades · inventário
+- **Docs atualizadas:** README e teste externo da migração · skill migrar-powerbi · ONDE_ESTA · 09 · funcionalidades · inventário
 
 ### A homologação do Power BI compara vários recortes, e não só a tela inicial
 - **O que mudou:** pelo link, o `homologar` compara também cada opção de cada filtro (até 12 por filtro, as que mais pesam e a menor). O comando novo `migrar.py recortes` consulta o primeiro, o do meio e o último mês com dado e uma combinação de filtros, e o `homologar` compara esses também. O `refazer` já faz tudo. Pelo arquivo, `RECORTES.csv` traz alguns recortes para anotar.
@@ -262,7 +271,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `powerbi_migracao/` (`leitor.py`, `dax.py`, `desenho.py`, `visoes.py`, `migrar.py`, `homologar.py`, `react_modelo/`, `testes_periodo.py` novo), `paineis_html/estudio_powerbi.py`, `estudio/tela.html`, skill `migrar-powerbi`, portões `periodo` e `periodo_planilha` em `governanca/mutantes.py`.
 - **Conferência:** `testes_periodo.py` 21/21, com o total fictício de 400 no período e 560 no todo; `migrar.py testar` 325/325 e melhorias 37/37; `homologar.py testar` 35/35; `estudio.py testar` 319/319; mutantes 8 de 8 (`periodo`) e 1 de 1 (`periodo_planilha`). O HTML fictício foi visto no navegador.
 - **Não verificado:** relatório real com período salvo; a pergunta em DAX com datas feita ao Power BI de verdade; o app React e o painel AI/BI abertos; data que o Power BI guarde fora do filtro salvo.
-- **Docs atualizadas:** README e teste no trabalho da migração · roteiro do trabalho · skill migrar-powerbi · 09 · funcionalidades · inventário
+- **Docs atualizadas:** README e teste externo da migração · roteiro do teste externo · skill migrar-powerbi · 09 · funcionalidades · inventário
 
 ## 23/12/2026
 
@@ -274,7 +283,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `powerbi_migracao/converter.py` e `testes_converter.py` (novos), `leitor.py`, `mudar.py`, `regressao.py`; `paineis_html/estudio_guia.py`, `estudio_powerbi.py`, `estudio.py`, `estudio/tela.html`; portões `converter` e `mudar_antigo` (novos) e `tela_guiada` em `governanca/mutantes.py`.
 - **Conferência:** `converter.py testar` 32/32; `mudar.py testar` 108/108 e regressão 27/27; `estudio_guia.py testar` 23/23; `estudio.py testar` e `migrar.py testar` sem falhas; mutantes 16 de 16 (`converter`), 2 de 2 (`mudar_antigo`), 11 de 11 (`tela_guiada`), 36 de 36 (`mudar_powerbi`) e 20 de 20 (`tela_powerbi`). No navegador, com arquivo fictício, do envio à proposta com a comparação. A leitura da base de metadados deu o mesmo resultado pela `pbixray` de verdade.
 - **Não verificado:** o projeto convertido aberto no Power BI Desktop; um `.pbix` real com o modelo dentro (o teste usa uma base de metadados fictícia); Windows; as páginas do formato antigo aceitas pelo Desktop dentro do projeto.
-- **Docs atualizadas:** MUDAR · skill mudar-powerbi · README · manual do estúdio · ONDE_ESTA · 09 · roteiro do trabalho · inventário
+- **Docs atualizadas:** MUDAR · skill mudar-powerbi · README · manual do estúdio · ONDE_ESTA · 09 · roteiro do teste externo · inventário
 
 ### Sugestão de apresentação passa pela mesma checagem dos slides
 - **O que mudou:** com linha repetida no dado, o `sugerir` e as opções da tela guiada não indicam mais nenhum indicador. Param com erro (A06/H16) e dizem qual é a linha. Sugerir e montar usam agora a mesma trava, `sem_erro`.
@@ -300,7 +309,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `paineis_html/estudio_guia.py` (novo), `estudio_powerbi.py`, `estudio.py`, `estudio/tela.html`; portão `tela_guiada` (novo) e `tela_powerbi` em `governanca/mutantes.py`.
 - **Conferência:** `estudio.py testar` sem falhas; mutantes 9 de 9 (`tela_guiada`) e 20 de 20 (`tela_powerbi`); no navegador, com dados fictícios, os seis caminhos, um indicador proposto, aplicado e desfeito, uma melhoria aprovada, os slides montados, e o início no escuro em largura de celular. O percurso achou a lista de indicadores mostrando só a primeira letra de cada nome, já corrigida.
 - **Não verificado:** uma pessoa leiga usando a tela; projeto real do Power BI; Windows; o relatório aprovado depois de uma comparação com o Databricks (a tela da aprovação foi vista com um resultado simulado).
-- **Docs atualizadas:** manual do estúdio · README · paineis_html · 09 · docs/README · ONDE_ESTA · roteiro do trabalho · inventário
+- **Docs atualizadas:** manual do estúdio · README · paineis_html · 09 · docs/README · ONDE_ESTA · roteiro do teste externo · inventário
 
 ### README novo, com um fluxograma do pedido à entrega
 - **O que mudou:** o README passou de 237 para cerca de 160 linhas e começa pelo que a pessoa quer fazer, com a skill e o comando de cada caso. O fluxograma novo mostra os 7 passos e onde quem decide é a pessoa. Os dois desenhos antigos, o caminho do dado e os 7 passos para uma base nova, foram para `docs/12_FLUXOS.md`, sem mudança.
@@ -318,21 +327,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Não verificado:** um relatório real; o catálogo de verdade, porque os casos usam um simulado; a skill no Copilot e no Codex. A tela do estúdio ainda não mostra a lista. O nome de quem aprova é um registro, não uma assinatura.
 - **Docs atualizadas:** README do powerbi_migracao · skill · ONDE_ESTA · Situação · 09 · gerados · inventário
 
-### v1.17.0 preparada: a versão que vai para o teste no trabalho
-- **O que mudou:** as notas da v1.17.0 estão escritas, com a regressão do Power BI, a regra da linha repetida e a classe das diferenças. Ela toma o lugar da v1.16.0 no teste no trabalho.
+### v1.17.0 preparada: a versão que vai para o teste externo
+- **O que mudou:** as notas da v1.17.0 estão escritas, com a regressão do Power BI, a regra da linha repetida e a classe das diferenças. Ela toma o lugar da v1.16.0 no teste externo.
 - **Por quê:** a v1.16.0 ainda tem o defeito da linha repetida e não tem a regressão. O teste precisa de uma versão fixa.
 - **Onde:** `docs/VERSOES.md`, `docs/README.md`, `README.md`.
 - **Conferência:** `paineis.py api` com 9 painéis, 0 erros e 0 avisos; documentação, gerados, apelidos e loop conferidos sem rede.
-- **Não verificado:** as tags de 3 recursos novos de um bundle de fora deste projeto, que o inventário encontrou sem as tags obrigatórias e que não foi gravado aqui; o commit do último deploy de cada bundle, porque nenhum bundle mudou; e tudo o que o teste no trabalho prova.
+- **Não verificado:** as tags de 3 recursos novos de um bundle de fora deste projeto, que o inventário encontrou sem as tags obrigatórias e que não foi gravado aqui; o commit do último deploy de cada bundle, porque nenhum bundle mudou; e tudo o que o teste externo prova.
 - **Docs atualizadas:** versões · Situação · README · inventário
 
 ### Regressão do Power BI: o que mais mudou quando um indicador muda
 - **O que mudou:** `mudar.py regressao <nome>` refaz, com o mesmo dado fictício, os números de todos os relatórios da pasta antes e depois da proposta, e separa o que foi pedido, o que é consequência e o que mudou sem explicação, que reprova. Com duas pastas, compara uma mudança feita no Power BI Desktop. Visual que não deu para calcular aparece no parecer, e nenhum número comparado nunca vira aprovação.
 - **Por quê:** o dono quer alterar indicadores pelos arquivos e saber se algo mais mudou. No ensaio, uma medida alterada por um relatório só aparecia no outro relatório da pasta.
-- **Onde:** `powerbi_migracao/regressao.py` e `testes_regressao.py` (novos), `mudar.py`, `governanca/mutantes.py`, skill `/mudar-powerbi`, roteiro do trabalho (parte 3B).
+- **Onde:** `powerbi_migracao/regressao.py` e `testes_regressao.py` (novos), `mudar.py`, `governanca/mutantes.py`, skill `/mudar-powerbi`, roteiro do teste externo (parte 3B).
 - **Conferência:** `mudar.py testar` 108/108 e 27/27; mutantes `regressao_powerbi` 18 de 18; no projeto fictício, sem mudança, 80 visuais iguais; com o ticket médio alterado, só ele e o rótulo dele mudam; com uma medida trocada fora do pedido, reprova.
 - **Não verificado:** um projeto real; se os números batem com os que o Power BI calcula; o Windows; a skill com o passo novo no Copilot e no Codex. Página nova por código continua sem existir.
-- **Docs atualizadas:** MUDAR · skill · roteiro do trabalho · ONDE_ESTA · Situação · 09 · inventário
+- **Docs atualizadas:** MUDAR · skill · roteiro do teste externo · ONDE_ESTA · Situação · 09 · inventário
 
 ### Linha repetida no dado deixa de virar total errado no painel e na apresentação
 - **O que mudou:** a regra H16 barra o dataset em que a mesma combinação (mês e forma de pagamento, por exemplo) aparece duas vezes, e diz qual. A chave são as colunas de texto, os eixos e o que a tabela mostra como texto; um dado mais detalhado de propósito declara `chave` no `painel.yml`, sem aceitar o valor medido nela. O painel e os seis modelos de apresentação param antes de desenhar. O `conferir` do painel reprova o HTML já desenhado com repetição, e o da apresentação passou a acusar dado mudado depois da consulta.
@@ -377,8 +386,8 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Docs atualizadas:** README do powerbi_migracao · TESTE_NO_TRABALHO · skill · onde está · 09 · harness (SPEC, TAREFAS, DECISOES, ROTEIRO)
 
 ### v1.16.0 preparada, com a mudança do Power BI no roteiro do teste
-- **O que mudou:** o roteiro do teste no trabalho ganhou a parte 3B, que cria por código uma medida igual a outra que já existe e compara as duas no Power BI Desktop. As notas da v1.16.0 estão escritas.
-- **Por quê:** a `/mudar-powerbi` nunca foi vista no Power BI Desktop, e o roteiro não a testava. É a última prova que só dá para fazer no trabalho.
+- **O que mudou:** o roteiro do teste externo ganhou a parte 3B, que cria por código uma medida igual a outra que já existe e compara as duas no Power BI Desktop. As notas da v1.16.0 estão escritas.
+- **Por quê:** a `/mudar-powerbi` nunca foi vista no Power BI Desktop, e o roteiro não a testava. É a última prova que só dá para fazer com o Power BI Desktop.
 - **Onde:** `specs/harness/ROTEIRO_TRABALHO.md`, `docs/VERSOES.md`.
 - **Conferência:** os comandos da parte 3B rodaram numa cópia do projeto fictício: propor, conferir, aplicar e desfazer, com o projeto igual no fim.
 - **Não verificado:** a parte 3B não rodou no Windows, no Power BI Desktop nem no Copilot; a tag e a release dependem do sim do dono.
@@ -434,12 +443,12 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - **login:** uma conexão de serviço por ambiente, sem token nem senha. O login direto do pipeline foi descartado no Azure, porque a identidade dele não distingue ramo nem ambiente;
   - **bundle modelo:** três ambientes, sem endereço fixo, rodando como service principal, com um job de conferência depois do deploy;
   - **travas:** `conferir.py`, com as regras D01 a D11, roda no primeiro estágio;
-  - **roteiro do trabalho:** uma pergunta a mais, sobre ambientes e quem aprova.
+  - **roteiro do teste externo:** uma pergunta a mais, sobre ambientes e quem aprova.
 - **Por quê:** o dono pediu a esteira no Azure DevOps, e o projeto só tinha CI no GitHub e o ambiente `dev`.
 - **Onde:** `devops/azure_devops/`, o CI e `specs/harness/ROTEIRO_TRABALHO.md`.
 - **Conferência:** `conferir.py testar` 27/27, com 21 travas tiradas uma a uma; `databricks bundle validate --strict` do modelo ok em dev, hml e prd, sem deploy (em hml e prd, com o executor trocado pelo usuário que validou, como na esteira, onde os dois são a mesma identidade).
 - **Não verificado:** nada rodou num Azure DevOps: conexão, aprovação, controle de ramo com tag, deploy, job e volta à versão anterior.
-- **Docs atualizadas:** README · Situação · onde está · 09 · 11 · roteiro do trabalho · versões (v1.15.0)
+- **Docs atualizadas:** README · Situação · onde está · 09 · 11 · roteiro do teste externo · versões (v1.15.0)
 
 ### Revisão independente das apresentações HTML na v1.14.1
 
@@ -479,12 +488,12 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Não verificado:** com dado real; o PDF impresso; não há botão no estúdio nem saída em `.pptx`.
 - **Docs atualizadas:** README dos painéis · skill `painel-html` · onde está · gerados · 09 · Situação
 
-### v1.13.0: a versão para o teste no trabalho
+### v1.13.0: a versão para o teste externo
 - **O que mudou:** as notas da v1.13.0, com o que entrou desde 19/12 e as limitações.
-- **Por quê:** o dono pediu uma versão fechada para o teste final no trabalho.
+- **Por quê:** o dono pediu uma versão fechada para o teste final em outro ambiente.
 - **Onde:** `docs/VERSOES.md` e a Situação.
 - **Conferência:** `noturno.py checar`, `validar_docs.py` e `apelidos.py verificar` sem falha; `paineis.py api` com 0 erros e 0 avisos.
-- **Não verificado:** o commit do último deploy de cada bundle; o teste no trabalho, que ainda vai acontecer.
+- **Não verificado:** o commit do último deploy de cada bundle; o teste externo, que ainda vai acontecer.
 - **Docs atualizadas:** versões · Situação
 
 ## 20/12/2026
@@ -502,7 +511,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ### Reavaliação independente do aceite após a v1.12.0
 
-- **O que mudou e por quê.** A revisão de `58e496e` confere o fluxo de adoção no trabalho e repete as contraprovas da fábrica e do E9.
+- **O que mudou e por quê.** A revisão de `58e496e` confere o fluxo de adoção em outro ambiente e repete as contraprovas da fábrica e do E9.
 - **Onde.** [rodada de 20/12](../analise_independente/rodada_2026-12-20/README.md) e [verificações reproduzíveis](../analise_independente/rodada_2026-12-20/VERIFICACAO.md).
 - **Conferência.** A fábrica passou 46 casos, o E9 28, a integração 15 e a migração do Power BI 320. O manifesto manteve 15 arquivos e 124 desfechos esperados. As correções de 14/12 passaram. As novas contraprovas observaram PASS antigo associado à tarefa após mudança do comando e duas reprovações aceitas para uma linha avaliada. Inventário regenerado.
 - **Não verificado:** o primeiro piloto em base real, a paridade com Power BI real e os dois controles após correção.
@@ -531,7 +540,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Não verificado:** por que o navegador não abriu na máquina do dono; o login com uma conta real.
 - **Docs atualizadas:** manual do estúdio
 
-### Roteiro do teste no trabalho, e dois consertos que ele pediu (L166)
+### Roteiro do teste externo, e dois consertos que ele pediu (L166)
 - **O que mudou:**
   - **roteiro** de uma ida só, numa máquina com Windows: o que perguntar antes, a instalação, as provas e as travas do Copilot no VS Code, o Power BI com números de verdade,
     uma base real até o plano e o que trazer de volta. Nada é criado no Databricks;
@@ -632,7 +641,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   saíram com 0. A primeira tentativa falhou: o `actionlint-py` baixa um programa durante a instalação; só o CI o usa, e ele saiu da lista.
   O primeiro envio reprovou no CI: a linha nova do 09 não estava no mapa de funcionalidades. Corrigido, e os 60 comandos do CI passaram na máquina antes do segundo.
 - **Não verificado:** o `bootstrap.py` no Windows, no Linux e numa rede que bloqueia o PyPI; a instalação das ferramentas (aqui já estavam todas); um
-  `.zip` real do trabalho, com `.pbix` grande; `.7z` e `.rar`, que só são avisados.
+  `.zip` real, com `.pbix` grande; `.7z` e `.rar`, que só são avisados.
 - **Docs atualizadas:** README · AGENTS · README, guia de teste e skill da migração · manual do estúdio · 09 · 11 · Situação
 
 ### A skill principal não carregava no Copilot (L161), e a primeira prova no Copilot CLI
@@ -660,7 +669,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 ### Spec do harness: as 7 fases, com autonomia, paradas e CI
 - **O que mudou:** o plano da análise de 17 repositórios virou um spec com 22 tarefas. Cada fase diz o que o agente faz sozinho, onde para no
   dono, como se prova e o que entra no CI. O agente tenta até 3 rodadas e então para. Nenhuma fase foi implementada.
-- **Por quê:** pedido do dono: preparar o harness antes de criar o framework numa base do trabalho.
+- **Por quê:** pedido do dono: preparar o harness antes de aplicar o framework numa base nova.
 - **Onde:** `specs/harness/` (`SPEC.md`, `TAREFAS.md` e `DECISOES.md`), com link na `ANALISE_2.md` e na Situação.
 - **Conferência:** `fabrica.py status --pasta specs/harness` lê as 22 tarefas e dá `ESPERA_DONO` na T0.1 (G20), sem mudar o script;
   `fabrica.py testar`, `noturno.py testar`, `validar_docs.py` e `apelidos.py verificar` sem falha.
@@ -672,7 +681,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **O que mudou:** documento novo com o veredito de cada um dos 17 repositórios, o cruzamento com os objetivos do dono (observabilidade,
   monitoramento, depuração, determinismo e apresentação final) e um plano de 7 itens. Nenhum é para instalar: 7 rendem ideias. Nada foi
   implementado.
-- **Por quê:** pedido do dono, que vai usar o Copilot no VS Code no trabalho. A maior lacuna é não haver rastro do que o agente faz.
+- **Por quê:** pedido do dono. A maior lacuna é não haver rastro do que o agente faz.
 - **Onde:** `referencias/fabrica_agentica/ANALISE_2.md`, com link na `ANALISE.md` e na Situação.
 - **Conferência:** 17 clones rasos lidos, com commit e licença anotados; 9 deles sem commit desde 15/12; as regras de hook, rastro e
   configuração da empresa lidas na documentação do VS Code e do GitHub; `AGENTS.md` com 42.672 bytes, acima dos 32 KiB que o
@@ -741,13 +750,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   abre pelo disco, numa pasta temporária que é apagada no fim, e só se houver espaço. Se o modelo não abrir, as páginas e os visuais
   são lidos mesmo assim, e o aviso, no comando e na tela, diz o motivo e pede o `.pbit`. Com `--modelo`, o modelo de dentro do `.pbix`
   nem é aberto. A linha de base feita sem o modelo é refeita quando ele chega, sem acusar mudança.
-- **Por quê:** um `.pbix` real de 2,9 GB foi recusado no teste do dono no trabalho.
+- **Por quê:** um `.pbix` grande, acima de 2 GB, era recusado.
 - **Onde:** `powerbi_migracao/leitor.py`, `migrar.py`, `assessment.py`, `testes.py`, `paineis_html/estudio_powerbi.py` e `governanca/mutantes.py`.
 - **Conferência:** um `.pbix` fictício de 2.916.966.353 bytes, com o modelo compactado no formato do Power BI (XPress9) e 5,8 GB
   descompactado, lido pela `pbixray` de verdade em 12 s, sem sobra no disco. O mesmo arquivo com pouco espaço e com o modelo corrompido
   entregou os visuais e o aviso. Num arquivo de 0,7 GB, o pico de memória caiu de 1.184 MB para 121 MB. `migrar.py testar`
   222/222 ao final, `estudio.py testar` 282/282, 6 mutantes novos, todos pegos.
-- **Não verificado:** o `.pbix` real de 2,9 GB do trabalho; a limpeza do temporário no Windows; um modelo real com muitas tabelas
+- **Não verificado:** um `.pbix` real grande; a limpeza do temporário no Windows; um modelo real com muitas tabelas
 - **Docs atualizadas:** README e guia de teste da migração · manual do estúdio · skill · 09 · funcionalidades
 
 ## 18/12/2026
@@ -1151,7 +1160,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - matriz de prós e contras com cinco opções, incluídas o `/importBI` oficial e manter o Power BI, e uma recomendação;
   - o que não traduz com certeza vira pendência; a resposta do agente entra marcada para conferência;
   - três portas: a skill `/migrar-powerbi`, o comando e uma caixa na tela do estúdio. Há um guia de teste para outra empresa.
-- **Por quê:** pedido do dono, que vai testar no trabalho.
+- **Por quê:** pedido do dono, para testar com outros relatórios.
 - **Onde:** `powerbi_migracao/` (novo), `.agents/skills/migrar-powerbi/` e as cópias, `paineis_html/estudio_powerbi.py`
   (novo), `paineis_html/estudio.py` e `estudio/tela.html`.
 - **Conferência:**

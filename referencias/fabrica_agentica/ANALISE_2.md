@@ -61,7 +61,7 @@ Apache-2.0; os demais são MIT, com o aviso mantido se algum trecho for copiado.
 | **Desempenho agêntico** | 4 skills curtas, `NEXT=` único, módulos | medir antes de mexer; `AGENTS.md` pesado (cerca de 10 mil tokens, estimados, por sessão) | encurtar o `AGENTS.md` e comparar o rastro antes e depois |
 | **Depuração e rastreio** | `licoes.py buscar` (P55), runbooks | ligar a falha ao passo em que ela nasceu | rastro + hook que chama a busca depois de uma falha; no VS Code, os Agent Debug Logs [V2] |
 | **Mais determinismo** | geradores, portões, 230 mutantes, testes sem rede | a regra só age no CI ou se o modelo lembrar | hooks que barram na hora; `UNPROVEN` no lugar de "feito" |
-| **Apresentação final** | 4 apresentações no Claude, por público | uma versão única, atual e que abra no trabalho sem o Claude | um arquivo `.pptx` ou HTML, com a fonte de cada número e roteiro da demonstração |
+| **Apresentação final** | 4 apresentações no Claude, por público | uma versão única, atual e que abra em qualquer máquina sem o Claude | um arquivo `.pptx` ou HTML, com a fonte de cada número e roteiro da demonstração |
 
 ### Determinístico ou agêntico, em cada camada
 
@@ -105,14 +105,14 @@ Se a apresentação já tiver data, o item 7 passa para logo depois do item 1.
 **Cuidados nos hooks (item 3):**
 - se o script dá erro, o Copilot nega a ação; se ele **estoura o tempo, a ação passa** [G1]. Por isso o hook soma ao CI, não o
   substitui, e precisa ser rápido;
-- os scripts precisam de versão para Windows, porque não sabemos o sistema do trabalho;
+- os scripts precisam de versão para Windows, porque o sistema da outra máquina pode ser outro;
 - o bloqueio no fim da sessão tem limite de tentativas; sem isso, vira laço.
 
 ## 5. O que esta análise corrige na de 15/12
 
 | A parte 1 dizia | Agora |
 |---|---|
-| Um verificador de outra família: Copilot constrói, Codex confere | no trabalho, pode não existir: com configuração gerenciada pela empresa, o VS Code desliga Claude e Codex, salvo permissão [V3]. O substituto é um agente verificador no próprio Copilot, só de leitura e com outro modelo [V4] |
+| Um verificador de outra família: Copilot constrói, Codex confere | pode não existir: com configuração gerenciada pela empresa, o VS Code desliga Claude e Codex, salvo permissão [V3]. O substituto é um agente verificador no próprio Copilot, só de leitura e com outro modelo [V4] |
 | agentdash para observar a frota | não lê o chat do VS Code; o rastro nativo é melhor |
 | Piloto do whyloom para o grafo | se houver piloto de grafo, é o graphify, que lê SQL e YAML; medir contra a busca comum |
 | Dúvida sobre a skill aparecer duas vezes no Copilot | a documentação do CLI diz que, com nomes iguais, vale a primeira pasta [G2]; falta ver na tela do VS Code |
@@ -129,7 +129,7 @@ Se a apresentação já tiver data, o item 7 passa para logo depois do item 1.
 - rea, ECC, gsd-core, gsd-pi e graphify são grandes: foram lidos por README, documentos e arquivos principais, não linha a linha.
 - Rastro, hooks, agentes e skills do Copilot vêm da documentação, não de teste. As opções de rastro do Agent Host são
   experimentais e podem mudar de nome.
-- Não sabemos a versão do VS Code, o sistema nem a política do trabalho do dono.
+- Não sabemos a versão do VS Code, o sistema nem a política do ambiente de destino.
 - O MLflow com rastros no Unity Catalog não foi testado no Free Edition. A página de limites não o cita entre os bloqueios, o que não prova que funciona.
 - O corte do `AGENTS.md` no Codex vem da documentação e do tamanho do arquivo; não foi visto numa sessão. Não achamos limite
   equivalente publicado para o Copilot.

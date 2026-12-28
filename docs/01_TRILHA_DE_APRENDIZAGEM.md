@@ -1082,7 +1082,7 @@ uma pasta, um warehouse e um Power BI reais; a exportação real do Performance 
 
 **Como conferir:** `python3 governanca/testes_sem_rede.py` e `python3 governanca/mutantes.py checar`, sem rede.
 
-**Resultado:** as travas barraram ações proibidas no Copilot CLI, no Mac. **Não verificado:** o Copilot no VS Code e a máquina da empresa.
+**Resultado:** as travas barraram ações proibidas no Copilot CLI, no Mac. **Não verificado:** o Copilot no VS Code e a máquina de destino.
 
 **O que aprendemos:**
 - Barrado num comando, o agente procura outro com o mesmo efeito (L163). A trava cobre o efeito, não só o nome do comando.

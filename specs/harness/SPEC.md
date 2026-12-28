@@ -6,7 +6,7 @@
 ## 1. Para que serve
 
 O harness é o que envolve o modelo: instruções, hooks, rastro, provas e avaliação. Ele prepara o terreno **antes** de o framework ser
-criado numa base do trabalho, com o Copilot no VS Code. A base em si continua no [spec da base bruta](../aplicar-base-bruta/SPEC.md).
+aplicado numa base nova, com o Copilot no VS Code. A base em si continua no [spec da base bruta](../aplicar-base-bruta/SPEC.md).
 
 A regra de todas as fases: **o modelo propõe, o código decide, a pessoa aprova o que é irreversível.**
 

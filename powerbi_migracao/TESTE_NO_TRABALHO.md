@@ -1,6 +1,6 @@
-# Guia de teste no trabalho
+# Guia de teste externo
 
-Vai testar também o Copilot e uma base real na mesma ida? Comece pelo [roteiro do teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que aponta para cá.
+Vai testar também o Copilot e uma base real na mesma ida? Comece pelo [roteiro do teste externo](../specs/harness/ROTEIRO_TRABALHO.md), que aponta para cá.
 
 Para testar com um relatório real. A análise não usa o Databricks; só o passo 4 gasta warehouse.
 
