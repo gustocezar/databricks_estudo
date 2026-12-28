@@ -1,6 +1,6 @@
 # Playbook · domínio de dados com qualidade, governança e IA no Databricks
 
-> Documento incremental. Última atualização: **16/12/2026**. Cada módulo tem um **critério de saída** verificável;
+> Documento incremental. Última atualização: **27/12/2026**. Cada módulo tem um **critério de saída** verificável;
 > quando o projeto mudar, atualize o módulo afetado e registre no [CHANGELOG](CHANGELOG.md).
 
 Este playbook transforma o que foi feito no pos_venda num **framework reaproveitável**. Ele serve para duas coisas:

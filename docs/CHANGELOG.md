@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 28/12/2026
+
+### Situação em dia com as apresentações novas, o CI e as duas noites do loop
+- **O que mudou:** o README, a situação e o quadro testado × falta testar citam as duas apresentações de 27/12 e a cópia delas. A situação registra que o loop noturno não fez nenhum item em 27/12 e 28/12, com a causa. As datas de última atualização da trilha, do playbook, do framework e do manual do cliente passam a dizer 27/12, o dia em que o texto mudou.
+- **Por quê:** o dono pediu para atualizar o que fosse necessário; o texto tinha mudado em 27/12 e as datas não.
+- **Onde:** `README.md` e `docs/`.
+- **Alcance:** só texto. Nenhum código, gate ou objeto do workspace mudou.
+- **Conferência:** 70 de 70 testes sem rede; `validar_docs.py`, `gerados.py checar` e `apelidos.py verificar` sem falha; os slides da apresentação executiva no Git conferidos um a um com os do Claude, iguais. O "Windows, até o CI deste commit" das entradas da v1.18.2 à v1.19.1 está resolvido: o CI passou no Windows nesses commits.
+- **Não verificado:** o relatório da noite de 28/12 ficou fora do repositório, porque a checagem dela não terminou; as rotinas de domingo de 27/12 continuam sem rodar.
+- **Docs atualizadas:** README · situação · 09 · datas da trilha, do playbook, do framework e do manual do cliente · inventário
+
 ## 27/12/2026
 
 ### Duas apresentações novas, com cópia no Git

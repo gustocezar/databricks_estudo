@@ -3,7 +3,7 @@
 > **Para quem:** a área dona do dado, o financeiro do pós-venda de seguro de vida. Vale para analistas, gestores e
 > diretoria. No [contrato de dados](../contratos/README.md), o dono é a equipe `financeiro_pos_venda`.
 >
-> **Última atualização:** 16/12/2026.
+> **Última atualização:** 27/12/2026.
 >
 > **Dados:** 100% sintéticos. Nenhum cliente é real.
 >

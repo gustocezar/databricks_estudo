@@ -1,6 +1,6 @@
 # Trilha de aprendizagem · pos_venda
 
-> Documento incremental. Cada fase nova entra no fim, com a mesma estrutura. Última atualização: **16/12/2026**.
+> Documento incremental. Cada fase nova entra no fim, com a mesma estrutura. Última atualização: **27/12/2026**.
 > Mudanças pontuais vão para o [CHANGELOG](CHANGELOG.md); regras gerais que surgirem viram itens nas
 > [lições aprendidas](03_LICOES_APRENDIDAS.md) e passos no [playbook](02_PLAYBOOK.md).
 

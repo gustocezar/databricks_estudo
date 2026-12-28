@@ -1,6 +1,6 @@
 # Framework · práticas aplicadas no pos_venda, de onde vieram e por quê
 
-> Documento incremental. Última atualização: **07/12/2026**. Cada prática tem um código (`P##`) que não muda.
+> Documento incremental. Última atualização: **27/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
 Este framework reúne as **55 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 40 da
