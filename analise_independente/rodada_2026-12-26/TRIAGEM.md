@@ -42,3 +42,11 @@ ligações (D-107), e o que tinha ficado para depois entrou na v1.19.0.
 | — | Opção antes do subcomando (`migrar.py --perfil p consultar x`) passa sem pergunta | procede, prioridade 3 | corrigido: a trava lê as opções, com ou sem valor, e o comando quebrado em linhas |
 | D1 | Nenhuma tarefa do modelo chega a `PASS` | procede | corrigido onde a prova cabe sem rede: T8.1, T8.4, T9.1 e, com a pasta preenchida, T9.2. As outras dependem do Databricks ou da pessoa e seguem `UNPROVEN` |
 | D4 | O relatório migrado não vira apresentação, e a fábrica não chega aos painéis | procede | corrigido: `migrar.py apresentar`, e as tarefas T6.3 e T9.2 citam o painel HTML, a migração e a apresentação |
+
+## Reavaliação da v1.19.0
+
+A [terceira reavaliação](REAVALIACAO_3.md), no commit `07aebda`, confirmou as três correções e não achou bloqueio.
+
+| # | Achado | Conclusão | Situação |
+|---|---|---|---|
+| — | Filtro salvo no Power BI: o slide mostra o total, e quatro dos seis modelos não avisavam. Não está no relatório; apareceu aqui, ao conferi-lo | prioridade 2: o número está certo, mas não bate com a tela do Power BI, sem explicação | corrigido na v1.19.1 |

@@ -190,7 +190,7 @@ CSS = """
 .k b{display:block;font-size:38px;line-height:1.25;white-space:nowrap}.k div{font-size:19px}.num{font:700 120px/1.05 %(titulo)s,system-ui,sans-serif}
 table{border-collapse:collapse;width:100%%;font-size:19px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,%(texto)s 14%%,transparent)}.n{text-align:right;white-space:nowrap}
 .g table{font-size:inherit}li{margin:18px 0}.corpo li,.corpo>p{font-size:26px}.corpo>p.p{font-size:16px}pre{font-size:13px;line-height:1.4;white-space:pre-wrap;background:%(fundo)s;padding:14px;border-radius:8px;margin:0;overflow:hidden}
-.pe{position:absolute;left:60px;right:60px;bottom:20px;display:flex;justify-content:space-between;font-size:13px}.fic{background:%(texto)s;color:%(cartao)s;border-radius:4px;padding:1px 7px;font-weight:600}
+.pe{position:absolute;left:60px;right:60px;bottom:20px;display:flex;justify-content:space-between;gap:24px;font-size:13px}.pe>span:last-child{white-space:nowrap}.fic{background:%(texto)s;color:%(cartao)s;border-radius:4px;padding:1px 7px;font-weight:600}
 blockquote{margin:0;padding-left:20px;border-left:5px solid %(cor)s;font-size:26px}.pm{--pm-texto:%(texto)s;--pm-cartao:%(cartao)s}
 @page{size:1280px 720px;margin:0}@media print{html,body{overflow:visible;height:auto;background:none}.s{display:flex;position:relative;left:0;top:0;margin:0;transform:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 """
@@ -362,7 +362,8 @@ def calculo(b):
 def fontes(b):
     ds = b.dados["datasets"]
     paginado(b, "De onde vem cada número", list(b.spec["datasets"].items()),
-             lambda xs: tab(["Consulta", "Fonte", "Executada em", "Linhas", "Hash"], [[n, d["fonte"], ds[n].get("executado_em", "—")[:16].replace("T", " "), len(ds[n]["linhas"]), ds[n].get("hash", "—")] for n, d in xs], (3,)))
+             lambda xs: tab(["Consulta", "Fonte", "Executada em", "Linhas", "Hash"], [[n, d["fonte"], ds[n].get("executado_em", "—")[:16].replace("T", " "), len(ds[n]["linhas"]), ds[n].get("hash", "—")] for n, d in xs], (3,)),
+             por=5 if b.spec.get("sem_fichas") else 9)      # a fonte do relatório migrado ocupa até três linhas
 
 
 def destaque_risco(b, inds):

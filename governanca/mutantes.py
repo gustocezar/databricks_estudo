@@ -430,6 +430,8 @@ PORTOES = {
         ("cada-um-a-sua-parte", '    if plano.get("por_pessoa"):', "    if False:", "quem recebe não sabe que vê o dado de todos"),
         ("dois-lados", "                if ditos.get(c, s) != s:", "                if False:", "subir e descer ao mesmo tempo"),
         ("em-branco", "EM_BRANCO if x is None and i in cortes else x", "x", "o item sem nome sai como None"),
+        ("filtro-calado", "    origem += recorte(plano, lidos)\n", "", "o slide não bate com o Power BI e ninguém sabe por quê"),
+        ("filtro-pessoal", "[(Q._escolha_magra(e), e) for", "[(e, e) for", "o CPF do filtro salvo vai ao rodapé"),
         ("repetido", "            if igual in vistos:", "            if False:", "o mesmo cartão sai várias vezes"),
     ]),
     "apresentacao_migrada": ("paineis_html/apresentacao.py", [

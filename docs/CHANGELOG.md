@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 27/12/2026
 
+### O slide do relatório migrado diz o período e o filtro que o Power BI tinha salvo
+- **O que mudou:** o rodapé de todo slide de um relatório migrado diz o período usado, que não há filtro de tela e qual filtro o Power BI aplica ao abrir; se o filtro é um dado pessoal, sai só o nome do campo. A fonte de cada consulta mostra até três tabelas e o período, e a lista de fontes se divide para caber no slide. A numeração da página não quebra mais em duas linhas. As notas da v1.19.1 estão escritas.
+- **Por quê:** com um filtro salvo, o HTML abre num número e o slide mostra o total; quatro dos seis modelos não avisavam. A terceira reavaliação independente aprovou a v1.19.0 sem citar o caso; ele apareceu aqui, ao conferir o relatório dela. A lista de fontes que transbordava já vinha da v1.19.0 e apareceu ao olhar os slides na tela.
+- **Onde:** `powerbi_migracao/ponte.py`, `paineis_html/apresentacao.py`, `governanca/mutantes.py`, exemplo de apresentações e `analise_independente/rodada_2026-12-26/`.
+- **Conferência:** `ponte.py testar` 31/31; 70 de 70 testes sem rede; 647 de 647 mutantes pegos; quatro modelos (técnica, mista, acompanhamento e alerta) medidos no navegador, 105 slides, nenhum transborda.
+- **Não verificado:** relatório real com filtro salvo; os modelos executiva e conquista não foram medidos, mas usam os mesmos slides; Windows, até o CI deste commit.
+- **Docs atualizadas:** versões · README · situação · 09 · guia da migração · triagem · inventário
+
 ### O relatório migrado vira apresentação, e a fábrica chega aos painéis
 - **O que mudou:** `migrar.py apresentar` leva os números de um relatório migrado do Power BI ao gerador de apresentações, sem consulta nova. As tarefas T6.3 e T9.2 do modelo de base bruta citam o painel HTML, o relatório migrado e a apresentação; T8.1, T8.4, T9.1 e T9.2 têm comando que `fabrica.py evidencia` roda. A trava do Copilot lê o subcomando também depois de opções (`migrar.py --perfil p consultar x`) e em comando quebrado em linhas. As notas da v1.19.0 estão escritas.
 - **Por quê:** o dono pediu para adiantar as ligações (D-107, que troca a D-106); a segunda reavaliação independente achou a brecha das opções.

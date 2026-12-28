@@ -23,9 +23,32 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.19.1 · 27/12/2026 · o slide diz com que filtro o número foi calculado
+
+Correção sobre a v1.19.0. É a versão do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+
+### O que foi corrigido
+
+- **Filtro e período:** o slide de um relatório migrado mostra o total, sem filtro de tela. Se o Power BI foi salvo com um filtro, a tela dele abre em outro número. O rodapé de
+  cada slide agora diz isso, com o filtro salvo e o período usado.
+- **Lista de fontes:** com muitas tabelas, ela passava do tamanho do slide. Agora se divide.
+
+### O que mudou no workspace
+
+- Nada.
+
+### Como foi conferida
+
+- Sem rede, em 27/12: 70 de 70 testes e 647 de 647 mutantes pegos, no Mac; 105 slides de quatro modelos medidos no navegador.
+- A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
+
+### Limitações conhecidas
+
+- Continuam valendo as da v1.19.0.
+
 ## v1.19.0 · 27/12/2026 · do relatório migrado à apresentação
 
-Versão menor sobre a v1.18.2, pedida pelo dono antes do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+Versão menor sobre a v1.18.2, pedida pelo dono antes do [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). A v1.19.1 tomou o lugar dela no teste.
 
 ### O que entra
 

@@ -6,7 +6,7 @@
 Grava <apelido>/apresentacao/ (painel.yml e dados.json); daí em diante, `apresentacao.py sugerir|gerar|conferir` nessa pasta.
 
 O que a ponte garante:
-- vale o relatório sem filtro de tela; homologação reprovada não vira apresentação, e sem homologação o rodapé de cada slide diz isso;
+- vale o relatório sem filtro de tela, e o rodapé de cada slide diz isso, com o período e o filtro que o Power BI tinha salvo; homologação reprovada não vira apresentação, e sem homologação o rodapé de cada slide diz isso;
 - as fichas de indicador deste projeto não entram: o indicador de mesmo nome noutra empresa pode ter outra conta. A definição é a do Power BI;
 - quem diz se é bom subir ou descer é a pessoa (--subir e --descer, pelo nome do indicador); sem isso, não há conquista nem alerta;
 - mês, ano ou dia em andamento aparece no gráfico e fica fora da comparação;
@@ -26,8 +26,10 @@ AQUI = pathlib.Path(__file__).resolve().parent
 for p in (AQUI, AQUI.parent / "governanca", AQUI.parent / "paineis_html"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
+import dax  # noqa: E402
 import homologar as H  # noqa: E402
 import migrar as M  # noqa: E402
+import desenho as Q  # noqa: E402
 import painel_html as P  # noqa: E402
 
 PASTA = "apresentacao"
@@ -139,10 +141,27 @@ def situacao(pasta: pathlib.Path, ficticio: bool) -> str:
     return "Relatório migrado do Power BI · " + {H.HOMOLOGADO: "números homologados", H.RESSALVAS: "números homologados com ressalvas"}.get(p, "NÚMEROS AINDA NÃO HOMOLOGADOS")
 
 
+def fonte(plano: dict, n: str) -> str:
+    """As tabelas do Power BI, até três pelo nome (a lista inteira não cabe no slide), e o período da consulta."""
+    ts = plano["datasets"][n].get("tabelas") or ["modelo"]
+    es = [e for p in plano["datasets"][n].get("periodos", []) if (e := (plano.get("escolhas") or {}).get(p)) and (e.get("de") or e.get("ate"))]
+    return "Power BI: " + ", ".join(ts[:3]) + (f" e mais {len(ts) - 3}" if len(ts) > 3 else "") + "".join(f" · {e['rotulo']}: {Q.periodo_texto(e)}" for e in es)
+
+
+def recorte(plano: dict, datasets: set) -> str:
+    """O que muda o número frente à tela do Power BI: o período usado e o filtro salvo, que o relatório aplica ao abrir e o slide não."""
+    usadas = {p for n in datasets for p in [*plano["datasets"][n].get("periodos", []), *plano["datasets"][n].get("filtros", [])]}
+    es = [(Q._escolha_magra(e), e) for k, e in (plano.get("escolhas") or {}).items() if k in usadas]
+    periodos = [f"{e['rotulo']}: {Q.periodo_texto(e)}" for e, _ in es if e["periodo"] and (e.get("de") or e.get("ate"))]
+    salvos = [e["rotulo"] + (f" = {e['padrao']}" if e["padrao"] != dax.TODOS else " filtrado") for e, cheia in es      # o valor de um filtro de CPF não sai
+              if not e["periodo"] and cheia.get("padrao", dax.TODOS) != dax.TODOS]
+    return "".join(f" · {x}" for x in periodos) + " · sem filtro de tela" + (f" (o Power BI abre com {', '.join(salvos)})" if salvos else "")
+
+
 def montar(inv: dict, plano: dict, dados: dict, origem: str, subir=None, descer=None, antes=None) -> tuple[dict, dict, list[str]]:
     """(painel.yml, dados.json, o que ficou de fora e por quê)."""
     hoje, fora, paginas, ds_spec, ds_dados, abertos, so_tabela, medidas = quando(dados["gerado_em"]), [], [], {}, {}, {}, [], {}
-    vistos = set()          # o mesmo cartão ou gráfico em várias páginas do relatório vira um slide só
+    lidos, vistos = set(), set()          # o mesmo cartão ou gráfico em várias páginas do relatório vira um slide só
     for pg in plano["paginas"]:
         ws = []
         for v in pg["visuais"]:
@@ -181,13 +200,14 @@ def montar(inv: dict, plano: dict, dados: dict, origem: str, subir=None, descer=
             cortes = [usadas.index(c["nome"]) for c in v["colunas"] if c["papel"] != "valor" and c["nome"] in usadas and c["nome"] not in datas]
             ls = [[EM_BRANCO if x is None and i in cortes else x for i, x in enumerate(l)] for l in ls]      # o mesmo rótulo do HTML
             d = {"colunas": usadas, "linhas": ls, "hash": P.hash_linhas(ls), "executado_em": dados["gerado_em"]}
-            s = {"fonte": "Power BI: " + ", ".join(plano["datasets"][n].get("tabelas") or ["modelo"]), "sql": plano["datasets"][n].get("sql_html") or plano["datasets"][n]["sql"]}
+            s = {"fonte": fonte(plano, n), "sql": plano["datasets"][n].get("sql_html") or plano["datasets"][n]["sql"]}
             erros = [a for a in P.checar({"titulo": "x", "sem_fichas": True, "datasets": {chave: s}, "paginas": [{"nome": pg["titulo"], "widgets": [w]}]}, {"datasets": {chave: d}}, {}) if a["nivel"] == "erro"]
             if erros:
                 fora.append(f"{onde}: {erros[0]['texto']}" + (f" ({erros[0]['detalhe']})" if erros[0]["detalhe"] else ""))
                 continue
             ds_spec[chave], ds_dados[chave] = s, d
             vistos.add(igual)
+            lidos.add(n)
             ws.append(w)
             if len(datas) == 1:
                 x = [l[k] for l in ls]
@@ -211,6 +231,7 @@ def montar(inv: dict, plano: dict, dados: dict, origem: str, subir=None, descer=
         raise ValueError("nenhum visual deste relatório serve para uma apresentação" + "".join(f"\n- {x}" for x in fora))
     spec = {"titulo": plano["nome"], "descricao": "Os números do relatório, sem filtro de tela", "sem_fichas": True, "cores": plano["cores"], "datasets": ds_spec, "paginas": paginas,
             "direcoes": direcoes(todos, subir, descer, antes or {}), "em_andamento": abertos, "so_tabela": so_tabela, "calculos": list(medidas.values())}
+    origem += recorte(plano, lidos)
     if plano.get("por_pessoa"):
         origem += " · no Power BI, cada pessoa via só a sua parte; aqui, quem abre vê tudo"
     return spec, {"gerado_em": dados["gerado_em"], "origem": origem, "ficticio": bool(dados.get("ficticio")), "datasets": ds_dados}, fora
@@ -290,6 +311,21 @@ def testar() -> list[str]:
     ok("ano, mês e dia em andamento; período fechado não", [em_andamento(x, dt.date(2026, 12, 26)) for x in (["2025-01-01", "2026-01-01"], ["2026-11-01", "2026-12-01"], ["2026-12-25", "2026-12-26"], ["2026-10-01", "2026-11-01"])]
        == ["2026-01-01", "2026-12-01", "2026-12-26", None])
     ok("moeda estrangeira vai no nome, e não como R$", formato(col("x", "valor", {**R, "pre": "US$ "})) == "numero" and rotulo(col("x", "valor", {**R, "pre": "US$ "})) == "X (US$)" and formato(col("x", "valor", Q0)) == "quantidade")
+    salvo = copy.deepcopy(plano)
+    salvo["escolhas"] = {"uf": {"rotulo": "UF", "periodo": False, "padrao": "SP", "campos": ["uf"]}, "doc": {"rotulo": "Titular", "periodo": False, "padrao": "111.222.333-44", "campos": ["cpf"]},
+                         "dt": {"rotulo": "Data", "periodo": True, "padrao": "Todos", "de": "2026-01-01", "ate": "2026-12-31"}, "x": {"rotulo": "Fora", "periodo": False, "padrao": "Y"}}
+    salvo["datasets"]["b"].update(filtros=["uf", "doc"], periodos=["dt"])
+    sf, df, _ = montar(inv, salvo, dados, "o", descer="Saldo em aberto")
+    ok("todo slide diz o período e o filtro que o Power BI tinha salvo", all((h := A.montar(sf, df, x)).count("Data: 01/01/2026 a 31/12/2026 · sem filtro de tela (o Power BI abre com UF = SP, Titular filtrado)") >= h.count('<section class="s')
+       for x in A.MODELOS if x != "conquista"))
+    ok("a fonte diz o período da consulta e não lista tabelas sem fim", sf["datasets"]["b"]["fonte"] == "Power BI: V · Data: 01/01/2026 a 31/12/2026"
+       and fonte({"datasets": {"a": {"tabelas": list("ABCDE")}}}, "a") == "Power BI: A, B, C e mais 2")
+    cheio = {**sf, "datasets": {f"d{x}": sf["datasets"]["b"] for x in range(12)}}, {**df, "datasets": {f"d{x}": df["datasets"]["b"] for x in range(12)}}
+    bar = A.Baralho(*cheio)
+    A.fontes(bar)
+    ok("a lista de fontes se divide para caber no slide", len(bar.slides) == 3)
+    ok("o valor de um filtro salvo de CPF não sai, nem filtro que nenhum número usa", "111.222" not in json.dumps([sf, df]) and "Fora" not in df["origem"])
+    ok("sem filtro salvo, o rodapé diz só que não há filtro", d["origem"] == "o · sem filtro de tela")
     muitos = copy.deepcopy((plano, dados))
     muitos[0]["paginas"][0]["visuais"] = [vis("t", "tabela", "c", col("mes", "linha", {"t": "data"}), col("loja", "linha"), sal)]
     muitos[1]["datasets"]["c"] = {"filtros": [], "colunas": ["mes", "loja", "saldo_em_aberto"], "linhas": [[m, f"L{x}", 1.0 + x] for m in meses for x in range(20)]}
