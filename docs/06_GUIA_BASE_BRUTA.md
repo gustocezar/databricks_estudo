@@ -416,6 +416,10 @@ validação. Numa base real, aplique máscaras ou ABAC **antes** de abrir a Geni
   há acesso para publicar. Confira cada medida também por corte, e não só no total (L153).
 - **Relatório do Power BI que já existe (opcional):** a [migração](../powerbi_migracao/README.md) lê o link ou o arquivo e o
   refaz em AI/BI, React ou HTML, com a linhagem e uma matriz para decidir. Está em teste, sem prova com relatório real.
+- **Relatório que continua no Power BI (opcional):** a [`/mudar-powerbi`](../powerbi_migracao/MUDAR.md) cria ou muda um indicador por código,
+  numa cópia, com a sua aprovação e com volta.
+- **Apresentação:** os números do painel HTML ou do relatório migrado viram slides por público, sem digitar de novo
+  ([como fazer](../paineis_html/README.md#apresentações-os-mesmos-números-por-público)). Conta na tarefa T9.2.
 
 **Reconferir depois de cada carga relevante.** Em 24/11, a reconferência no pos_venda achou uma diferença que só
 aparece com grupos que nascem no meio do mês (L86), e outra com chave órfã na Genie (L87). As duas foram corrigidas, e a

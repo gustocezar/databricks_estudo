@@ -29,6 +29,7 @@ flowchart TD
 
     C1 --> F
     C2 --> F
+    C2 -. "vira apresentação" .-> C4
     C3 --> F
     C4 --> F
     O -.-> C4
@@ -104,7 +105,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 |---|---|
 | [docs/README.md](docs/README.md) | mapa da documentação e situação de cada bloco |
 | [Fluxos](docs/12_FLUXOS.md) | os desenhos: o caminho do dado, da origem a quem usa, e os 7 passos para uma base nova |
-| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 37) |
+| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 40) |
 | [Playbook](docs/02_PLAYBOOK.md) | como recriar a estrutura ou aplicá-la a outra base |
 | [Lições aprendidas](docs/03_LICOES_APRENDIDAS.md) | armadilhas reais e a regra que ficou (`L##`) |
 | [Framework](docs/04_FRAMEWORK.md) | as 55 práticas aplicadas: de onde vieram, como aplicamos, por quê e quando reaplicar |

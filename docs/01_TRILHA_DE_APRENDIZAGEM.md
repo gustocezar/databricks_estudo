@@ -1063,3 +1063,74 @@ uma pasta, um warehouse e um Power BI reais; a exportação real do Performance 
 - Comparar 1 página de um lado com 4 do outro dava um ganho de tempo falso. Só entra o que foi medido nos dois lados.
 - O diagnóstico lê os números (dobro em todas as linhas, sinal trocado, fator de 100) e aponta a causa provável, não a
   prova: a decisão de aceitar continua com o dono.
+
+## Fase 38 · O harness: instruções curtas, travas e "feito" só com prova
+
+**Objetivo:** preparar o que envolve o modelo antes de levar o framework ao trabalho, onde quem conduz é o Copilot.
+
+**O que fizemos (19 a 26/12/2026):**
+- **Análise de 17 repositórios.** Nenhum foi instalado: entraram as ideias, escritas por nós, num
+  [spec de 8 fases](../specs/harness/SPEC.md) com autonomia, paradas do dono e o que vai para o CI.
+- **Instruções que o agente consegue ler.** O `AGENTS.md` ficou curto, com a segurança no começo, e o CI reprova se ele crescer demais.
+- **Travas no Copilot.** `governanca/guarda.py` nega a edição de arquivo gerado e pede o sim para commit, deploy e tudo o que gasta cota. Comando
+  novo num guia precisa estar classificado, ou o CI reprova.
+- **"Feito" só com prova.** `fabrica.py evidencia` roda a verificação da tarefa, e o código de saída decide: `PASS`, `FAIL` ou `UNPROVEN`.
+- **Histórico de erros (P55).** Procurar antes de consertar; erro que volta ganha teste ou portão.
+- **Windows.** O CI roda também numa máquina Windows, porque é lá que o teste vai acontecer.
+
+**Onde está:** [specs/harness/](../specs/harness/SPEC.md), `governanca/guarda.py`, `governanca/fabrica.py` e `governanca/licoes.py`.
+
+**Como conferir:** `python3 governanca/testes_sem_rede.py` e `python3 governanca/mutantes.py checar`, sem rede.
+
+**Resultado:** as travas barraram ações proibidas no Copilot CLI, no Mac. **Não verificado:** o Copilot no VS Code e a máquina da empresa.
+
+**O que aprendemos:**
+- Barrado num comando, o agente procura outro com o mesmo efeito (L163). A trava cobre o efeito, não só o nome do comando.
+- Trava e instrução se separam com o tempo: comando novo entrava na skill e ninguém o punha na trava. Hoje o CI compara as duas.
+
+## Fase 39 · Mudar o Power BI por código, e a migração que compara tudo
+
+**Objetivo:** criar ou mudar um indicador sem abrir o Power BI, com aprovação e volta, e fechar as brechas em que a migração aprovava o que ninguém tinha conferido.
+
+**O que fizemos (22 a 26/12/2026):**
+- **`/mudar-powerbi`.** Um pedido em arquivo vira proposta, a pessoa aprova com o nome, e o projeto muda por código. `desfazer` devolve ao que era.
+- **Do `.pbix` ou `.pbit` ao projeto.** `converter.py` monta o `.pbip` que se muda por código e diz o que ficou de fora.
+- **Regressão.** Com o mesmo dado fictício, compara os números de todos os relatórios da pasta antes e depois, e reprova o que mudou sem ninguém pedir.
+- **Período, recortes e layout.** A migração abre no período salvo no original, compara também com outros filtros e confere a aparência com a foto do original.
+- **Classe de cada diferença.** Defeito na origem, no antigo ou mudança aprovada: só o dono classifica. Sem explicação, bloqueia.
+- **Tela guiada.** Os mesmos passos, com uma explicação em cada decisão, para quem não usa comandos.
+- **Revisão por outra LLM.** Achou aprovação falsa, dado pessoal no HTML e trava que só existia na tela. Tudo foi repetido aqui antes de corrigir.
+
+**Onde está:** [MUDAR.md](../powerbi_migracao/MUDAR.md), [README da migração](../powerbi_migracao/README.md) e
+[triagem das revisões](../analise_independente/rodada_2026-12-26/TRIAGEM.md).
+
+**Como conferir:** `python3 powerbi_migracao/migrar.py testar` e `python3 powerbi_migracao/mudar.py testar`, sem rede.
+
+**Resultado:** os dois relatórios do projeto passam pelo caminho inteiro com dado fictício, no Mac, no Linux e no Windows. **Não verificado:** um relatório real
+homologado e o projeto mudado aberto no Power BI Desktop.
+
+**O que aprendemos:**
+- A mesma regra escrita em dois lugares diverge. A lista de dado pessoal virou uma só (L169).
+- Trava que vale na tela tem de valer no comando, senão o agente passa por fora dela.
+
+## Fase 40 · Do número à apresentação, e a fábrica ligada aos painéis
+
+**Objetivo:** levar os números já conferidos a quem decide, sem digitar nada de novo.
+
+**O que fizemos (22 a 27/12/2026):**
+- **Seis modelos de apresentação** com os números do painel: executiva, mista, técnica, conquista, alerta e acompanhamento. O gerador recusa conquista
+  que o dado não sustenta, meta sem fonte, total parcial e linha repetida.
+- **O relatório migrado entra pelo mesmo caminho.** `migrar.py apresentar` não consulta nada, recusa número reprovado na homologação e avisa quando ela não foi
+  feita. Só a pessoa diz o que é bom subir ou descer.
+- **O slide explica a diferença para a tela.** O rodapé traz o período e o filtro que o Power BI tinha salvo.
+- **A fábrica chega aos painéis.** As tarefas T6.3 e T9.2 citam o painel HTML, o relatório migrado e a apresentação.
+
+**Onde está:** [apresentações](../paineis_html/README.md#apresentações-os-mesmos-números-por-público) e `powerbi_migracao/ponte.py`.
+
+**Como conferir:** `python3 paineis_html/apresentacao.py testar` e `python3 powerbi_migracao/ponte.py testar`, sem rede.
+
+**Resultado:** os dois relatórios do projeto viram apresentação conferida, com dado fictício. **Não verificado:** um relatório real.
+
+**O que aprendemos:**
+- Os testes passavam e os slides estavam errados: nome trocado, cartão repetido e tabela fora da página só apareceram ao olhar na tela.
+- O mesmo nome de indicador em outra empresa pode ter outra conta: a ficha deste projeto não vale para o relatório migrado.

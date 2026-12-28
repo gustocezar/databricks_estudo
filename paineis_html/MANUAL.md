@@ -158,6 +158,9 @@ A comparação pede a biblioteca `duckdb`. Sem ela, a tela diz que nada foi comp
 Com um painel aberto, clique em **Montar apresentação** e escolha para quem é. Os números são os que já estão na tela, sem gastar cota. Meta só
 entra com a fonte dela, e o seu argumento é escrito sem números. A marca enviada ainda não entra nos slides.
 
+De um relatório migrado do Power BI, a apresentação sai por comando, e ainda não por esta tela:
+[como fazer](../powerbi_migracao/README.md#do-relatório-à-apresentação).
+
 ## Marca da empresa (opcional)
 
 Abra "Marca da empresa" e informe o que tiver: logo, cores na ordem de uso, cores proibidas, fontes e regras.

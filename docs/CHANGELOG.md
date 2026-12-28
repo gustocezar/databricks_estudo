@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 27/12/2026
 
+### Trilha, playbook, specs, guias e apresentações em dia até a v1.19.1
+- **O que mudou:** a trilha ganha as fases 38 a 40 (harness; mudar o Power BI por código e a migração que compara tudo; do número à apresentação). O playbook M8 ganha dois passos, mudar um indicador por código e montar a apresentação, e a migração cita recortes e layout. O spec da base bruta vai à versão 2.13, o roteiro do trabalho ganha a apresentação como passo opcional, e os fluxos, o guia da base bruta, o manual do cliente, o manual do estúdio e o fluxograma do README mostram os mesmos caminhos. Três apresentações privadas no Claude (framework, diretor de dados e time técnico) foram à v1.19.1, com as contagens novas; as medições de custo e operação continuam as de 18/12.
+- **Por quê:** o dono pediu a documentação em dia; a trilha e o playbook tinham parado em 18 e 19/12.
+- **Onde:** `README.md`, `AGENTS.md` (só a data), `docs/`, `specs/aplicar-base-bruta/SPEC.md`, `specs/harness/ROTEIRO_TRABALHO.md` e `paineis_html/MANUAL.md`.
+- **Alcance:** só texto e desenho. Nenhum código, gate ou objeto do workspace mudou.
+- **Conferência:** 70 de 70 testes sem rede; `validar_docs.py`, `gerados.py checar`, `apelidos.py verificar` e `guarda.py checar` sem falha; os slides mudados foram medidos numa prévia local, e nenhum passa do rodapé.
+- **Não verificado:** os comandos novos do roteiro na máquina da empresa; os desenhos Mermaid não foram vistos na tela do GitHub.
+- **Docs atualizadas:** trilha (fases 38 a 40) · playbook (M8) · framework · skills · guia da base bruta · manual do cliente · fluxos · specs · roteiro · README · inventário
+
 ### O slide do relatório migrado diz o período e o filtro que o Power BI tinha salvo
 - **O que mudou:** o rodapé de todo slide de um relatório migrado diz o período usado, que não há filtro de tela e qual filtro o Power BI aplica ao abrir; se o filtro é um dado pessoal, sai só o nome do campo. A fonte de cada consulta mostra até três tabelas e o período, e a lista de fontes se divide para caber no slide. A numeração da página não quebra mais em duas linhas. As notas da v1.19.1 estão escritas.
 - **Por quê:** com um filtro salvo, o HTML abre num número e o slide mostra o total; quatro dos seis modelos não avisavam. A terceira reavaliação independente aprovou a v1.19.0 sem citar o caso; ele apareceu aqui, ao conferir o relatório dela. A lista de fontes que transbordava já vinha da v1.19.0 e apareceu ao olhar os slides na tela.

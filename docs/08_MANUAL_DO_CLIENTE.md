@@ -257,11 +257,15 @@ a um problema reportado ([seção 11](#11--como-reportar-um-problema)).
 | A pergunta da diretoria respondida e conferida | [caso integrado](../governanca/caso_integrado/RESPOSTA.md) |
 | Governança e consumo num lugar só, com o nível de cada pilar | [guia 10](10_GOVERNANCA_E_CONSUMO.md) e o [quadro de maturidade](../governanca/maturidade/MATURIDADE.md) |
 
+**Apresentações com os números de um painel:** o time de dados gera slides para seis usos, da diretoria à reunião periódica, com os mesmos
+números do painel ([modelos](../paineis_html/README.md#apresentações-os-mesmos-números-por-público)). Ao ler um slide que veio de um relatório do Power BI,
+olhe o rodapé: ele diz o período, se os números já foram homologados e se o Power BI abre com algum filtro.
+
 **Apresentações, no Claude (privadas; o dono compartilha):**
 
 | Público | Apresentação |
 |---|---|
 | Cliente: o financeiro do pós-venda | "Pós-venda: seus produtos de dados" |
 | Diretoria do cliente | "Pós-venda: visão para a diretoria" |
-| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (11 slides, 18/12: o estado na v1.11.0 e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
+| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (27/12: o estado na v1.19.1, com medições até 18/12, e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
 | Time técnico | "Pós-venda: apresentação para o time técnico" |

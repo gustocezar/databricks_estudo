@@ -1,7 +1,7 @@
 # Roteiro do teste no trabalho
 
 > Para o dono rodar à mão, numa ida só, numa máquina com Windows. Etapa 4 do plano da versão madura; fecha a T1.2 e a T3.4 das
-> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 25/12/2026 (período, recortes, layout e planilha completa) e **ainda não rodado na máquina da empresa** (desde 26/12, as partes 1, 3 e 3B passam num Windows do GitHub, só com dado fictício): se um passo falhar, anote a mensagem e siga
+> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 27/12/2026 (período, recortes, layout, planilha completa e apresentação) e **ainda não rodado na máquina da empresa** (desde 26/12, as partes 1, 3 e 3B passam num Windows do GitHub, só com dado fictício): se um passo falhar, anote a mensagem e siga
 > para a próxima parte. As partes 2, 3, 3B e 4 não dependem uma da outra.
 
 | Parte | O que prova | Usa o Databricks? |
@@ -115,6 +115,16 @@ python powerbi_migracao/migrar.py layout relatorio_a --original "<exportação>.
 ```
 
    Sem a exportação, salve um `.png` por página numa pasta, com o nome da página e sem os menus, e passe a pasta.
+
+7. Se sobrar tempo, faça a apresentação, sem gastar o warehouse. Troque os nomes pelos de indicadores do relatório; `--subir` e `--descer` dizem o que é bom:
+
+```powershell
+python powerbi_migracao/migrar.py apresentar relatorio_a --subir "<indicador>" --descer "<indicador>"
+python paineis_html/apresentacao.py gerar specs/.local/powerbi/relatorio_a/apresentacao
+```
+
+   Abra o `apresentacoes\index.html` dessa pasta. O rodapé diz o período, a homologação e o filtro que o Power BI tinha salvo. Se a homologação reprovou, o
+   comando se recusa: é o esperado.
 
 **Passa se:** os cartões batem, ou o `HOMOLOGACAO.md` explica cada diferença com uma causa que você confirma. Mais detalhes no
 [guia do Power BI](../../powerbi_migracao/TESTE_NO_TRABALHO.md).
@@ -238,6 +248,7 @@ Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de 
 | 3 | O painel abriu no mesmo período do Power BI? | |
 | 3 | Os recortes anotados bateram? | |
 | 3 | O `layout` rodou? O que ficou diferente (cor, letra, posição, forma), só o tipo? | |
+| 3 | A apresentação saiu? O que ficou de fora (só o motivo)? O rodapé explicou alguma diferença para a tela do Power BI? | |
 | 3B | O que a `regressao` respondeu (ok, parcial, reprovada)? Quantos visuais ficaram sem comparar? | |
 | 3B | O projeto mudado abriu? Se não, qual mensagem? | |
 | 3B | O cartão e o gráfico bateram com a medida original? Como ficou a aparência? | |

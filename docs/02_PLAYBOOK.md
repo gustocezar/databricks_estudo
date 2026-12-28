@@ -247,21 +247,29 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      - consulte o warehouse (gasta cota: peça o sim do dono) e homologue (`migrar.py homologar`): valores, indicadores e
        descrições contra o Power BI. Quando não bate, o diagnóstico diz a causa; corrija em `decisoes.yml` e rode
        `refazer`, até 3 rodadas. Só o dono aceita uma divergência;
+     - compare também com outros filtros (`migrar.py recortes`, gasta cota) e a aparência com a foto do original (`migrar.py layout`);
      - compare o tempo de cada indicador e de cada página (`DESEMPENHO.md`) e acompanhe tudo em `migrar.py observar`.
 
      Ainda não foi provado com um relatório real ([guia de teste](../powerbi_migracao/TESTE_NO_TRABALHO.md)).
+  6. **Indicador novo ou mudado num relatório que continua no Power BI:** a skill `/mudar-powerbi` ou `powerbi_migracao/mudar.py`
+     ([guia](../powerbi_migracao/MUDAR.md)), sempre numa cópia do projeto `.pbip`. De um `.pbix` ou `.pbit`, comece por
+     `converter.py`. Depois: `propor`, ler o `MUDANCA.md`, `regressao` (o que mais mudou, com dado fictício) e `aplicar` com o nome
+     de quem aprovou. `desfazer` devolve ao que era. Publicar continua com a pessoa.
+  7. **Apresentação com os números já conferidos:** `paineis_html/apresentacao.py sugerir`, `gerar` e `conferir` na pasta do painel
+     HTML; de um relatório migrado, antes `migrar.py apresentar <apelido>`. A pessoa escolhe o indicador, diz o que é bom subir ou
+     descer e dá a fonte da meta. Nada é digitado de novo, e não gasta cota.
 - **Marca:** antes de qualquer painel, relatório ou apresentação, procure a marca da empresa em
   [docs/marca/](marca/README.md). As cores do projeto saem de `docs/marca/marca.json`, e paleta nova de séries só entra
   depois do validador (L97).
 - **Entrega por público (P48):** cada público recebe o que usa:
   - o time técnico: a documentação, com o guia 10 para governança e consumo;
   - o cliente: o [manual e playbook](08_MANUAL_DO_CLIENTE.md);
-  - cada público: a sua apresentação.
+  - cada público: a sua apresentação (passo 7).
 - **Modelo:** `governanca/genie.py`, `paineis_financeiros/gerar_paineis.py`, `paineis_financeiros/powerbi/gerar_powerbi.py`,
   `paineis_html/painel_html.py` e `paineis_html/estudio.py` ([manual](../paineis_html/MANUAL.md)),
   `powerbi_migracao/migrar.py` ([README](../powerbi_migracao/README.md)).
-- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%; painel em texto livre com `painel_html.py checar` e `conferir` sem erro e os números iguais aos da consulta direta; relatório migrado com `migrar.py homologar` em HOMOLOGADO (valores, indicadores, descrições e estrutura; divergência só com o aceite do dono, e aí HOMOLOGADO COM RESSALVAS) e sem pendência aberta.
-- **Armadilhas:** gabarito desatualizado reprova resposta certa; mês incompleto distorce variação de fluxo (compare só meses completos); texto de painel ou instrução com data fixa ("foto de 24/12") envelhece com a carga diária: diga "foto mais recente"; no Power BI o saldo semiaditivo precisa de medida com último dia do contexto (não `SUM`).
+- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%; painel em texto livre com `painel_html.py checar` e `conferir` sem erro e os números iguais aos da consulta direta; relatório migrado com `migrar.py homologar` em HOMOLOGADO (valores, indicadores, descrições e estrutura; divergência só com o aceite do dono, e aí HOMOLOGADO COM RESSALVAS) e sem pendência aberta; indicador mudado por código com a `regressao` sem diferença não explicada; apresentação com `apresentacao.py conferir` ok.
+- **Armadilhas:** gabarito desatualizado reprova resposta certa; mês incompleto distorce variação de fluxo (compare só meses completos); texto de painel ou instrução com data fixa ("foto de 24/12") envelhece com a carga diária: diga "foto mais recente"; o Power BI abre com o filtro salvo, e a apresentação mostra o total: leia o rodapé antes de comparar; no Power BI o saldo semiaditivo precisa de medida com último dia do contexto (não `SUM`).
 
 ### M9 · Avaliação e operação
 

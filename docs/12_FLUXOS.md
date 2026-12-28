@@ -44,12 +44,17 @@ flowchart TD
         ES["Estúdio de painéis<br/>pedido em texto, tabela ou CSV"]
         TE["Bot do Teams<br/>em simulação"]
         EN["HTML ou app React"]
+        MU["Mudar o Power BI por código<br/>propor, comparar, aprovar, desfazer"]
+        AP["Apresentação por público<br/>os mesmos números, sem consulta nova"]
     end
 
     MV --> GE
     MV --> AB
     MV --> PB
     PB --> MI
+    PB <--> MU
+    ES --> AP
+    MI --> AP
     MI -- "refaz" --> EN
     MI -- "refaz" --> AB
     MI --> HO
@@ -120,3 +125,5 @@ flowchart TD
 
 - Do pedido em texto à entrega do painel: [manual do estúdio](../paineis_html/MANUAL.md).
 - Do relatório do Power BI às três saídas: [README da migração](../powerbi_migracao/README.md).
+- Do pedido de mudança ao indicador novo no Power BI: [MUDAR.md](../powerbi_migracao/MUDAR.md).
+- Do painel à apresentação: [README dos painéis](../paineis_html/README.md#apresentações-os-mesmos-números-por-público).
