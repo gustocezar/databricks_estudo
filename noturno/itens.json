@@ -1,6 +1,20 @@
 {
  "itens": [
   {
+   "id": "N-RELOGIO",
+   "titulo": "Procurar outros testes sem rede que dependam do relógio ou de prazo curto (lacuna da L170)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "em_andamento",
+   "como": "Listar datetime.now, time.time, sleep e timeout curto nos scripts dos testes do CI; julgar um a um; corrigir só o que pode falhar sem mudança de código",
+   "conferir": "lista julgada no relatório; teste corrigido reprova com a trava retirada; checar sem falha",
+   "tentativas": 1,
+   "criado": "2026-12-29",
+   "atualizado": "2026-12-29",
+   "notas": []
+  },
+  {
    "id": "CF-OTM01",
    "titulo": "Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias",
    "origem": "pos_venda.conformidade.pendencias",
@@ -87,7 +101,7 @@
   },
   {
    "id": "CF-DOC01-fora",
-   "titulo": "Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição",
+   "titulo": "Conformidade DOC01 (alta): 71 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 2,
@@ -185,7 +199,7 @@
   },
   {
    "id": "CF-PLT03-fora",
-   "titulo": "Conformidade PLT03 (média): 8 pendência(s) fora do pos_venda: Job com timeout definido",
+   "titulo": "Conformidade PLT03 (média): 10 pendência(s) fora do pos_venda: Job com timeout definido",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 3,

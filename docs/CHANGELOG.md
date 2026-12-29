@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 29/12/2026
+
+### Testes que dependem do relógio: busca feita, nenhum outro achado (loop noturno)
+- **O que mudou:** nenhum código. Os 65 testes sem rede do CI, fora os mutantes, rodaram com a hora real e com 4 relógios simulados: virada do ano, 29/02 às 23:58, 31/03 às 11:11 e 31/12 à noite.
+- **Por quê:** a L170 corrigiu dois testes que falhavam de vez em quando e deixou em aberto se havia outros.
+- **Onde:** cópia temporária do repositório, fora do Git. O roteiro do relógio simulado não entrou no projeto.
+- **Alcance:** só leitura e testes. Nenhum gate, cálculo ou objeto do workspace mudou.
+- **Conferência:** 325 execuções. Só uma verificação falhou, a do lote com versões diferentes em `powerbi_migracao/assessment.py`, e nos 4 relógios simulados: ela compara a hora do arquivo no disco, que é a real, com a hora simulada. Com a hora real, passa. A busca por asserção com número de até 3 dígitos procurado num texto não achou outro caso como o do "37". Os testes de `conexao.py`, `estudio.py` e `exportar_historicos.py`, que têm espera curta, passaram em 6 rodadas cada um, com 6 rodadas ao mesmo tempo.
+- **Não verificado:** máquina Windows ou Linux lenta; os mutantes com relógio simulado; os testes que o CI não roda.
+- **Docs atualizadas:** inventário
+
 ## 28/12/2026
 
 ### Dois testes que falhavam de vez em quando no GitHub (L170)
@@ -24,7 +35,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `powerbi_migracao/testes_revisao.py` e `governanca/conexao.py` (só o `testar`).
 - **Alcance:** só testes. A barreira de dado pessoal e a conexão não mudaram: a barreira passou em 24 execuções com ordens internas diferentes.
 - **Conferência:** com o relógio fixo no minuto 37 e a trava retirada, o teste antigo passava e o novo reprova; nos minutos 29, 37 e 48, o novo acerta com e sem a trava. Com o comando 0,2 s mais lento para abrir, o teste antigo ficava sem o aviso e o novo o recebe. Bateria e mutantes completos sem falha.
-- **Não verificado:** a causa no Windows foi reproduzida no Mac, com atraso simulado, e não naquela máquina; outros testes que dependam do relógio não foram procurados.
+- **Não verificado:** a causa no Windows foi reproduzida no Mac, com atraso simulado, e não naquela máquina; a busca por outros testes que dependam do relógio foi feita em 29/12 (entrada acima).
 - **Docs atualizadas:** lições (L170) · histórico de erros · inventário
 
 ### Textos mais neutros, e inventário só com os apps do projeto
