@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (26)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N-RELOGIO | A | 3 | em_andamento | Procurar outros testes sem rede que dependam do relógio ou de prazo curto (lacuna da L170) | achado durante a noite |
 | CF-OTM01 | B | 4 | aguardando_dono | Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -40,7 +39,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (209)
+## Fechados (210)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -139,6 +138,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CLI-v1.32.0 | descartado | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.32.0 | 2026-12-23: a fonte andou de novo antes da triagem; vale o CLI-v1.33.0 |
 | CLI-v1.33.0 | feito | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.33.0 | 2026-12-23: recomendação no item C43 |
 | N-MUTANTES-PAR | feito | mutantes.py checar roda em paralelo: em fila, leva quase 9 minutos a cada checar do loop e do CI | 2026-12-26: 594 de 594 com a saída idêntica à da versão em fila; Mac de 8min49 para 3min05; CI do commit dedc6fa verde |
+| N-RELOGIO | feito | Procurar outros testes sem rede que dependam do relógio ou de prazo curto (lacuna da L170) | 2026-12-29: 65 testes do CI com 5 relógios, 325 execuções: nenhum outro depende da hora; CI do bda4989 passou |
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
 | N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: aprovado pelo dono em 30/11 sem ajuste e gravado: 47 registros dado_ruim em triagem_regras; v_triagem_pendente de 69 para 0 |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
