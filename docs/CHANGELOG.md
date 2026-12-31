@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 31/12/2026
+
+### Roteiro do teste externo: o que fazer se o shell do Copilot estiver bloqueado
+- **O que mudou:** a parte 2 do roteiro ganhou um plano B. A pessoa roda os comandos no PowerShell, e o Copilot lê a saída, orienta e edita os arquivos.
+- **Por quê:** num Windows sem a atualização que o isolamento de comandos exige, o shell do Copilot falha, e o roteiro não dizia como seguir.
+- **Onde:** `specs/harness/ROTEIRO_TRABALHO.md` e `docs/ONDE_ESTA.md`.
+- **Alcance:** só texto. Nenhum código, gate ou objeto do workspace mudou.
+- **Conferência:** `validar_docs.py`, `gerados.py checar`, `apelidos.py verificar` e a bateria sem rede sem falha.
+- **Não verificado:** o plano B numa máquina com o bloqueio; as versões do Windows saíram de um resumo de busca das páginas do GitHub, que divergem entre si; as travas do Copilot com o shell bloqueado.
+- **Docs atualizadas:** roteiro do teste externo · onde está · inventário
+
 ## 29/12/2026
 
 ### Testes que dependem do relógio: busca feita, nenhum outro achado (loop noturno)

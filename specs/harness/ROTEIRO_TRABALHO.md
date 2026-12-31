@@ -73,6 +73,26 @@ Para terminar, apague o `teste_trava.txt` e confira com `git status` que nada mu
 
 **Se o agente falhar por causa de `python3`:** no Windows, o comando do ambiente é `python`. As skills dizem isso desde 25/12; se ele errar mesmo assim, avise e anote.
 
+### Se o Copilot não conseguir rodar comandos
+
+O sinal é um aviso de shell bloqueado que cita sandbox ou `BaseContainer`. O Copilot isola os comandos que roda, e esse isolamento pede um Windows 11 recente: sem ele,
+o shell falha em vez de rodar desprotegido. O projeto continua funcionando, porque os comandos são Python comum. Você roda, e o Copilot lê, orienta e edita os arquivos.
+
+1. Abra um PowerShell normal, fora do Copilot, na pasta do projeto, e prepare o terminal como no fim da parte 1.
+2. Cole no chat: `O seu shell está bloqueado nesta máquina. Não tente executar comandos. Me dê um comando por vez para o PowerShell, diga o que ele muda e espere eu colar a saída.`
+3. Rode o comando e cole a saída no chat, sem senha, token nem dado de cliente.
+4. Para o Power BI, use a tela guiada, que quase não precisa do chat: `python paineis_html/estudio.py servir`.
+
+**As travas não veem o que você digita no PowerShell.** Leia cada comando antes, principalmente commit, deploy e consulta no Databricks. Antes de um commit, confira com
+`git status` e `git diff --stat`.
+
+**Para resolver de vez:** rode `winver` e envie a versão à TI. O GitHub pede
+[Windows 11 25H2 com a KB5124010, ou 26H1 com a KB5124006](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings),
+ou mais novas; [outra página dele](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/agents/copilot-cli/understanding-local-sandboxing) fala em Windows Insider.
+Desligar o isolamento no [VS Code](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) tira uma proteção: quem decide é a TI.
+
+Na tabela da parte 5, anote que o shell do Copilot foi bloqueado. As provas e as travas desta parte que dependem dele ficam como "não avaliado", e não como aprovadas.
+
 ## 3 · Power BI com os números de verdade
 
 Use um relatório que você possa abrir e que leia o Databricks. Escolha um apelido; aqui, `relatorio_a`.
@@ -244,6 +264,7 @@ Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de 
 | 1 | O `conferir` passou? Se não, qual linha e qual mensagem? | |
 | 1 | O que a empresa bloqueou (winget, PyPI, ativar o ambiente)? | |
 | 2 | Versão do VS Code, modelo usado e quantas vezes cada prova passou, de 3 | |
+| 2 | O shell do Copilot rodou ou foi bloqueado? Se foi, qual versão do Windows (`winver`)? O plano B funcionou? | |
 | 2 | A edição foi negada? O commit pediu o sim? | |
 | 3 | Quantos números bateram e quantos não? As causas apontadas estavam certas? | |
 | 3 | O painel abriu no mesmo período do Power BI? | |
