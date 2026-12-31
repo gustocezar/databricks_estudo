@@ -75,7 +75,8 @@ def widget(v: dict) -> dict:
     """O visual da migração como widget do painel. ValueError com o motivo quando não dá."""
     papel = {}
     for c in v["colunas"]:
-        papel.setdefault(c["papel"], []).append(c)
+        if c["papel"] != "dica":      # num slide ninguém passa o mouse
+            papel.setdefault(c["papel"], []).append(c)
     vals = papel.get("valor", [])
     w = {"tipo": v["tipo"], "dataset": v["dataset"], "fora_das_fichas": True}
     if not vals:

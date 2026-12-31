@@ -18,6 +18,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: campos extras da dica ao passar o mouse
+- **O que mudou:**
+  - no HTML e no React, a dica do gráfico mostra também as medidas que o original põe em "Dicas de ferramenta"; com legenda, uma por item;
+  - elas vão na mesma consulta do gráfico: não há consulta a mais;
+  - a que não traduz fica de fora sem derrubar o gráfico, e a fidelidade diz qual;
+  - **correção:** perto da borda direita, a dica espremia o texto; agora mantém a largura;
+  - a homologação passa a conferir esses números. Antes, a medida que só aparecia na dica contava como fora do relatório novo.
+- **Por quê:** era informação do original que se perdia na migração.
+- **Onde:** `powerbi_migracao/` (`testes_dicas.py`, novo; `desenho.py`, `motor.js`, `ponte.py`), `governanca/mutantes.py` e os exemplos que embutem o `motor.js`.
+- **Alcance:** relatório já migrado precisa ser lido e consultado de novo. A `CONFERENCIA.csv` ganha linhas: o número da dica se lê no Power BI passando o mouse. No AI/BI, na tabela, na matriz e no cartão, os extras continuam de fora, com aviso. A página inteira usada como dica também.
+- **Conferência:** `testes_dicas.py` 12/12, com o mouse simulado no Node e a conta refeita em Python sobre dado fictício; 8 mutantes novos pegos; página usada no navegador; bateria sem rede sem falha.
+- **Não verificado:** as consultas no Databricks de verdade (rodaram no DuckDB); a dica do React num navegador; os números contra o Power BI.
+- **Docs atualizadas:** README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: matriz com subtotal que abre e fecha
 - **O que mudou:**
   - no HTML e no React, a matriz com mais de um nível de linha mostra o subtotal de cada grupo e abre e fecha com um clique; o botão `±` abre ou fecha tudo, e trocar o filtro não desfaz o que a pessoa abriu;

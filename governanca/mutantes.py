@@ -270,7 +270,7 @@ PORTOES = {
         ("sem-registro", "        tira = lambda p, v, porque: fora.append(", "        tira = lambda p, v, porque: [].append(", "o que ficou de fora some sem aviso"),
     ]),
     "formas": ("powerbi_migracao/motor.js", [
-        ("cascata-sem-encadear", "itens.push({ nome: c.nome, de: ac, ate: ac + y,", "itens.push({ nome: c.nome, de: 0, ate: y,", "a cascata desenha cada item do zero e o total não fecha"),
+        ("cascata-sem-encadear", "itens.push({ nome: c.nome, mais: extra(k), de: ac, ate: ac + y,", "itens.push({ nome: c.nome, de: 0, ate: y,", "a cascata desenha cada item do zero e o total não fecha"),
         ("percentual-somado", "if (f.t !== 'percentual') itens.push(", "if (true) itens.push(", "a cascata soma percentual e mostra um total que não existe"),
         ("vazio-vira-zero", "const y = s.ys[i]; if (y === null) return;", "const y = s.ys[i] ?? 0;", "a combinação sem dado aparece como zero no mapa de calor"),
         ("corte-calado", "if (ss.length > MAX) {", "if (false) {", "o painel esconde gráficos e não diz"),
@@ -837,6 +837,20 @@ PORTOES = {
     "matriz_cortada": ("powerbi_migracao/migrar.py", [
         ("some-inteira", 'v["cortada" if tem else "pendente"]', 'v["pendente"]', "a matriz some inteira por causa do detalhe"),
     ], "powerbi_migracao/testes_matriz.py"),
+    "dica_no_plano": ("powerbi_migracao/desenho.py", [
+        ("extra-calado", "                perdeu.append(c.get(\"rotulo\") or c.get(\"nome\") or \"campo não lido\")\n", "", "o campo que ficou fora da dica não aparece na fidelidade"),
+        ("extra-derruba", "            except X.NaoTraduz:\n                perdeu", "            except ZeroDivisionError:\n                perdeu", "um extra que não traduz deixa o gráfico inteiro pendente"),
+        ("extra-vira-barra", 'medidas.append(dict(c, _p="dica"))', 'medidas.append(dict(c, _p="valor"))', "o extra da dica vira uma barra a mais"),
+        ("extra-na-tabela", ' or base["tipo"] not in COM_DICA', "", "o extra vai para a tabela, que não tem dica"),
+    ], "powerbi_migracao/testes_dicas.py"),
+    "dica_na_tela": ("powerbi_migracao/motor.js", [
+        ("legenda-trocada", "(leg ? s.leg : '')", "''", "com legenda, todo item mostra o extra do último"),
+        ("vazio-calado", "...dc.map((q) => [null, q.rotulo, rot(p.l[q.nome], q.f)])", "...dc.map((q) => [null, q.rotulo, fmt(num(p.l[q.nome]) || 0, q.f)])", "extra vazio vira zero"),
+        ("pizza-sem-extra", ", ...x.mais]", "]", "a pizza perde o extra"),
+    ], "powerbi_migracao/testes_dicas.py"),
+    "dica_no_slide": ("powerbi_migracao/ponte.py", [
+        ("slide-recusa", '        if c["papel"] != "dica":', "        if True:", "o gráfico com dica extra some da apresentação"),
+    ], "powerbi_migracao/testes_dicas.py"),
     "combinacoes_do_html": ("powerbi_migracao/tela.py", [
         ("sem-limite", "        if total + _tamanho(g, ops) <= maximo:", "        if True:", "a consulta cresce sem teto"),
         ("periodo-do-original-some", '(X.TODOS, x.get("de") or "1900-01-01", x.get("ate") or "2999-12-31")', "(X.TODOS, None, None)", "o filtro combinado perde o período em que o original abre"),

@@ -257,6 +257,11 @@ A matriz abre no nível que o original mostra. A seta abre ou fecha um grupo, e 
 - **AI/BI:** sai sem subtotal por nível, com tudo aberto.
 - **Ainda não faz:** subtotal entre níveis de coluna e grupo aberto um a um no original.
 
+## Dica ao passar o mouse
+
+No HTML e no React, a dica mostra os valores do gráfico e as medidas que o original põe em "Dicas de ferramenta", na mesma consulta. Ficam
+de fora, com aviso: a medida que não traduz, a coluna solta, os extras de tabela, matriz e cartão, e a página usada como dica. O AI/BI não mostra os extras.
+
 ## Desempenho: o tempo de cada versão
 
 O `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada pergunta DAX ao Power BI. Pelo

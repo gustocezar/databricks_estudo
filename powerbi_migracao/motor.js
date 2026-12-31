@@ -60,7 +60,7 @@ const Motor = (() => {
     }
     caixa.style.display = 'block';
     const r = caixa.getBoundingClientRect();
-    caixa.style.left = Math.max(4, Math.min(ev.clientX + 14, innerWidth - r.width - 8)) + 'px';
+    caixa.style.left = Math.max(4, Math.min(ev.clientX + 14, innerWidth - r.width - 24)) + 'px';
     caixa.style.top = Math.max(4, Math.min(ev.clientY + 14, innerHeight - r.height - 8)) + 'px';
   }
 
@@ -128,14 +128,18 @@ const Motor = (() => {
         const id = leg && c.papel === 'valor' ? c.nome + '¦' + l[leg.nome] : c.nome;
         if (!iS.has(id)) {
           iS.set(id, ss.length);
-          ss.push({ nome: leg && c.papel === 'valor' ? rot(l[leg.nome], leg.f) + (vals.filter((x) => x.papel === 'valor').length > 1 ? ' · ' + c.rotulo : '') : c.rotulo, f: c.f, linha: c.papel === 'linha2', ys: [] });
+          ss.push({ nome: leg && c.papel === 'valor' ? rot(l[leg.nome], leg.f) + (vals.filter((x) => x.papel === 'valor').length > 1 ? ' · ' + c.rotulo : '') : c.rotulo, f: c.f, linha: c.papel === 'linha2', leg: leg && c.papel === 'valor' ? l[leg.nome] : undefined, ys: [] });
         }
         ss[iS.get(id)].ys[k] = num(l[c.nome]);
       }
     }
     const proprias = est(v, 'cores');
     ss.forEach((s, i) => { s.cor = proprias[s.nome] || (ss.length === 1 && proprias['*']) || cores[i % cores.length]; for (let k = 0; k < cats.length; k++) s.ys[k] ??= null; });
-    return { cats, ss, eixo: eixos[0] };
+    // os campos extras da dica: um por categoria ou, com legenda, um por categoria e item da legenda
+    const dc = v.colunas.filter((c) => c.papel === 'dica'), fila = new Map(), pos = (k, s) => k + '¦' + (leg ? s.leg : '');
+    if (dc.length) for (const l of linhas) fila.set(pos(iCat.get(eixos.map((c) => l[c.nome]).join('¦')), { leg: leg && l[leg.nome] }), l);
+    const extra = (k, quais = ss) => { const ja = new Set(); return (leg ? quais.filter((s) => s.leg !== undefined && !ja.has(s.leg) && ja.add(s.leg)) : [{}]).flatMap((s) => { const l = fila.get(pos(k, s)); return l ? dc.map((c) => [null, (leg && quais.length > 1 ? rot(s.leg, leg.f) + ' · ' : '') + c.rotulo, rot(l[c.nome], c.f)]) : []; }); };
+    return { cats, ss, eixo: eixos[0], extra };
   }
 
   /** Desenha a legenda onde o original a põe e devolve o espaço que sobra: [largura, altura]. */
@@ -151,7 +155,7 @@ const Motor = (() => {
   }
 
   function cartesiano(corpo, v, linhas, cores, W, H) {
-    const { cats, ss, eixo } = series(v, linhas, cores), hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
+    const { cats, ss, eixo, extra } = series(v, linhas, cores), hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
     if (ss.length > 1) [W, H] = legenda(corpo, ss, v, W, H);
     const ec = est(v, 'eixo_cat'), ev = est(v, 'eixo_val'), er = est(v, 'rotulos'), kc = (ec.tam || 11) / 11, kv = (ev.tam || 11) / 11, kr = (er.tam || 11) / 11, semC = ec.mostra === false, semV = ev.mostra === false;
     const numero = (y, f) => fmt(y, { ...f, ...(er.unidade ? { unidade: er.unidade } : {}), ...(er.casas !== undefined ? { dec: er.casas } : {}) }, true);
@@ -219,21 +223,21 @@ const Motor = (() => {
       const r = g.getBoundingClientRect(), p = hor ? ((ev.clientY - r.top) / r.height) * H : ((ev.clientX - r.left) / r.width) * W;
       let k = 0; for (let j = 1; j < n; j++) if (Math.abs(C(j) - p) < Math.abs(C(k) - p)) k = j;
       if (!hor) { mira.setAttribute('x1', C(k)); mira.setAttribute('x2', C(k)); }
-      dica(ev, cats[k].nome, ss.filter((s) => s.ys[k] !== null).map((s) => [s.cor, s.nome, fmt(s.ys[k], s.f)]));
+      dica(ev, cats[k].nome, [...ss.filter((s) => s.ys[k] !== null).map((s) => [s.cor, s.nome, fmt(s.ys[k], s.f)]), ...extra(k, ss.filter((s) => s.ys[k] !== null))]);
     });
     alvo.addEventListener('pointerleave', () => { dica(null); mira.setAttribute('x1', -9); mira.setAttribute('x2', -9); });
   }
 
   function pizza(corpo, v, linhas, cores, W, H) {
-    const { cats, ss } = series(v, linhas, cores), um = ss.length === 1;
-    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k] })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0] }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: est(v, 'cores')[x.nome] || cores[i % cores.length] }));
+    const { cats, ss, extra } = series(v, linhas, cores), um = ss.length === 1;
+    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k], mais: extra(k, [ss[0]]) })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0], mais: extra(0, [s]) }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: est(v, 'cores')[x.nome] || cores[i % cores.length] }));
     [W, H] = legenda(corpo, fat, v, W, H);
     const t = fat.reduce((a, x) => a + x.y, 0), g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
     const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 8, ri = v.rosca ? r * 0.6 : 0; let a = -Math.PI / 2;
     for (const x of fat) {
       const b = a + (x.y / t) * Math.PI * 2 * 0.99999, P = (q, w) => `${cx + q * Math.cos(w)},${cy + q * Math.sin(w)}`, g1 = b - a > Math.PI ? 1 : 0;
       const p = svg('path', { d: `M${P(r, a)}A${r},${r} 0 ${g1} 1 ${P(r, b)}L${P(ri, b)}${ri ? `A${ri},${ri} 0 ${g1} 0 ${P(ri, a)}` : ''}Z`, fill: x.cor, class: 'pm-fatia' }, g), m = (a + b) / 2, part = x.y / t;
-      p.addEventListener('pointermove', (ev) => dica(ev, x.nome, [[x.cor, fmt(x.y, ss[0].f), br(part * 100, 1) + '%']]));
+      p.addEventListener('pointermove', (ev) => dica(ev, x.nome, [[x.cor, fmt(x.y, ss[0].f), br(part * 100, 1) + '%'], ...x.mais]));
       p.addEventListener('pointerleave', () => dica(null));
       if (part > 0.06) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat' }, g, br(part * 100, 0) + '%');
       a = b;
@@ -254,7 +258,7 @@ const Motor = (() => {
     svg('text', { x: (L + W) / 2, y: H - 4, 'text-anchor': 'middle', class: 'pm-eixo' }, g, cx.rotulo);
     for (const p of ps) {
       const c = svg('circle', { cx: X(p.x), cy: Y(p.y), r: ct ? 4 + 16 * Math.sqrt(Math.max(0, p.t) / mt) : 5, fill: cor(p), 'fill-opacity': 0.7, class: 'pm-ponto' }, g);
-      c.addEventListener('pointermove', (ev) => dica(ev, ce.map((q) => rot(p.l[q.nome], q.f)).join(' · ') || v.titulo, [cx, cy, ct].filter(Boolean).map((q) => [null, q.rotulo, fmt(p.l[q.nome], q.f)])));
+      c.addEventListener('pointermove', (ev) => dica(ev, ce.map((q) => rot(p.l[q.nome], q.f)).join(' · ') || v.titulo, [cx, cy, ct, ...v.colunas.filter((q) => q.papel === 'dica')].filter(Boolean).map((q) => [null, q.rotulo, fmt(p.l[q.nome], q.f)])));
       c.addEventListener('pointerleave', () => dica(null));
     }
   }
@@ -266,8 +270,8 @@ const Motor = (() => {
   /** Cascata: cada item começa onde o anterior parou; no fim, o total. Percentual não se soma: sai sem o total. */
   const TOTAL = 'color-mix(in srgb,var(--pm-texto) 60%,var(--pm-cartao))';      // cor cheia: a grade não aparece por baixo
   function cascata(corpo, v, linhas, cores, W, H) {
-    const { cats, ss } = series(v, linhas, cores), f = ss[0].f, itens = []; let ac = 0;
-    cats.forEach((c, k) => { const y = ss[0].ys[k]; if (y === null) return; itens.push({ nome: c.nome, de: ac, ate: ac + y, y, cor: cores[y < 0 ? 1 : 0] }); ac += y; });
+    const { cats, ss, extra } = series(v, linhas, cores), f = ss[0].f, itens = []; let ac = 0;
+    cats.forEach((c, k) => { const y = ss[0].ys[k]; if (y === null) return; itens.push({ nome: c.nome, mais: extra(k), de: ac, ate: ac + y, y, cor: cores[y < 0 ? 1 : 0] }); ac += y; });
     if (!itens.length) return;
     if (f.t !== 'percentual') itens.push({ nome: 'Total', de: 0, ate: ac, y: ac, cor: TOTAL });
     [W, H] = legenda(corpo, [{ nome: 'Aumenta', cor: cores[0] }, { nome: 'Reduz', cor: cores[1] }, ...(f.t === 'percentual' ? [] : [{ nome: 'Total', cor: TOTAL }])], v, W, H);
@@ -278,7 +282,7 @@ const Motor = (() => {
     itens.forEach((i, k) => {
       const c = L + passo * (k + 0.5), t = fmt(i.y, f, true), topo = Y(Math.max(i.de, i.ate));
       const r = svg('rect', { x: c - bw / 2, width: bw, y: topo, height: Math.max(1, Math.abs(Y(i.de) - Y(i.ate))), style: `fill:${i.cor}`, rx: 2, class: 'pm-cascata', 'data-de': i.de, 'data-ate': i.ate }, g);
-      aoPassar(r, i.nome, [[i.cor, v.colunas.find((q) => q.papel === 'valor').rotulo, fmt(i.y, f)], [null, 'Acumulado', fmt(i.ate, f)]]);
+      aoPassar(r, i.nome, [[i.cor, v.colunas.find((q) => q.papel === 'valor').rotulo, fmt(i.y, f)], [null, 'Acumulado', fmt(i.ate, f)], ...(i.mais || [])]);
       if (k < itens.length - 1) svg('line', { x1: c + bw / 2, x2: c + passo - bw / 2, y1: Y(i.ate), y2: Y(i.ate), class: 'pm-liga' }, g);
       if (passo > t.length * 6.4) svg('text', { x: c, y: topo - 4, 'text-anchor': 'middle', class: 'pm-valor' }, g, t);
       if (!(k % cada) && (k === itens.length - 1 || itens.length - 1 - k >= cada || i.nome !== 'Total')) svg('text', { x: c, y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(i.nome, 22));
@@ -309,7 +313,7 @@ const Motor = (() => {
   /** Barra com meta: a barra é o valor, o traço é a meta, os dois na mesma escala. */
   function barraMeta(corpo, v, linhas, cores, W, H) {
     const de = (p) => v.colunas.find((c) => c.papel === p), cv = de('valor'), cm = de('meta'), eixos = v.colunas.filter((c) => c.papel === 'eixo');
-    const ps = linhas.map((l) => ({ nome: eixos.map((c) => rot(l[c.nome], c.f)).join(' · '), y: num(l[cv.nome]), m: num(l[cm.nome]) })), xs = ps.flatMap((p) => [p.y, p.m]).filter((x) => x !== null);
+    const dc = v.colunas.filter((c) => c.papel === 'dica'), ps = linhas.map((l) => ({ l, nome: eixos.map((c) => rot(l[c.nome], c.f)).join(' · '), y: num(l[cv.nome]), m: num(l[cm.nome]) })), xs = ps.flatMap((p) => [p.y, p.m]).filter((x) => x !== null);
     if (!xs.length) return;
     [W, H] = legenda(corpo, [{ nome: cv.rotulo, cor: cores[0] }, { nome: cm.rotulo + ' (traço)', cor: 'var(--pm-texto)' }], v, W, H);
     const e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), L = Math.min(W * 0.35, larguraTexto(ps.map((p) => p.nome))), R = 64, B = 22, ph = H - B - 4, passo = ph / ps.length, h = Math.min(passo * 0.6, 26), X = (x) => L + ((x - e.a) / (e.b - e.a)) * (W - L - R), g = quadro(corpo, v, W, H);
@@ -324,7 +328,7 @@ const Motor = (() => {
         const t = fmt(p.y, cv.f, true), fim = X(Math.max(0, p.y)), aperta = p.m !== null && X(p.m) > fim - 4 && X(p.m) < fim + t.length * 6.4 + 10;
         svg('text', { x: (aperta ? X(p.m) : fim) + 7, y: c + 4, class: 'pm-valor' }, g, t);
       }
-      aoPassar(svg('rect', { x: 0, width: W, y: c - passo / 2, height: passo, fill: 'transparent' }, g), p.nome, [[cores[0], cv.rotulo, fmt(p.y, cv.f)], [null, cm.rotulo, fmt(p.m, cm.f)], ...(p.y !== null && p.m ? [[null, 'Parte da meta', br((p.y / p.m) * 100, 1) + '%']] : [])]);
+      aoPassar(svg('rect', { x: 0, width: W, y: c - passo / 2, height: passo, fill: 'transparent' }, g), p.nome, [[cores[0], cv.rotulo, fmt(p.y, cv.f)], [null, cm.rotulo, fmt(p.m, cm.f)], ...(p.y !== null && p.m ? [[null, 'Parte da meta', br((p.y / p.m) * 100, 1) + '%']] : []), ...dc.map((q) => [null, q.rotulo, rot(p.l[q.nome], q.f)])]);
     });
   }
 
@@ -357,7 +361,7 @@ const Motor = (() => {
 
   /** Cartão com tendência: o último valor, a diferença para o ponto anterior, a meta e o minigráfico. */
   function tendencia(corpo, v, linhas, cores, W, H) {
-    const { cats, ss } = series(v, linhas, cores), s = ss[0], cm = v.colunas.find((c) => c.papel === 'meta'), ks = cats.map((_, k) => k).filter((k) => s.ys[k] !== null);
+    const { cats, ss, extra } = series(v, linhas, cores), s = ss[0], cm = v.colunas.find((c) => c.papel === 'meta'), ks = cats.map((_, k) => k).filter((k) => s.ys[k] !== null);
     if (!ks.length) { el('div', { class: 'pm-kpi' }, corpo, VAZIO); return; }
     const u = ks[ks.length - 1], y = s.ys[u], ant = u > 0 ? s.ys[u - 1] : null, topo = el('div', { class: 'pm-tend' }, corpo), b = el('div', { class: 'pm-kpi' }, topo, fmt(y, s.f, true)), txt = [cats[u].nome];
     b.title = fmt(y, s.f);
@@ -369,7 +373,7 @@ const Motor = (() => {
     traco(g, s.ys.map((q, k) => (q === null ? null : [X(k), Y(q)])), cores[0]);
     svg('circle', { cx: X(u), cy: Y(y), r: 3, fill: cores[0] }, g);
     const a = svg('rect', { x: 0, y: 0, width: W, height: h, fill: 'transparent' }, g);
-    a.addEventListener('pointermove', (ev) => { const r = a.getBoundingClientRect(), k = Math.max(0, Math.min(cats.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (cats.length - 1)))); dica(ev, cats[k].nome, [[cores[0], s.nome, s.ys[k] === null ? VAZIO : fmt(s.ys[k], s.f)]]); });
+    a.addEventListener('pointermove', (ev) => { const r = a.getBoundingClientRect(), k = Math.max(0, Math.min(cats.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (cats.length - 1)))); dica(ev, cats[k].nome, [[cores[0], s.nome, s.ys[k] === null ? VAZIO : fmt(s.ys[k], s.f)], ...extra(k)]); });
     a.addEventListener('pointerleave', () => dica(null));
   }
 

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:11. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:24. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -160,6 +160,7 @@
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
 | `powerbi_migracao` | `testes_busca.py` | Testes da busca dos números pela linha de comando: o que ficou pronto sobrevive ao fim do programa, uma consulta ruim não para |
 | `powerbi_migracao` | `testes_converter.py` | Casos sem rede do converter.py, com um relatório fictício: python3 powerbi_migracao/testes_converter.py testar |
+| `powerbi_migracao` | `testes_dicas.py` | Os campos extras da dica ao passar o mouse (Tooltips do Power BI), no HTML e no React. Tudo fictício, sem rede. |
 | `powerbi_migracao` | `testes_formas.py` | As formas novas (cascata, mapa de calor, barra com meta, gráficos lado a lado, cartão com tendência), da escolha ao desenho. |
 | `powerbi_migracao` | `testes_formulas.py` | Testes das fórmulas que calculam valor a valor ou trocam a relação: TREATAS, USERELATIONSHIP, ADDCOLUMNS, FILTER com medida, |
 | `powerbi_migracao` | `testes_layout.py` | Casos fictícios da aparência e da conferência de layout, sem rede: python3 powerbi_migracao/conferir_layout.py |

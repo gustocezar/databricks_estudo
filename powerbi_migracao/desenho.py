@@ -127,6 +127,7 @@ def _agg(c: dict) -> dict:
     return {**c, "t": "agg", "func": "MIN"} if c["t"] == "col" else c
 
 
+COM_DICA = {"linha", "area", "barra", "barra_h", "pizza", "dispersao", "cascata", "meta", "tendencia"}      # formas que mostram, ao passar o mouse, os campos extras do original
 MAX_SUBTOTAIS = 2          # níveis de linha da matriz que ganham subtotal: cada um é uma consulta a mais, e a do nível seguinte é bem maior
 
 
@@ -371,11 +372,10 @@ class Plano:
         return " e ".join(ms[:3]) + (" por " + " e ".join(gs[:2]) if gs else "")
 
     def _visual(self, i, pg, v, base, filtros, ps, d, muda, kpis):
-        campos, grupos, medidas = [], [], []
+        campos, grupos, medidas, extras = [], [], [], []
         for papel, cs in v["papeis"].items():
             if papel in ("Tooltips", "Gradient", "MinValue", "MaxValue"):
-                if papel == "Tooltips" and cs:
-                    muda = "; ".join(filter(None, [muda, "os campos extras da dica ficam de fora"]))
+                extras += cs if papel == "Tooltips" else []
                 continue
             for c in cs:
                 if c["t"] == "?":
@@ -406,6 +406,21 @@ class Plano:
                 (grupos if c["t"] in ("col", "nivel") else medidas).append(dict(c, _p=p))
         if not grupos and not medidas:
             raise X.NaoTraduz("visual sem campos")
+        perdeu = []
+        for c in extras:                                               # os campos extras da dica vão na mesma consulta; o que não traduz fica de fora, e a nota diz
+            if (_chave(c), c["t"], c.get("func")) in vistos:
+                continue
+            try:
+                if c["t"] not in ("med", "agg") or not medidas or not grupos or base["tipo"] not in COM_DICA or d.get("sql"):
+                    raise X.NaoTraduz("sem lugar na dica")
+                X.traduzir_visual(self.m, grupos=[dict(g) for g in grupos], medidas=[c], filtros=filtros, fontes=self.fontes)
+            except X.NaoTraduz:
+                perdeu.append(c.get("rotulo") or c.get("nome") or "campo não lido")
+                continue
+            vistos[(_chave(c), c["t"], c.get("func"))] = "dica"
+            medidas.append(dict(c, _p="dica"))
+        if perdeu:
+            muda = "; ".join(filter(None, [muda, f"fica de fora da dica: {', '.join(dict.fromkeys(perdeu))}"]))
         sub = v["subtitulo"] if isinstance(v["subtitulo"], dict) else None
         if sub and sub["t"] == "med" and not grupos:
             medidas.append(dict(sub, _p="sub", rotulo=None))
@@ -1046,6 +1061,8 @@ def _widget(v, plano, notas, pg):
     desc = v.get("subtitulo") or " · ".join(descs)
     frame = {"showTitle": True, "title": v["titulo"] or cols[0]["rotulo"], **({"showDescription": True, "description": desc} if desc else {})}
     onde = f"{pg['titulo']} / {frame['title']}"
+    if de("dica"):
+        notas.append(f"{onde}: os campos extras da dica ({', '.join(c['rotulo'] for c in de('dica'))}) ficam só no HTML e no React")
 
     def eixo(c, tipo=None):
         return {"fieldName": c["nome"], "displayName": c["rotulo"], "scale": {"type": tipo or ("temporal" if c["f"]["t"] == "data" else "categorical")}}
