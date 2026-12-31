@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:39. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:44. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -154,6 +154,7 @@
 | `powerbi_migracao` | `pedido.py` | Relatório que chega sem o modelo semântico: em vez de só dizer "não migrado", diz o que pedir, a quem e por quê. |
 | `powerbi_migracao` | `ponte.py` | Do relatório migrado à apresentação: põe os números do HTML da migração no formato que paineis_html/apresentacao.py lê. Não consulta nada. |
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |
+| `powerbi_migracao` | `proximo.py` | Em que etapa está cada relatório migrado, o que falta e qual é o próximo comando. Só lê a pasta: sem rede, sem Databricks e sem cota. |
 | `powerbi_migracao` | `recortes.py` | Confere o relatório migrado contra o Power BI em vários recortes, e não só na tela como ela abre. |
 | `powerbi_migracao` | `regressao.py` | Regressão de um projeto do Power BI (.pbip): os números de antes e de depois de uma mudança, com o mesmo dado fictício. |
 | `powerbi_migracao` | `tela.py` | Filtros combinados e período escolhido no HTML. O arquivo não consulta na hora: aqui se decide que combinações ele leva prontas. |

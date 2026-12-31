@@ -15,6 +15,7 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              linhagem da base bruta aos visuais; sem rede (rode `linhagem` antes, para conferir o catálogo)
   desempenho <apelido> [--analisador <arquivo.json>]   tempo de cada indicador e de abertura de cada página: Power BI
                              (pelo link ou pela exportação do Performance Analyzer) × Databricks, e o ganho
+  proximo    [<apelido>]     em que etapa está cada relatório, o que falta, de quem é a vez e o próximo comando; só lê a pasta
   observar   [<apelido>]     observabilidade da migração: etapa, parecer e big numbers de cada relatório, em .md e .html
   consultar  <apelido>       roda as consultas (só leitura) e põe os números no HTML; usa o warehouse
   conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
@@ -69,6 +70,7 @@ import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
 import leitor  # noqa: E402
 import padroes_pii  # noqa: E402
+import proximo  # noqa: E402
 import tela as TL  # noqa: E402
 
 SAIDA = RAIZ / "specs" / ".local" / "powerbi"
@@ -837,7 +839,7 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     inv = leitor.ler(origem, modelo)
     inv["nome"] = titulo or inv["nome"]
     inv["arquivos"] = {k: x for k, c in (("relatório", origem), ("modelo", modelo)) if (x := impressao(c))}
-    grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo, "arquivos": inv["arquivos"]}, ensure_ascii=False) + "\n")     # para o `refazer`
+    grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo, "arquivos": inv["arquivos"], "programa": proximo.versao()}, ensure_ascii=False) + "\n")     # para o `refazer`
     limpar_leitura(pasta)
     grava(pasta / "inventario.json", json.dumps(inv, ensure_ascii=False, indent=1, default=str) + "\n")
     r = gerar(inv, pasta, dec)
@@ -908,6 +910,8 @@ def main(args=None) -> int:
             import lote
             nome = op.get("nome") or sys.exit("dê um apelido ao lote com --nome")
             return lote.rodar(alvo, nome)
+        if cmd == "proximo":
+            return proximo.rodar(SAIDA, Q.apelido(alvo) if alvo else None)
         if cmd == "observar":
             import assessment as A
             ls = A.observar(SAIDA, [Q.apelido(alvo)] if alvo else None)

@@ -106,6 +106,9 @@ python powerbi_migracao/migrar.py consultar relatorio_a --perfil <perfil> --ware
 python powerbi_migracao/migrar.py recortes relatorio_a --perfil <perfil> --warehouse <id do warehouse>
 ```
 
+**São vários relatórios, ou já começou e parou?** `python powerbi_migracao/migrar.py proximo` diz onde cada um está. Para o Copilot levar todos, use o
+[passo a passo dele](../../powerbi_migracao/FLUXO_COPILOT.md).
+
 **Já migrou este relatório nesta máquina antes de 24/12?** Depois do login, rode só o comando abaixo: ele relê o arquivo, consulta, faz os recortes e homologa.
 
 ```powershell

@@ -18,6 +18,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: próximo passo de cada relatório e guia para o Copilot
+- **O que mudou:**
+  - `migrar.py proximo` mostra, por relatório, as 10 etapas até o aceite, o que falta, de quem é a vez e o próximo comando; sai com 0 só quando tudo está feito;
+  - o estado sai dos arquivos de cada etapa, e não do que o agente diz; relatório lido por outra versão do programa volta para a leitura;
+  - `FLUXO_COPILOT.md`: o texto para colar no agente, o ciclo, quando parar e o que fazer quando o erro é do projeto.
+- **Por quê:** com vários relatórios em andamento, o agente não tinha como saber o que faltava em cada um, nem que a leitura era de uma versão antiga.
+- **Onde:** `powerbi_migracao/` (`proximo.py` e `FLUXO_COPILOT.md`, novos; `migrar.py`), a skill `/migrar-powerbi`, o roteiro do teste externo, `governanca/guarda.py` (o comando entra nos livres, porque só lê a pasta) e `governanca/mutantes.py`.
+- **Conferência:** `proximo.py testar` 16/16; 6 mutantes novos pegos; bateria sem rede sem falha.
+- **Não verificado:** o Copilot seguindo o guia do começo ao fim.
+- **Docs atualizadas:** skill · roteiro · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: botões do original dentro da página
 - **O que mudou:**
   - no HTML e no React, os botões (bookmarks) trocam o que a página mostra sem sair dela, no lugar em que o original os põe; antes, cada um virava uma aba;

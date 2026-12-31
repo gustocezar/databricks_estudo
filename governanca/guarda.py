@@ -59,7 +59,7 @@ EXECUTA = re.compile(r"\.py\b[^;&|\n]*\s--executar(?:-widgets)?\b")
 VERBOS_LIVRES = {"testar", "checar", "gerar", "exemplo", "sugerir", "servir", "status"}
 LIVRES = {"apelidos.py": "verificar", "bootstrap.py": "instalar", "fabrica.py": "evidencia", "gerar_catalogo.py": "ensaio", "gerar_conformidade.py": "politicas",
           "gerar_powerbi.py": "referencia visoes", "licoes.py": "buscar", "linhagem_base.py": "verificar comparar", "modulos.py": "planejar", "tags_obrigatorias.py": "politicas",
-          "migrar.py": "apresentar assessment desempenho escopo ficticio layout linhagem lote mapa melhorias observar tudo", "mudar.py": "propor regressao ver",
+          "migrar.py": "apresentar assessment desempenho escopo ficticio layout linhagem lote mapa melhorias observar proximo tudo", "mudar.py": "propor regressao ver",
           "painel_html.py": "appkit desenhar escolher variantes", "tuning.py": "inventario"}
 GUIAS = (".agents/skills/*/SKILL.md", "specs/harness/ROTEIRO_TRABALHO.md", "specs/aplicar-base-bruta/PASSO_A_PASSO.md", "specs/aplicar-base-bruta/modelos/TAREFAS.md",
          "powerbi_migracao/README.md", "powerbi_migracao/MUDAR.md", "paineis_html/README.md")

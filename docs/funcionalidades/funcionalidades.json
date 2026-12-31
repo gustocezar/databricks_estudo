@@ -271,6 +271,7 @@
     "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
     "Migrar um relatório do Power BI (17/12)",
     "Classe de cada diferença (23/12)",
+    "Próximo passo de cada relatório migrado (31/12)",
     "Botões do original dentro da página (31/12)",
     "Campos extras da dica ao passar o mouse (31/12)",
     "Matriz com subtotal que abre e fecha (31/12)",
@@ -353,7 +354,7 @@
      "segundos": 1.2
     }
    ],
-   "lacunas": 22
+   "lacunas": 23
   },
   {
    "id": "catalogo",
@@ -792,6 +793,16 @@
    "origem": "09 · Migrar um relatório do Power BI (17/12)",
    "falta": "o notebook do dbldatagen e o `dados.sql` rodados no Databricks; a conferência das fórmulas no Power BI Desktop com o dado fictício; o relatório sem modelo na tela do estúdio; as páginas criadas por bookmark e o rótulo do cartão vistos no AI/BI e no React; grupos num relatório real do formato antigo; o SQL de muitos para muitos e da junção do Power Query no Databricks (só no DuckDB); a escolha e o dado fictício nas telas com um relatório real; um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real, agora pelo navegador; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
    "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Próximo passo de cada relatório migrado (31/12)",
+   "falta": "o Copilot seguindo o [passo a passo](../powerbi_migracao/FLUXO_COPILOT.md) do começo ao fim",
+   "evidencia": "outra máquina e o dono",
    "quem": "dono",
    "impacto": "dono",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"

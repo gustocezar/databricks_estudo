@@ -851,6 +851,14 @@ PORTOES = {
     "dica_no_slide": ("powerbi_migracao/ponte.py", [
         ("slide-recusa", '        if c["papel"] != "dica":', "        if True:", "o gráfico com dica extra some da apresentação"),
     ], "powerbi_migracao/testes_dicas.py"),
+    "proximo_passo": ("powerbi_migracao/proximo.py", [
+        ("versao-ignorada", 'plano and origem.get("programa") == versao()', "plano", "relatório lido por versão antiga segue sem as correções"),
+        ("ficticio-passa", 'dados and not dados.get("ficticio")', "dados", "número inventado conta como consulta feita"),
+        ("reprovado-passa", 'p and p.startswith("HOMOLOGADO") and not velha', "p and not velha", "relatório reprovado vai para a entrega"),
+        ("planilha-velha", "planilha.stat().st_mtime > hom.stat().st_mtime", "False", "a homologação vale para números que já mudaram"),
+        ("aceite-alheio", ' and a.get("selo") == hashlib.sha256(h.read_bytes()).hexdigest()', "", "o aceite de outro relatório vale para este"),
+        ("sempre-zero", "return 0 if all(f for _, f in r) else 1", "return 0", "o agente entende que acabou"),
+    ]),
     "botoes_na_leitura": ("powerbi_migracao/visoes.py", [
         ("painel-nao-filtra", '            v["no_botao"] = True\n', "            pass\n", "o filtro do painel escondido só vale com o painel aberto, e o número muda sem aviso"),
         ("barra-vazia", """if p.get("marca") not in feitos]""", "if False]", "o que nenhum botão alcança fica escondido para sempre"),
