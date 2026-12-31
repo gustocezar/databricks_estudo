@@ -2,7 +2,7 @@
 
 > Gerado por `governanca/licoes.py gerar` a partir de `casos.yml`. Não edite à mão.
 
-São 11 casos, que reúnem 26 das 172 lições e 20 repetições. 10 têm teste ou portão; 1 ainda depende de alguém lembrar.
+São 11 casos, que reúnem 26 das 173 lições e 20 repetições. 10 têm teste ou portão; 1 ainda depende de alguém lembrar.
 
 Antes de tentar um conserto, procure aqui:
 

@@ -395,7 +395,17 @@ def filtro(f: dict) -> dict | None:
     alias = {x["Name"]: x.get("Entity") for x in q.get("From", [])}
     conds = [condicao(w["Condition"], alias) for w in q.get("Where", [])]
     ok = f.get("type") not in ("TopN", "RelativeDate", "RelativeTime") and all(conds)
-    return {"campo": cp, "cond": conds if ok else None, "tipo": f.get("type"), "nao_lido": not ok}
+    return {"campo": cp, "cond": conds if ok else None, "tipo": f.get("type"), "nao_lido": not ok, **(_top_n(q) if f.get("type") == "TopN" else {})}
+
+
+def _top_n(q: dict) -> dict:
+    """{"top": [quantos, medida que ordena, do maior para o menor]} do filtro Top N com uma medida só; {} se ele tem outra forma."""
+    sub = next((((x.get("Expression") or {}).get("Subquery") or {}).get("Query") for x in q.get("From", []) if (x.get("Expression") or {}).get("Subquery")), None) or {}
+    alias, ordem = {x["Name"]: x.get("Entity") for x in sub.get("From", [])}, sub.get("OrderBy") or []
+    m = campo(ordem[0].get("Expression") or {}, alias) if len(ordem) == 1 else None
+    if not m or m["t"] not in ("med", "agg") or not isinstance(sub.get("Top"), int) or sub.get("Where") or len(q.get("Where", [])) != 1:
+        return {}
+    return {"top": [sub["Top"], m, ordem[0].get("Direction") == 2]}
 
 
 def _valor_obj(objs: dict, grupo: str, prop: str):
@@ -987,6 +997,7 @@ def _param(expr: str, expressoes: dict) -> str | None:
     return m.group(1).replace('""', '"') if m else None
 
 
+HOJE = "current_date()"      # Date.From(DateTime.LocalNow()): o dia em que a consulta roda, como no Power BI o dia da carga
 PASSOS_OK = {"Table.TransformColumnTypes", "Table.RenameColumns", "Table.SelectColumns", "Table.RemoveColumns", "Table.ReorderColumns", "Table.SelectRows", "Table.Distinct", "Table.Buffer"}
 
 
@@ -1005,6 +1016,20 @@ def _junta_so_para_filtrar(e: str, r: dict) -> set[str]:
         return set()
     r["juncoes"] = out
     return {"Table.NestedJoin"}
+
+
+PARTE_DA_DATA = {"Year": "YEAR({})", "Month": "MONTH({})", "Day": "DAY({})", "QuarterOfYear": "QUARTER({})", "StartOfMonth": "CAST(date_trunc('MONTH', {}) AS DATE)", "EndOfMonth": "last_day({})"}
+
+
+def _colunas_novas(e: str, r: dict) -> set[str]:
+    """Table.AddColumn que só tira uma parte de uma data (ano, mês, dia…) vai para r["novas"]: {coluna: [SQL com {}, coluna de origem]}.
+    Devolve {"Table.AddColumn"} só quando todas são assim; senão a tabela continua pendente."""
+    achadas = re.findall(r'Table\.AddColumn\s*\(\s*(?:#"[^"]+"|[\w.]+)\s*,\s*"([^"]+)"\s*,\s*each\s+Date\.(\w+)\s*\(\s*\[([^\]]+)\]\s*\)\s*(?:,\s*(?:type\s+)?[\w.]+\s*)?\)', e)
+    novas = {n: [PARTE_DA_DATA[f], c.strip('#"')] for n, f, c in achadas if f in PARTE_DA_DATA}
+    if not novas or len(novas) != len(re.findall(r"\bTable\.AddColumn\b", e)) or any(c in novas for _, c in novas.values()) or any(c in novas for c, _, _ in r["filtros"]):
+        return set()
+    r["novas"] = novas
+    return {"Table.AddColumn"}
 
 
 def _liga_juncoes(out: dict, expressoes: dict) -> None:
@@ -1058,15 +1083,68 @@ def origem_m(expr: str, expressoes: dict, fundo: int = 0) -> dict:
     for bloco in re.findall(r"Table\.RenameColumns\s*\((.*?\}\s*\})", e, re.S):
         r["renomes"].update({b: a for a, b in re.findall(r'\{\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\}', bloco)})
     for cond in re.findall(r"Table\.SelectRows\s*\([^,]+,\s*each\s*(.*?)\)\s*(?:,|\n|in\b|$)", e, re.S):
-        c = re.fullmatch(r'\(?\s*\[([^\]]+)\]\s*(=|<>|>=|<=|>|<)\s*("(?:[^"]|"")*"|-?\d+(?:\.\d+)?|null|true|false)\s*\)?', cond.strip())
+        cond = re.sub(r"\b(?:Date\.From|DateTime\.Date)\s*\(\s*DateTime\.LocalNow\s*\(\s*\)\s*\)", HOJE, cond)
+        c = re.fullmatch(rf'\(?\s*\[([^\]]+)\]\s*(=|<>|>=|<=|>|<)\s*("(?:[^"]|"")*"|-?\d+(?:\.\d+)?|null|true|false|{re.escape(HOJE)})\s*\)?', cond.strip())
         if c:
             r["filtros"].append([c.group(1).strip('#"'), c.group(2), c.group(3)])
         else:
             r["pendencias"].append(f"filtro do Power Query a reproduzir: {cond.strip()[:120]}")
     feitas = _junta_so_para_filtrar(e, r)
+    feitas = feitas | _colunas_novas(e, r)
     for passo in sorted(set(re.findall(r"\bTable\.\w+", e)) - PASSOS_OK - feitas):
         r["pendencias"].append(f"passo do Power Query a reproduzir: {passo}")
     return r
+
+
+def _datatable(expr: str) -> dict | None:
+    """Tabela escrita à mão em DAX (DATATABLE) → o SQL com as mesmas linhas, e a primeira coluna sem repetição, que serve de chave."""
+    import dax as X
+    try:
+        t = X.fichas(expr.strip())
+    except X.NaoTraduz:
+        return None
+    tipos, i, cols = {"STRING": "STRING", "INTEGER": "BIGINT", "DOUBLE": "DOUBLE", "CURRENCY": "DOUBLE", "BOOLEAN": "BOOLEAN"}, 2, []
+    if [x.upper() for _, x in t[:2]] != ["DATATABLE", "("]:
+        return None
+    while i + 3 < len(t) and t[i][0] == "txt":
+        if t[i + 1][1] not in (",", ";") or t[i + 2][1].upper() not in tipos:
+            return None
+        cols.append((t[i][1][1:-1].replace('""', '"'), tipos[t[i + 2][1].upper()]))
+        i += 4
+    linhas, atual, resto = [], None, t[i:]
+    if not cols or [x for _, x in resto[:1]] != ["{"] or [x for _, x in resto[-2:]] != ["}", ")"]:
+        return None
+    j, meio = 0, resto[1:-2]
+    while j < len(meio):
+        tipo, x = meio[j]
+        if x == "{" and atual is None:
+            atual = []
+        elif x == "}" and atual is not None:
+            linhas.append(atual)
+            atual = None
+        elif x in (",", ";"):
+            pass
+        elif atual is None:
+            return None
+        elif tipo == "txt":
+            atual.append(X.lit(x[1:-1].replace('""', '"')))
+        elif x == "-" and j + 1 < len(meio) and meio[j + 1][0] == "num":
+            atual.append("-" + meio[j + 1][1])
+            j += 1
+        elif tipo == "num" or x.upper() in ("TRUE", "FALSE"):
+            atual.append(x.upper())
+        elif x.upper() == "BLANK":
+            atual.append("NULL")
+            j += 2 if [y for _, y in meio[j + 1:j + 3]] == ["(", ")"] else 0
+        else:
+            return None
+        j += 1
+    if atual is not None or not linhas or any(len(x) != len(cols) for x in linhas):
+        return None
+    sel = ", ".join(f"CAST(c{i} AS {tp}) AS {X.q(n)}" for i, (n, tp) in enumerate(cols))
+    sql = f"SELECT {sel} FROM (VALUES {', '.join('(' + ', '.join(x) + ')' for x in linhas)}) AS v({', '.join(f'c{i}' for i in range(len(cols)))})"
+    chave = next((n for i, (n, _) in enumerate(cols) if len({x[i] for x in linhas}) == len(linhas) and "NULL" not in {x[i] for x in linhas}), None)
+    return {"sql": sql, "renomes": {f"[{n}]": n for n, _ in cols}, "pendencias": [], "chave": chave}
 
 
 def linhagem(modelo: dict) -> dict:
@@ -1077,7 +1155,7 @@ def linhagem(modelo: dict) -> dict:
             out[n] = {"conector": "só medidas" if t["medidas"] else "desconhecido", "objeto": None, "sql": None, "renomes": {}, "filtros": [], "pendencias": []}
         elif p["tipo"] in ("calculated", "calculationGroup"):
             out[n] = {"conector": "calculada em DAX", "objeto": None, "sql": None, "renomes": {}, "filtros": [],
-                      "pendencias": [f"tabela calculada em DAX a reproduzir em SQL: {' '.join(p['expr'].split())[:160]}"]}
+                      "pendencias": [f"tabela calculada em DAX a reproduzir em SQL: {' '.join(p['expr'].split())[:160]}"], **(_datatable(p["expr"] or "") or {})}
         else:
             out[n] = origem_m(p["expr"], modelo["expressoes"])
             if t["particoes"] > 1:

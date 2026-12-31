@@ -964,3 +964,6 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L172** Trabalho longo grava cada pedaço pronto, e o que é longo não vai na linha de comando. Em 31/12, a busca dos números guardava as consultas prontas só na memória: o
   programa fechava e tudo recomeçava. E o SQL ia inteiro na linha de comando, que no Windows para em 32.767 letras (WinError 206); no Mac, passava. **Faça assim:** corpo de chamada vai por
   arquivo temporário; o que ficou pronto vai para o disco com a hora, a conta e um prazo; e o teste usa um SQL maior que o limite. (`governanca/sql_util.py`, `powerbi_migracao/migrar.py`)
+- **L173** Vazio não é igual no DAX e no SQL. No DAX, `BLANK() <= data` é verdadeiro, porque o vazio vale zero; no SQL, `NULL <= data` não é. Em 31/12, um
+  teste com a conta refeita à mão mostrou que o tradutor já fazia isso com número, mas não com data: um acumulado até o fim do mês perdia, sem aviso, as linhas sem data. **Faça
+  assim:** todo tipo de comparação tem um caso com vazio dos dois lados, e o dado do teste traz linha sem data e fato sem cadastro. (`powerbi_migracao/dax.py`)

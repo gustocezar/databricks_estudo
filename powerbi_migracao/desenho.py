@@ -197,6 +197,18 @@ class Plano:
                 abertos.append(f["campo"])
         return com, abertos, ruins
 
+    @staticmethod
+    def _top_n(v) -> int | None:
+        """O N do filtro Top N, quando ele escolhe a única categoria do visual pela única medida dele: aí o corte cabe na própria consulta."""
+        top = [f for f in v["filtros"] if f.get("tipo") == "TopN"]
+        campos = [c for cs in v["papeis"].values() for c in cs]
+        cats, meds = [c for c in campos if c["t"] in ("col", "nivel")], [c for c in campos if c["t"] in ("med", "agg")]
+        if len(top) != 1 or not top[0].get("top") or not top[0]["top"][2] or len(cats) != 1 or len(meds) != 1:
+            return None
+        n, m, _ = top[0]["top"]
+        so = lambda c: tuple(c.get(k) for k in ("t", "tabela", "nome", "func"))      # noqa: E731
+        return n if so(cats[0]) == so(top[0]["campo"]) and so(meds[0]) == so(m) else None
+
     # --- páginas e visuais
 
     def _periodo(self, c, v) -> tuple[dict | None, str | None]:
@@ -307,6 +319,8 @@ class Plano:
                 base["titulo"] = self._titulo_padrao(v)
             vc, _, vr = self._filtros(v["filtros"], "do visual")
             d = (self.dec.get("visuais") or {}).get(f"{pg['titulo']}/{base['titulo']}") or (self.dec.get("visuais") or {}).get(v["id"]) or {}
+            if (topo := self._top_n(v)) and not d.get("limite") and not d.get("sql"):
+                d = {**d, "limite": topo, "empates": True}
             if d.get("ignorar"):
                 self._anota(pg, v, "—", FORA, d.get("motivo", "fora da migração por decisão"))
                 continue
@@ -404,11 +418,11 @@ class Plano:
             ordem = [{"campo": medidas[0], "desc": True}]          # o padrão do Power BI: do maior para o menor
         if base["tipo"] == "tendencia":
             ordem = [{"campo": grupos[0], "desc": False}]           # o número grande é o do último ponto: a ordem é a do tempo
-        feito = [n for n in self.trocas if self._usa(medidas, n)] + [t for t in self.fontes if self._le(medidas + grupos, t)] + (["SQL do visual"] if d.get("sql") else []) + (["limite"] if d.get("limite") else [])
+        feito = [n for n in self.trocas if self._usa(medidas, n)] + [t for t in self.fontes if self._le(medidas + grupos, t)] + (["SQL do visual"] if d.get("sql") else []) + (["limite"] if d.get("limite") and not d.get("empates") else [])
         estado = AGENTE if feito or any(c[0] == "dax" for f in filtros for c in f["cond"]) else TROCADO if muda else IGUAL
         nota = "; ".join(filter(None, [muda, f"traduzido pelo agente, confira: {', '.join(feito)}" if feito else None]))
         esc = [{"campo": self.escolhas[p]["campo"], "parametro": p, "periodo": self.escolhas[p]["periodo"]} for p in ps]
-        a = {"grupos": grupos, "medidas": medidas, "filtros": filtros, "escolhas": esc, "ordem": ordem, "fontes": self.fontes, "limite": d.get("limite")}
+        a = {"grupos": grupos, "medidas": medidas, "filtros": filtros, "escolhas": esc, "ordem": ordem, "fontes": self.fontes, "limite": d.get("limite"), **({"empates": True} if d.get("empates") else {})}
         if kpis is not None and base["tipo"] == "kpi" and not grupos and not d:
             X.traduzir_visual(self.m, **a)                         # falha aqui, sozinho, antes de entrar na consulta conjunta
             kpis.append((base, medidas))

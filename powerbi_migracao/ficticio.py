@@ -282,7 +282,7 @@ class Motor:
             orfa = {"string": "'SEM CADASTRO'"}.get(tipo, str(self.n[mt] + 999)) if tipo != "dateTime" else None
             v = self.chave_de(mt, mc, i)
             if tipo == "string" != self._tipo(mt, mc):                       # o fato guarda como texto a chave que é número no cadastro
-                v = f"CAST({v} AS STRING)"
+                v, orfa = f"CAST({v} AS STRING)", orfa and f"'{self.n[mt] + 999}'"      # a fórmula pode converter o código: o que não tem par também é número
             elif (mt, mc) in self.numericas and tipo != "string":            # e o contrário: número no fato, texto no cadastro
                 v = f"{i} + 1"
             return f"CASE WHEN {sorte(k + '#orfa')} % {ORFAS} = 0 THEN {orfa} ELSE {v} END" if orfa and self.n[t] >= ORFAS else v

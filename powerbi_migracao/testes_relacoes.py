@@ -169,7 +169,17 @@ def testes(ok) -> None:
     testes_dois_sentidos(ok, recusa)
     seguida = modelo()
     seguida["relacoes"].append({**seguida["relacoes"][0], "de": ["Produtos", "linha"], "para": ["Troca", "campo"]})
-    ok("duas relações muitos para muitos em sequência ficam pendentes", "em sequência" in recusa(lambda: X.traduzir_visual(seguida, [], [med("Qtd")], [em("Troca", "campo", "x")])))
+    if importlib.util.find_spec("duckdb"):
+        seguida["tabelas"]["Troca"]["origem"] = {**seguida["tabelas"]["Lojas"]["origem"], "objeto": "c.s.troca"}
+        seguida["tabelas"]["Troca"]["colunas"]["campo"]["fonte"] = "campo"
+        con = banco()
+        con.execute("CREATE TABLE c.s.troca (campo VARCHAR)")
+        con.execute("INSERT INTO c.s.troca VALUES ('X'), ('X'), ('W')")
+        ok("duas relações muitos para muitos em sequência: a segunda lista de chaves filtra a primeira, sem somar duas vezes", tenta(con, X.traduzir_visual(seguida, [col("Troca", "campo")], [med("Qtd")])["sql"]) == [("X", soma(fatos(lambda p: p[2] == "X")))])
+        tela = dict(tenta(con, X.traduzir_visual(seguida, [], [med("Qtd")], escolhas=[{"campo": col("Troca", "campo"), "parametro": "c"}], modo="html")["sql"]))
+        ok("duas relações em sequência: em Todos, o filtro da tela não tira nem o fato sem cadastro", tela == {X.TODOS: 72, "W": None, "X": soma(fatos(lambda p: p[2] == "X"))})
+        con.close()
+    ok("ler uma coluna através de muitos para muitos continua pendente", "muitos para muitos" in recusa(lambda: X.traduzir_visual(modelo(), [], [{"t": "med", "tabela": "Itens", "nome": "Qtd"}], medidas_dax={"Qtd": "SUMX(Itens, RELATED(Produtos[cod]))"})))
     ok("a cultura do modelo também sai do projeto .pbip", L.ler_tmdl({"model.tmdl": "model Model\n\tculture: pt-BR\n"}).get("cultura") == "pt-BR")
 
     def pag(tipo, papeis, nome, campos=None):
@@ -221,7 +231,6 @@ def testes_dois_sentidos(ok, recusa) -> None:
     ciclo = copy.deepcopy(m)
     ciclo["relacoes"] += [{**ciclo["relacoes"][1], "de": [t, "data"], "para": ["Solta", "x"]} for t in ("Vendas", "Metas")]
     ok("dois sentidos: com mais de um caminho para o filtro, fica pendente em vez de escolher um", "mais de um caminho" in recusa(lambda: X.traduzir_visual(ciclo, [], [meta], [em("Tipos", "tipo", "Novo")])))
-    ok("dois sentidos: o filtro que atravessa duas relações assim fica pendente", "em sequência" in recusa(lambda: X.traduzir_visual(m, [], [dias], [em("Vendedores", "nome", "Ana")])))
     if not importlib.util.find_spec("duckdb"):
         return
     con = P.conexao({"c.s.vendas": ([("vend", "VARCHAR"), ("tipo", "INT"), ("data", "DATE"), ("valor", "INT")], VENDAS), "c.s.vendedores": ([("cod", "VARCHAR"), ("nome", "VARCHAR"), ("area", "VARCHAR")], VENDEDORES),
@@ -241,6 +250,7 @@ def testes_dois_sentidos(ok, recusa) -> None:
     ok("dois sentidos: o filtro passa pelo fato e chega ao calendário", roda([], [dias, ultimo], [em("Tipos", "tipo", "Novo")]) == [(len(novo), max(novo))] and roda([], [dias]) == [(90,)])
     ok("dois sentidos: dois filtros valem na mesma venda, e não cada um numa", roda([], [dias], [em("Tipos", "tipo", "Troca"), em("Vendas", "vend", "B2")]) == [(None,)])
     ok("dois sentidos: pelo calendário, o filtro chega ao outro fato", roda([], [meta], [em("Tipos", "tipo", "Novo")]) == [(sum(v for d, v in METAS if d in novo),)] == [(3000,)] and roda([], [meta]) == [(7000,)])
+    ok("dois sentidos: o filtro que atravessa duas relações assim chega ao calendário e ao outro fato", roda([], [dias, ultimo, meta], [em("Vendedores", "nome", "Ana")]) == [(2, D(2026, 1, 20), 1000)] and roda([col("Vendedores", "area")], [dias]) == [("Norte", 1), ("Sul", 2)])
     ok("dois sentidos: o filtro de tabela sem relação não muda o número, como no Power BI", roda([], [valor], [em("Solta", "x", "p")]) == [(310,)])
     esc = [{"campo": col("Vendedores", "area"), "parametro": "area"}]
     ok("dois sentidos: o filtro da tela, em Todos e em cada valor", dict(roda([], [valor], escolhas=esc, modo="html")) == {X.TODOS: 310, "Sul": 30, "Norte": 40})
@@ -249,6 +259,8 @@ def testes_dois_sentidos(ok, recusa) -> None:
     ok("lista sem medida: o filtro da tela no HTML tira linhas", {b for a, b in lista if a == "Troca"} == {"A1", "Z9"} and {b for a, b in lista if a == X.TODOS} == {"A1", "B2", "Z9", None})
     lista = roda([col("Vendas", "vend")], [], escolhas=[{"campo": col("Vendas", "tipo"), "parametro": "tipo"}], modo="html")
     ok("lista sem medida: o filtro da tela sobre outra coluna da mesma tabela também tira linhas", {b for a, b in lista if a == "2"} == {"A1", "Z9"})
+    con.execute("INSERT INTO c.s.vendas VALUES ('B2', 1, DATE '2026-02-03', 5)")
+    ok("dois sentidos: duas vendas no mesmo dia contam um dia só", roda([], [dias, meta], [em("Tipos", "tipo", "Novo")]) == [(len(novo), 3000)])
     con.close()
 
 

@@ -7,6 +7,7 @@ ALL, REMOVEFILTERS e as funções de data só mudam essa lista de filtros, como 
 """
 from __future__ import annotations
 
+import contextlib
 import re
 from typing import NamedTuple
 
@@ -171,6 +172,15 @@ class V(NamedTuple):
     tipo: str = "?"          # num · txt · data · bool · ?
 
 
+class Adia(NamedTuple):
+    """Variável que não é um valor: guarda a expressão, com o contexto de onde foi escrita, para quem souber usar a tabela."""
+    erro: Exception
+    expr: tuple
+    ctx: tuple
+    var: dict
+    ligacoes: tuple = ()     # relações trocadas por USERELATIONSHIP no ponto em que a variável foi escrita
+
+
 class F(NamedTuple):
     """Um filtro do contexto."""
     tabela: str
@@ -178,6 +188,24 @@ class F(NamedTuple):
     sql: str
     de: str = "filtro"       # grupo (categoria do visual) ou filtro (página, visual, segmentação)
     livre: str | None = None  # na escolha da tela: a condição de estar em "Todos", que é o mesmo que não ter filtro
+    lista: tuple | None = None  # filtro que é uma lista de valores calculada antes: (SQL com a coluna chave_, colunas de s que ela traz)
+
+
+class Valores(NamedTuple):
+    """Tabela feita dos valores de uma ou mais colunas, com o que a fórmula acrescenta ou filtra em cada valor."""
+    cols: tuple              # ((tabela, coluna), …), todas da mesma tabela
+    ctx: tuple               # filtros que decidem quais valores aparecem
+    passos: tuple = ()       # (nome da coluna nova ou None para filtro, expressão, contexto, variáveis)
+    branco: bool = True      # VALUES mostra a linha em branco do fato sem cadastro; a tabela inteira, não
+    inteira: str | None = None  # a tabela, quando se percorrem as linhas dela pela chave
+
+
+class Linha(NamedTuple):
+    """Contexto de linha sobre Valores: a medida chamada aqui é filtrada pelo valor da linha."""
+    cols: dict               # (tabela, coluna) → V
+    novas: dict              # nome da coluna nova → V
+    filtros: tuple
+    tabela: str | None = None  # quando a linha é de uma tabela inteira
 
 
 TIPO = {"string": "txt", "int64": "num", "double": "num", "decimal": "num", "dateTime": "data", "boolean": "bool"}
@@ -187,6 +215,8 @@ MESES = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro 
 AGREGA = {"SUM": "SUM", "MIN": "MIN", "MAX": "MAX", "AVERAGE": "AVG", "COUNT": "COUNT", "COUNTA": "COUNT", "DISTINCTCOUNT": "DISTINCT", "DISTINCTCOUNTNOBLANK": "DISTINCTNB"}
 SEM_ERRO = {"DIVIDE", "COUNTROWS", "COUNTBLANK", "CALCULATE", "FILTER", "ALL", "ALLSELECTED", "ALLEXCEPT", "REMOVEFILTERS", "KEEPFILTERS", "VALUES", "DISTINCT", "SUMX", "MINX", "MAXX", "AVERAGEX", "COUNTX", "IF",
             "COALESCE", "BLANK", "ISBLANK", "ABS", "ROUND", "INT", "TRUE", "FALSE", "AND", "OR", "NOT", "SAMEPERIODLASTYEAR", "DATEADD", "DATESYTD", "DATESMTD", "DATESQTD", "TOTALYTD", "TOTALMTD", "TOTALQTD", "PREVIOUSMONTH", "PREVIOUSYEAR", "TODAY"}
+TABELAS = {"VALUES", "DISTINCT", "FILTER", "ADDCOLUMNS", "SUMMARIZE", "CALCULATETABLE", "ALL", "ALLSELECTED"}      # devolvem tabela: numa variável, só se calculam no uso
+NA_CONDICAO = {"YEAR", "MONTH", "DAY", "QUARTER", "ISBLANK", "LEFT", "RIGHT", "UPPER", "LOWER", "NOT", "AND", "OR", "TRIM", "INT", "ABS", "ROUND", "LEN", "MID", "DATEDIFF", "CONTAINSSTRING", "COALESCE"}
 ITERA = {"SUMX": "SUM", "AVERAGEX": "AVG", "MINX": "MIN", "MAXX": "MAX", "COUNTX": "COUNT"}
 DATAS = {"DATEADD", "DATESYTD", "DATESMTD", "DATESQTD", "SAMEPERIODLASTYEAR", "PREVIOUSMONTH", "PREVIOUSYEAR", "PREVIOUSDAY", "PARALLELPERIOD", "DATESBETWEEN", "DATESINPERIOD"}
 
@@ -197,22 +227,57 @@ class Tradutor:
     def __init__(self, modelo: dict, fontes: dict | None = None):
         self.m, self.fontes = modelo, fontes or {}
         self.etapas, self.cols, self.memo = [], [], {}     # etapas c1…cn; colunas de s
+        self.topo, self.base = 0, []                       # a etapa de onde se lê agora; as colunas que dizem de que linha se trata
+        self.ligacoes: tuple = ()                          # relações trocadas por USERELATIONSHIP
         self.usadas: dict[str, set] = {}                   # tabela → colunas físicas usadas
+        self.trazidas: dict[tuple, tuple] = {}             # (tabela, coluna calculada) → (agregação, relação, coluna da outra tabela)
         self.pilha: list[str] = []
         self.medidas = {}
         for t, x in modelo["tabelas"].items():
             for n in x["medidas"]:
                 self.medidas.setdefault(n.lower(), (t, n))
-        self.liga: dict[str, list] = {}
-        for r in modelo["relacoes"]:
-            if r["ativa"]:
-                self.liga.setdefault(r["de"][0], []).append(r)
-        # O filtro nos dois sentidos também vai do fato para o cadastro. Esse lado é lido como muitos para muitos: vale a lista das chaves que sobram.
-        self.volta = {t: rs for t in modelo["tabelas"] if (rs := [{**r, "de": r["para"], "para": r["de"], "muitos_para_muitos": True} for r in modelo["relacoes"]
-                                                                 if r["ativa"] and r["dois_lados"] and r["para"][0] == t])}
+        self._relaciona([r for r in modelo["relacoes"] if r["ativa"]])
         self.alvo_data = {tuple(r["para"]) for r in modelo["relacoes"] if self._tipo(*r["para"]) == "data"}
 
     # --- modelo
+
+    def _relaciona(self, relacoes):
+        self.ativas, self.liga = relacoes, {}
+        for r in relacoes:
+            self.liga.setdefault(r["de"][0], []).append(r)
+        # O filtro nos dois sentidos também vai do fato para o cadastro. Esse lado é lido como muitos para muitos: vale a lista das chaves que sobram.
+        self.volta = {t: rs for t in self.m["tabelas"] if (rs := [{**r, "de": r["para"], "para": r["de"], "muitos_para_muitos": True} for r in relacoes
+                                                                 if r["dois_lados"] and r["para"][0] == t])}
+
+    @contextlib.contextmanager
+    def _ligado(self, pares):
+        """USERELATIONSHIP: enquanto a expressão é lida, a relação pedida vale no lugar da que liga as mesmas duas tabelas."""
+        antes = self.ativas, self.ligacoes
+        try:
+            for a, b in pares:
+                r = next((r for r in self.m["relacoes"] if {tuple(r["de"]), tuple(r["para"])} == {a, b}), None)
+                if r is None:
+                    raise NaoTraduz(f"USERELATIONSHIP sem relação no modelo entre {a[0]}[{a[1]}] e {b[0]}[{b[1]}]")
+                resto = [x for x in self.ativas if {x["de"][0], x["para"][0]} != {a[0], b[0]}]
+                self._relaciona(resto)
+                if self.ida(r["de"][0], r["para"][0]) is not None:
+                    raise NaoTraduz(f"USERELATIONSHIP com outro caminho ativo entre {a[0]} e {b[0]}")
+                self._relaciona(resto + [r])
+                self.ligacoes = tuple(sorted({*self.ligacoes, (tuple(r["de"]), tuple(r["para"]))}))
+            yield
+        finally:
+            self._relaciona(antes[0])
+            self.ligacoes = antes[1]
+
+    def _ensaia(self, f):
+        """Tenta um jeito de ler; se não der, desfaz as etapas que ele deixou e devolve o erro para quem chamou."""
+        antes = len(self.etapas), list(self.cols), dict(self.memo), self.topo, list(self.base), {k: set(v) for k, v in self.usadas.items()}, list(self.pilha)
+        try:
+            return f()
+        except NaoTraduz:
+            n, self.cols, self.memo, self.topo, self.base, self.usadas, self.pilha = antes
+            del self.etapas[n:]
+            raise
 
     def _col(self, t, c):
         x = self.m["tabelas"].get(t) or next((v for k, v in self.m["tabelas"].items() if k.lower() == (t or "").lower()), None)
@@ -277,10 +342,14 @@ class Tradutor:
         """A tabela e as que ela alcança sem passar por muitos para muitos: no Power BI, ALL(fato) não limpa o filtro de quem está depois dessa relação."""
         return {x for x in self.m["tabelas"] if (c := self.ida(t, x)) is not None and not any(r["muitos_para_muitos"] for r in c)}
 
-    def ponte(self, r, sqls) -> tuple[str, list[str]]:
+    @staticmethod
+    def _citadas(textos) -> set:
+        return set(re.findall(r"\bs\.(\w+)", re.sub(r"'(?:[^'\\]|\\.|'')*'", "''", " ".join(textos))))
+
+    def ponte(self, r, filtros: dict) -> tuple[str, list[str]]:
         """Relação muitos para muitos: as chaves do cadastro que passam em todos os filtros dele, cada uma uma vez só, para o
-        cadastro com chave repetida não somar o fato de novo. `sqls`: {filtro: condição de ele estar em Todos, ou None}. Com tudo em
-        Todos, valem todas as chaves do fato, até a que não tem cadastro. → (SQL com a coluna chave_, colunas de s que os filtros citam)"""
+        cadastro com chave repetida não somar o fato de novo. `filtros`: {sql: F}. Com tudo em Todos, valem todas as chaves do
+        fato, até a que não tem cadastro. → (SQL com a coluna chave_, colunas de s que os filtros citam)"""
         d = r["para"][0]
         tabs, juncoes = {d: "d0"}, []
 
@@ -291,19 +360,32 @@ class Tradutor:
                     p = x["para"][0]
                     if p not in tabs:
                         if x["muitos_para_muitos"]:
-                            raise NaoTraduz(f"filtro que atravessa duas relações em sequência (muitos para muitos ou nos dois sentidos), até {p}")
+                            raise NaoTraduz(f"coluna lida através de uma relação muitos para muitos ou nos dois sentidos, até {p}")
                         tabs[p] = f"d{len(tabs)}"
                         juncoes.append(f"LEFT JOIN {self.cte(p)} {tabs[p]} ON {self._texto(x, self.fisica(x['de'][0], x['de'][1], tabs, resolve))} = {self._texto(x, self.fisica(p, x['para'][1], tabs, resolve))}")
                 if t not in tabs:
                     raise NaoTraduz(f"{t}[{c}] não é alcançada a partir de {d}")
                 return self.fisica(t, c, tabs, resolve)
             return FICHA.sub(troca, sql)
-        chave, conds = self._texto(r, resolve(ficha(*r["para"]))), [resolve(x) for x in sqls]
-        citadas = set(re.findall(r"\bs\.(\w+)", re.sub(r"'(?:[^'\\]|\\.|'')*'", "''", " ".join(conds))))
+        chave, conds, listas, dentro = self._texto(r, resolve(ficha(*r["para"]))), [], [], {}
+        for f in filtros.values():
+            outra = next((x for x in self.caminho(d, f.tabela) or [] if x["muitos_para_muitos"]), None)
+            if outra:                                    # mais uma relação assim no caminho: a lista de chaves dela filtra este cadastro
+                dentro.setdefault((*outra["de"], *outra["para"]), (outra, {}))[1][f.sql] = f
+            elif f.lista:
+                listas.append((*f.lista, resolve(ficha(f.tabela, min(f.colunas)))))
+            else:
+                conds.append(resolve(f.sql))
+        listas += [(*self.ponte(x, fs), self._texto(x, resolve(ficha(*x["de"])))) for x, fs in dentro.values()]
+        for i, (sql, cols, alvo) in enumerate(listas):
+            juncoes.append(f"JOIN ({sql}) e{i} ON e{i}.chave_ IS NOT DISTINCT FROM {alvo}")
+            conds += [f"(e{i}.{c} IS NOT DISTINCT FROM s.{c})" for c in cols]
+        sqls = {f.sql: f.livre for f in filtros.values()}
+        citadas = self._citadas(conds + [x for x in sqls.values() if x])
         cols = [c for c in self.cols if c in citadas]
-        de = f"(SELECT DISTINCT {', '.join(f's.{c}' for c in cols)} FROM c{len(self.etapas)} s) s CROSS JOIN " if cols else ""
+        de = f"(SELECT DISTINCT {', '.join(f's.{c}' for c in cols)} FROM c{self.topo} s) s CROSS JOIN " if cols else ""
         sai = "".join(f"s.{c} AS {c}, " for c in cols)
-        sql = f"SELECT DISTINCT {sai}{chave} AS chave_ FROM {de}{self.cte(d)} d0{''.join(' ' + j for j in juncoes)} WHERE {chave} IS NOT NULL AND {' AND '.join(conds)}"
+        sql = f"SELECT DISTINCT {sai}{chave} AS chave_ FROM {de}{self.cte(d)} d0{''.join(' ' + j for j in juncoes)} WHERE {' AND '.join([f'{chave} IS NOT NULL'] + conds)}"
         if all(sqls.values()):
             t, c = r["de"]
 
@@ -322,13 +404,31 @@ class Tradutor:
 
     def agrega(self, func: str, tabela: str, valor: str, ctx: tuple, tipo="num") -> V:
         """valor: expressão de linha com fichas ⟦T¦c⟧ da tabela (ou das que ela alcança)."""
-        vale = []
-        for f in ctx:
-            if self.caminho(tabela, f.tabela) is not None:
-                vale.append(f)
-        chave = (func, tabela, valor, tuple(sorted(set(f.sql for f in vale))))
+        vale = [f for f in ctx if self.caminho(tabela, f.tabela) is not None]
+        chave = (func, tabela, valor, self.ligacoes, tuple(sorted(set(f.sql for f in vale))))
         if chave in self.memo:
             return V(f"s.{self.memo[chave]}", tipo)
+        dentro, base, conds, (v,) = self._fatia(tabela, vale, [valor])
+        parc = {"SUM": f"SUM({v}) AS v", "MIN": f"MIN({v}) AS v", "MAX": f"MAX({v}) AS v", "COUNT": f"COUNT({v}) AS v",
+                "AVG": f"SUM({v}) AS v, COUNT({v}) AS n", "DISTINCT": f"{v} AS v, 1 AS u", "DISTINCTNB": f"{v} AS v"}[func]
+        fim = {"SUM": "SUM(j.v)", "MIN": "MIN(j.v)", "MAX": "MAX(j.v)", "COUNT": "NULLIF(SUM(j.v), 0)",
+               "AVG": "CAST(SUM(j.v) AS DOUBLE) / NULLIF(SUM(j.n), 0)", "DISTINCTNB": "NULLIF(COUNT(DISTINCT j.v), 0)",
+               "DISTINCT": "NULLIF(COUNT(DISTINCT j.v) + COALESCE(MAX(CASE WHEN j.u = 1 AND j.v IS NULL THEN 1 END), 0), 0)"}[func]
+        n = self._etapa(fim, f"SELECT {', '.join(dentro + [parc])}\n      FROM {base}\n      GROUP BY ALL", conds)
+        self.memo[chave] = n
+        return V(f"s.{n}", tipo)
+
+    def _etapa(self, fim, sub, conds) -> str:
+        """Acrescenta a cada linha de agora um número que vem de `sub`. → o nome da coluna"""
+        n = f"x{len(self.etapas) + 1}"
+        s = ", ".join(f"s.{c}" for c in self.cols)
+        self.etapas.append(f"SELECT {s}, {fim} AS {n}\n  FROM c{self.topo} s LEFT JOIN (\n      {sub}) j\n    ON {' AND '.join(conds) or 'TRUE'}\n  GROUP BY ALL")
+        self.topo = len(self.etapas)
+        self.cols.append(n)
+        return n
+
+    def _fatia(self, tabela, vale, valores) -> tuple[list, str, list, list]:
+        """As linhas da tabela com os filtros: (colunas que os filtros usam, FROM, condições entre j e s, valores já em SQL)."""
         nomes, tabs, juncoes = {}, {tabela: "t0"}, []
 
         def apelido(t):
@@ -350,11 +450,13 @@ class Tradutor:
                 return self.fisica(t, c, tabs, resolve)
             return FICHA.sub(troca, sql)
 
-        conds, diretas, pontes = [], {}, {}
+        conds, diretas, pontes, prontas = [], {}, {}, {}
         for f in vale:                                  # o filtro que passa por muitos para muitos vira uma lista de chaves do cadastro
             r = next((r for r in self.caminho(tabela, f.tabela) if r["muitos_para_muitos"]), None)
             if r:
-                pontes.setdefault((*r["de"], *r["para"]), (r, {}))[1][f.sql] = f.livre
+                pontes.setdefault((*r["de"], *r["para"]), (r, {}))[1][f.sql] = f
+            elif f.lista:
+                prontas[f.sql] = f
             else:
                 diretas[f.sql] = None
         for sql in diretas:
@@ -363,25 +465,142 @@ class Tradutor:
             conds.append(FICHA.sub(fora, sql))
         dentro = [f"{resolve(ficha(*k))} AS {n}" for k, n in nomes.items()]
         listas = []
-        for i, (r, sqls) in enumerate(pontes.values()):
-            sql, cols = self.ponte(r, sqls)
-            listas.append(f"JOIN ({sql}) b{i} ON b{i}.chave_ IS NOT DISTINCT FROM {self._texto(r, resolve(ficha(*r['de'])))}")
+        chaves = [(*self.ponte(r, fs), self._texto(r, resolve(ficha(*r["de"])))) for r, fs in pontes.values()] + [(*f.lista, resolve(ficha(f.tabela, min(f.colunas)))) for f in prontas.values()]
+        for i, (sql, cols, alvo) in enumerate(chaves):
+            listas.append(f"JOIN ({sql}) b{i} ON b{i}.chave_ IS NOT DISTINCT FROM {alvo}")
             dentro += [f"b{i}.{c} AS b{i}_{c}" for c in cols]
             conds += [f"(j.b{i}_{c} IS NOT DISTINCT FROM s.{c})" for c in cols]
-        v = resolve(valor)
-        parc = {"SUM": f"SUM({v}) AS v", "MIN": f"MIN({v}) AS v", "MAX": f"MAX({v}) AS v", "COUNT": f"COUNT({v}) AS v",
-                "AVG": f"SUM({v}) AS v, COUNT({v}) AS n", "DISTINCT": f"{v} AS v, 1 AS u", "DISTINCTNB": f"{v} AS v"}[func]
-        fim = {"SUM": "SUM(j.v)", "MIN": "MIN(j.v)", "MAX": "MAX(j.v)", "COUNT": "NULLIF(SUM(j.v), 0)",
-               "AVG": "CAST(SUM(j.v) AS DOUBLE) / NULLIF(SUM(j.n), 0)", "DISTINCTNB": "NULLIF(COUNT(DISTINCT j.v), 0)",
-               "DISTINCT": "NULLIF(COUNT(DISTINCT j.v) + COALESCE(MAX(CASE WHEN j.u = 1 AND j.v IS NULL THEN 1 END), 0), 0)"}[func]
-        n = f"x{len(self.etapas) + 1}"
-        base = f"{self.cte(tabela)} t0" + "".join(f"\n      {j}" for j in juncoes + listas)
-        s = ", ".join(f"s.{c}" for c in self.cols)
-        self.etapas.append(f"SELECT {s}, {fim} AS {n}\n  FROM c{len(self.etapas)} s LEFT JOIN (\n      SELECT {', '.join(dentro + [parc])}\n      FROM {base}\n      "
-                           f"GROUP BY ALL) j\n    ON {' AND '.join(conds) or 'TRUE'}\n  GROUP BY ALL")
-        self.cols.append(n)
-        self.memo[chave] = n
-        return V(f"s.{n}", tipo)
+        vs = [resolve(x) for x in valores]
+        return dentro, f"{self.cte(tabela)} t0" + "".join(f"\n      {j}" for j in juncoes + listas), conds, vs
+
+    # --- tabelas feitas de valores: VALUES, ADDCOLUMNS, FILTER com medida, TREATAS
+
+    def valores(self, e, ctx, var) -> Valores | None:
+        """A expressão como Valores, ou None se ela não é uma tabela que se percorre valor a valor."""
+        if e[0] in ("tab", "nome"):
+            x = var.get(e[1].upper()) if e[0] == "nome" else None
+            if isinstance(x, Adia):
+                if x.ligacoes != self.ligacoes:
+                    raise NaoTraduz(f"a tabela {e[1]} foi guardada com outra relação ativa")
+                return self.valores(x.expr, x.ctx, x.var)
+            if x is not None:
+                return None
+            t = self._certo(e[1])
+            k = next((c for c, x in self.m["tabelas"][t]["colunas"].items() if x["chave"]), None) or next((r["para"][1] for r in self.m["relacoes"] if r["para"][0] == t and not r["muitos_para_muitos"]), None)
+            k = k or (self.m["tabelas"][t].get("origem") or {}).get("chave")
+            return Valores(((t, k),), ctx, (), False, t) if k else None      # com chave, percorrer as linhas é percorrer as chaves
+        if e[0] != "fn" or not e[2]:
+            return None
+        n, a = e[1], e[2]
+        if n in ("VALUES", "DISTINCT", "ALL", "ALLSELECTED") and a[0][0] == "col" and a[0][1]:
+            cs = tuple(self._certo(*x[1:]) for x in a if x[0] == "col")
+            if len(cs) != len(a) or len({t for t, _ in cs}) != 1:
+                raise NaoTraduz(f"{n} com colunas de tabelas diferentes")
+            return Valores(cs, self._limpa(ctx, e) if n.startswith("ALL") else ctx, (), n != "DISTINCT")
+        if n in ("ALL", "ALLSELECTED") and len(a) == 1 and a[0][0] in ("tab", "nome") and a[0][1].upper() not in var:
+            v = self.valores(a[0], ctx, var)
+            return v and v._replace(ctx=self._limpa(ctx, e))
+        if n == "SUMMARIZE" and len(a) > 1 and all(x[0] == "col" and x[1] for x in a[1:]) and a[0][0] in ("tab", "nome") and a[0][1].upper() not in var:
+            cs = tuple(self._certo(*x[1:]) for x in a[1:])
+            if {t for t, _ in cs} != {self._certo(a[0][1])}:
+                raise NaoTraduz("SUMMARIZE com colunas de outra tabela")
+            return Valores(cs, ctx, (), False)
+        if n == "FILTER":
+            v = self.valores(a[0], ctx, var)
+            return v and v._replace(passos=(*v.passos, (None, a[1], ctx, var)))
+        if n == "ADDCOLUMNS":
+            v = self.valores(a[0], ctx, var)
+            return v and v._replace(passos=(*v.passos, *((x[1], y, ctx, var) for x, y in zip(a[1::2], a[2::2]))))
+        if n == "CALCULATETABLE":
+            return self.valores(a[0], self.calcula(a[1:], ctx, var), var)
+        return None
+
+    def _em_branco(self, t, ctx) -> str | None:
+        """Quando VALUES mostra a linha em branco: há fato sem cadastro e nenhum filtro a exclui. None: ela nunca aparece."""
+        chegam = [r for r in self.ativas if r["para"][0] == t and not r["muitos_para_muitos"]]
+        if not chegam:
+            return None
+        conds = []
+        for f in ctx:
+            cam = self.caminho(t, f.tabela)
+            if cam is None:
+                continue
+            if f.lista:
+                return None
+            if any(r["muitos_para_muitos"] for r in cam):
+                raise NaoTraduz(f"valores de {t} com filtro que chega por uma relação nos dois sentidos")
+            conds.append(FICHA.sub("NULL", f.sql))
+        orfas = []
+        for r in chegam:
+            tabs = {r["de"][0]: "f0", t: "d0"}
+            a, b = (self._texto(r, self.fisica(*r[k], tabs)) for k in ("de", "para"))
+            orfas.append(f"EXISTS (SELECT 1 FROM {self.cte(r['de'][0])} f0 LEFT JOIN {self.cte(t)} d0 ON {a} = {b} WHERE {b} IS NULL)")
+        return " AND ".join(conds + [f"({' OR '.join(orfas)})"])
+
+    def _transicao(self, ctx, linha: Linha) -> tuple:
+        """O valor da linha entra no contexto no lugar do filtro que havia nas mesmas colunas."""
+        saem = self.expandida(linha.tabela) if linha.tabela else ()
+        return tuple(f for f in ctx if f.tabela not in saem and not any(f.tabela == t and c in {x.split("§")[0] for x in f.colunas} for t, c in linha.cols)) + linha.filtros
+
+    def _visiveis(self, v: Valores) -> tuple[str, list, str | None]:
+        """(SELECT dos valores que os filtros deixam ver, condições entre j e s, condição da linha em branco)."""
+        t = v.cols[0][0]
+        dentro, base, conds, vs = self._fatia(t, [f for f in v.ctx if self.caminho(t, f.tabela) is not None], [ficha(*c) for c in v.cols])
+        sub = f"SELECT DISTINCT {', '.join(dentro + [f'{x} AS v{i}' for i, x in enumerate(vs)])}\n      FROM {base}"
+        return sub, conds, self._em_branco(t, v.ctx) if v.branco else None
+
+    @contextlib.contextmanager
+    def _percorre(self, v: Valores):
+        """Abre uma linha por valor, a partir das de agora, e calcula nela o que a fórmula pede. → (Linha, condições dos filtros).
+        Ao sair, volta às linhas de antes: quem chamou lê o resultado por `self.base`."""
+        antes = self.topo, self.cols, self.memo, self.base
+        try:
+            sub, conds, branco = self._visiveis(v)
+            novas = [f"v{len(self.etapas) + 1}_{i}" for i in range(len(v.cols))]
+            s = ", ".join(f"s.{c}" for c in self.cols)
+            sql = f"SELECT DISTINCT {s}, {', '.join(f'j.v{i} AS {n}' for i, n in enumerate(novas))}\n  FROM c{self.topo} s JOIN (\n      {sub}) j\n    ON {' AND '.join(conds) or 'TRUE'}"
+            if branco:
+                sql += f"\n  UNION SELECT {s}, {', '.join('NULL' for _ in novas)} FROM c{self.topo} s WHERE {branco}"
+            self.etapas.append(sql)
+            self.topo, self.cols, self.memo, self.base = len(self.etapas), self.cols + novas, dict(self.memo), self.base + novas
+            linha = Linha({c: V(f"s.{n}", self._tipo(*c)) for c, n in zip(v.cols, novas)}, {},
+                          tuple(F(t, frozenset({c}), f"({ficha(t, c)} IS NOT DISTINCT FROM s.{n})", "linha") for (t, c), n in zip(v.cols, novas)), None if v.branco else v.inteira)
+            passam = []
+            for nome, e, ctx, var in v.passos:
+                x = self._sem_erro(self.valor(e, ctx, var, linha))
+                if nome is None:
+                    passam.append(x.sql)
+                else:
+                    linha.novas[nome.lower()] = x
+            yield linha, passam
+        finally:
+            self.topo, self.cols, self.memo, self.base = antes
+
+    def _por_valor(self, func, v: Valores, e, ctx, var) -> V:
+        """COUNTROWS, SUMX e as outras sobre Valores."""
+        with self._percorre(v) as (linha, passam):
+            x = self._sem_erro(self.valor(e, ctx, var, linha)) if e else V("1", "num")
+            sub = f"SELECT {', '.join(f's.{c}' for c in self.base)}, {x.sql} AS v FROM c{self.topo} s" + (f" WHERE {' AND '.join(passam)}" if passam else "")
+        fim = {"SUM": "SUM(j.v)", "MIN": "MIN(j.v)", "MAX": "MAX(j.v)", "COUNT": "NULLIF(COUNT(j.v), 0)", "AVG": "AVG(CAST(j.v AS DOUBLE))"}[func]
+        return V(f"s.{self._etapa(fim, sub, [f'(j.{c} IS NOT DISTINCT FROM s.{c})' for c in self.base])}", x.tipo if func in ("MIN", "MAX") else "num")
+
+    def _lista(self, v: Valores, alvo) -> F:
+        """Valores usados como filtro da coluna `alvo`: a lista de valores vale para cada linha do visual."""
+        if len(v.cols) != 1:
+            raise NaoTraduz("filtro por uma tabela de mais de uma coluna")
+        if v.passos:
+            base = list(self.base)
+            with self._percorre(v) as (linha, passam):
+                sai = "".join(f"s.{c} AS {c}, " for c in base)
+                sql = f"SELECT DISTINCT {sai}{linha.cols[v.cols[0]].sql} AS chave_ FROM c{self.topo} s" + (f" WHERE {' AND '.join(passam)}" if passam else "")
+            return F(alvo[0], frozenset({alvo[1]}), sql, lista=(sql, base))
+        sub, conds, branco = self._visiveis(v)
+        citadas = self._citadas(conds + [branco or ""])
+        cols = [c for c in self.cols if c in citadas]
+        de = f"(SELECT DISTINCT {', '.join(cols)} FROM c{0 if set(cols) <= set(self.cols0) else self.topo}) s" if cols else "(SELECT 1 AS um) s"
+        sai = "".join(f"s.{c} AS {c}, " for c in cols)
+        sql = f"SELECT DISTINCT {sai}j.v0 AS chave_ FROM {de} JOIN ({sub}) j ON {' AND '.join(conds) or 'TRUE'}" + (f" UNION SELECT {sai}NULL FROM {de} WHERE {branco}" if branco else "")
+        return F(alvo[0], frozenset({alvo[1]}), sql, lista=(sql, cols))
 
     def cte(self, t):
         self.usadas.setdefault(t, set())
@@ -408,15 +627,35 @@ class Tradutor:
             chave = f"{t}[{c}]"
             if chave in self.pilha:
                 raise NaoTraduz(f"referência circular em {chave}")
+            e = ler(x["dax"])
+            if e[0] == "fn" and e[1] == "CALCULATE" and len(e[2]) == 1 and self._traz(t, c, e[2][0]):
+                return f"{tabs[t]}.{q(c)}"
             self.pilha.append(chave)
             try:
-                v = self.linha(ler(x["dax"]), t, (), {})
+                v = self.linha(e, t, (), {})
             finally:
                 self.pilha.pop()
+            if self.ligacoes and any(x != t for x, _ in FICHA.findall(v.sql)):      # a coluna foi calculada na carga, com as relações de sempre
+                raise NaoTraduz(f"a coluna calculada {chave} lê outra tabela, dentro de USERELATIONSHIP")
             return "(" + (resolve or (lambda s: FICHA.sub(lambda m: self.fisica(m.group(1), m.group(2), tabs), s)))(v.sql) + ")"
         self.cte(t)
         self.usadas[t].add(c)
         return f"{tabs[t]}.{q(c)}"
+
+    def _traz(self, t, c, e) -> bool:
+        """Coluna calculada CALCULATE(MIN(Fato[x])): em cada linha do cadastro, a conta do fato com a mesma chave. Foi feita na carga:
+        nenhum filtro da tela muda o valor. Sai pronta na própria tabela."""
+        if e[0] != "fn" or e[1] not in ("MIN", "MAX", "SUM", "COUNT", "AVERAGE") or len(e[2]) != 1 or e[2][0][0] != "col" or not e[2][0][1]:
+            return False
+        f, x = self._certo(*e[2][0][1:])
+        rs = [r for r in self.m["relacoes"] if r["ativa"] and r["de"][0] == f and r["para"][0] == t]
+        if len(rs) != 1 or any(self._col(*k)["dax"] for k in ((f, x), rs[0]["de"], rs[0]["para"])):
+            return False
+        self.cte(f), self.cte(t)
+        self.usadas[f] |= {x, rs[0]["de"][1]}
+        self.usadas[t].add(rs[0]["para"][1])
+        self.trazidas[t, c] = AGREGA[e[1]], rs[0], x
+        return True
 
     @staticmethod
     def _lido_de(o) -> str:
@@ -433,7 +672,7 @@ class Tradutor:
         return f"CAST({sql} AS STRING)" if {a, b} == {"txt", "num"} else sql
 
     def sql_fontes(self) -> list[str]:
-        out = []
+        out, depois, contas = [], [], []
         for t, cols in self.usadas.items():
             o, x = self.m["tabelas"][t].get("origem") or {}, self.m["tabelas"][t]
             ren = o.get("renomes", {})
@@ -449,15 +688,31 @@ class Tradutor:
             def de(c):
                 f = x["colunas"].get(c, {}).get("fonte") or c
                 return ren.get(f, f)
+
+            def lida(c):
+                n = o.get("novas", {}).get(de(c)) if t not in self.fontes else None
+                return n[0].format(q(ren.get(n[1], n[1]))) if n else q(de(c))
             onde = self._filtros_da_carga(o) if t not in self.fontes else []
             for j in o.get("juncoes", []) if t not in self.fontes else []:       # junção do Power Query que só filtra: fica a linha que tem par
                 par, rx = j["origem"], j["origem"].get("renomes", {})
                 pares = [f"x_.{q(rx.get(b, b))} IS NOT DISTINCT FROM o_.{q(ren.get(a, a))}" for a, b in zip(j["minhas"], j["dela"])]
                 onde.append(f"EXISTS (SELECT 1 FROM {self._lido_de(par)} x_ WHERE {' AND '.join(pares + self._filtros_da_carga(par, 'x_.'))})")
                 base = base if base.endswith(" o_") else base + " o_"
-            corpo = ", ".join(q(c) if de(c) == c else f"{q(de(c))} AS {q(c)}" for c in sorted(cols)) or "1 AS um"
-            out.append(f"{self.nome_cte(t)} AS (SELECT {corpo} FROM {base}{' WHERE ' + ' AND '.join(onde) if onde else ''})")
-        return out
+            corpo = ", ".join(q(c) if lida(c) == q(c) else f"{lida(c)} AS {q(c)}" for c in sorted(cols)) or "1 AS um"
+            sel = f"SELECT {corpo} FROM {base}{' WHERE ' + ' AND '.join(onde) if onde else ''}"
+            minhas = [(c, v) for (tt, c), v in self.trazidas.items() if tt == t]
+            for i, (c, (func, r, y)) in enumerate(minhas):
+                if any(tt == r["de"][0] for tt, _ in self.trazidas):
+                    raise NaoTraduz(f"a coluna calculada {t}[{c}] agrega uma tabela que também tem coluna assim")
+                n = f"{self.nome_cte(t)}_traz{i}"
+                k = q(r["de"][1])
+                contas.append(f"{n} AS (SELECT {self._texto(r, k)} AS k, {func}({q(y)}) AS v FROM {self.cte(r['de'][0])} WHERE {k} IS NOT NULL GROUP BY {self._texto(r, k)})")
+            if minhas:
+                juntas = " ".join(f"LEFT JOIN {self.nome_cte(t)}_traz{i} a{i} ON a{i}.k = {self._texto(r, 'o.' + q(r['para'][1]))}" for i, (_, (_, r, _)) in enumerate(minhas))
+                depois.append(f"{self.nome_cte(t)} AS (SELECT o.*, {', '.join(f'a{i}.v AS {q(c)}' for i, (c, _) in enumerate(minhas))} FROM ({sel}) o {juntas})")
+            else:
+                out.append(f"{self.nome_cte(t)} AS ({sel})")
+        return out + contas + depois
 
     # --- expressão de linha (colunas calculadas, SUMX, FILTER)
 
@@ -476,18 +731,28 @@ class Tradutor:
             return V(lit(e[1]), "txt")
         if k == "nome":
             if e[1].upper() in var:
-                return var[e[1].upper()]
+                x = var[e[1].upper()]
+                if not isinstance(x, Adia):
+                    return x
+                if x.erro:
+                    raise x.erro
+                if x.ligacoes != self.ligacoes:
+                    raise NaoTraduz(f"a variável {e[1]} foi guardada com outra relação ativa")
+                return self.valor(x.expr, x.ctx, x.var)
             if e[1].upper() in ("TRUE", "FALSE"):
                 return V(e[1].upper(), "bool")
             raise NaoTraduz(f"nome não reconhecido: {e[1]}")
         if k == "var":
             var = dict(var)
             for n, x in e[1]:
+                if x[0] == "fn" and x[1] in TABELAS and not linha:
+                    var[n] = Adia(None, x, ctx, dict(var), self.ligacoes)
+                    continue
                 try:
-                    var[n] = self.valor(x, ctx, var, linha)
-                except NaoTraduz as erro:                     # variável que guarda uma tabela só falha se for usada
-                    var[n] = erro
-            return self._sem_erro(self.valor(e[2], ctx, {a: b for a, b in var.items() if not isinstance(b, NaoTraduz)} | self._erros(var), linha))
+                    var[n] = self._ensaia(lambda x=x, var=var: self.valor(x, ctx, var, linha))
+                except NaoTraduz as erro:                     # só falha se for usada
+                    var[n] = Adia(erro, x, ctx, dict(var), self.ligacoes)
+            return self._sem_erro(self.valor(e[2], ctx, var, linha))
         if k == "neg":
             return V(f"(-{rec(e[1]).sql})", "num")
         if k == "not":
@@ -499,12 +764,6 @@ class Tradutor:
         if k == "fn":
             return self._fn(e[1], e[2], ctx, var, linha, rec)
         raise NaoTraduz("tabela usada onde o DAX espera um valor" if k in ("tab", "lista") else f"trecho não reconhecido ({k})")
-
-    @staticmethod
-    def _erros(var):
-        class Adia(NamedTuple):
-            erro: Exception
-        return {a: Adia(b) for a, b in var.items() if isinstance(b, NaoTraduz)}
 
     @staticmethod
     def _sem_erro(v):
@@ -534,6 +793,15 @@ class Tradutor:
     def _coluna(self, e, ctx, var, linha) -> V:
         _, t, c = e
         achada = self.medidas.get(c.lower())
+        if isinstance(linha, Linha):
+            if t is None and c.lower() in linha.novas:
+                return linha.novas[c.lower()]
+            for (tt, cc), v in linha.cols.items():
+                if cc.lower() == c.lower() and (t is None and not achada or (t or "").lower() == tt.lower()):
+                    return v
+            if achada and (t is None or self._col(t, c) is None):      # transição de contexto: a medida é filtrada pelo valor da linha
+                return self.medida(*achada, self._transicao(ctx, linha))
+            raise NaoTraduz(f"{t or ''}[{c}] não está na tabela que a fórmula percorre")
         if achada and (t is None or self._col(t, c) is None) and not (linha and t is None and self._col(linha, c)):
             if linha:
                 raise NaoTraduz(f"a medida [{c}] calculada linha a linha (transição de contexto)")
@@ -591,6 +859,8 @@ class Tradutor:
         sa, sb = a.sql, b.sql
         if a.tipo == b.tipo == "num":                 # BLANK conta como zero na comparação
             sa, sb = (x if re.fullmatch(r"[\d.]+|\(-[\d.]+\)", x) or (FICHA.search(x) and op == "=" and y != "0") else f"COALESCE({x}, 0)" for x, y in ((sa, sb), (sb, sa)))
+        elif a.tipo == b.tipo == "data" and op in ("<", "<=", ">", ">="):      # vazio vale zero, que no DAX é 30/12/1899: vem antes de qualquer data
+            sa, sb = (x if x.startswith("DATE'") else f"COALESCE({x}, DATE'1899-12-30')" for x in (sa, sb))
         elif "''" in (sa, sb):
             sa, sb = (x if x == "''" else f"COALESCE({x}, '')" for x in (sa, sb))
         elif op == "<>":
@@ -602,6 +872,18 @@ class Tradutor:
     def _fn(self, n, a, ctx, var, linha, rec) -> V:
         def arg(i):
             return self._sem_erro(rec(a[i]))
+        por_dentro = self._transicao(ctx, linha) if isinstance(linha, Linha) else ctx      # de onde o CALCULATE parte quando está numa linha
+        linha = None if isinstance(linha, Linha) else linha
+
+        def percorre(func, jeito, e=None):
+            """Primeiro como linhas de uma tabela; se a fórmula pede medida em cada linha, valor a valor."""
+            try:
+                return self._ensaia(jeito)
+            except NaoTraduz as erro:
+                v = self.valores(a[0], ctx, var)
+                if v is None:
+                    raise erro
+                return self._por_valor(func, v, e, ctx, var)
         if n in AGREGA:
             if n in ("MIN", "MAX") and len(a) == 2:
                 return V(f"{'LEAST' if n == 'MIN' else 'GREATEST'}({arg(0).sql}, {arg(1).sql})", arg(0).tipo)
@@ -622,24 +904,33 @@ class Tradutor:
             if a[0][0] == "fn" and a[0][1] in ("VALUES", "DISTINCT") and a[0][2][0][0] == "col":
                 t, c = self._certo(*a[0][2][0][1:])
                 return self.agrega("DISTINCT", t, ficha(t, c), ctx)
-            t, ctx2 = self.tabela(a[0], ctx, var)
-            return self.agrega("COUNT", t, "1", ctx2)
+
+            def linhas():
+                t, ctx2 = self.tabela(a[0], ctx, var)
+                return self.agrega("COUNT", t, "1", ctx2)
+            return percorre("COUNT", linhas)
         if n in ITERA:
             if linha:
                 raise NaoTraduz(f"{n} dentro de outro cálculo linha a linha")
-            t, ctx2 = self.tabela(a[0], ctx, var)
-            v = self._sem_erro(self.valor(a[1], ctx2, var, t))
-            return self.agrega(ITERA[n], t, v.sql, ctx2, v.tipo if n in ("MINX", "MAXX") else "num")
+
+            def linhas():
+                t, ctx2 = self.tabela(a[0], ctx, var)
+                v = self._sem_erro(self.valor(a[1], ctx2, var, t))
+                return self.agrega(ITERA[n], t, v.sql, ctx2, v.tipo if n in ("MINX", "MAXX") else "num")
+            return percorre(ITERA[n], linhas, a[1])
         if n in ("CALCULATE", "CALCULATETABLE"):
             if linha:
                 raise NaoTraduz("CALCULATE dentro de um cálculo linha a linha (transição de contexto)")
             if n == "CALCULATETABLE":
                 raise NaoTraduz("CALCULATETABLE como valor")
-            return self.valor(a[0], self.calcula(a[1:], ctx, var), var)
+            pares = []
+            dentro = self.calcula(a[1:], por_dentro, var, ctx, pares)
+            with self._ligado(pares):
+                return self.valor(a[0], dentro, var)
         if n in ("TOTALYTD", "TOTALMTD", "TOTALQTD"):
             if len(a) > 3 or (len(a) == 3 and a[2][0] == "txt"):
                 raise NaoTraduz(f"{n} com ano fiscal")
-            return self.valor(a[0], self.calcula([("fn", "DATES" + n[5:], [a[1]])] + a[2:], ctx, var), var)
+            return self.valor(a[0], self.calcula([("fn", "DATES" + n[5:], [a[1]])] + a[2:], por_dentro, var, ctx), var)
         if n == "RELATED":
             if not linha:
                 raise NaoTraduz("RELATED fora de um cálculo linha a linha")
@@ -722,6 +1013,8 @@ class Tradutor:
             return V(f, "num")
         simples = {"ABS": "ABS", "SQRT": "SQRT", "EXP": "EXP", "LN": "LN", "UPPER": "UPPER", "LOWER": "LOWER", "TRIM": "TRIM", "LEN": "LENGTH", "INT": "FLOOR",
                    "ROUND": "ROUND", "SIGN": "SIGN", "LEFT": "LEFT", "RIGHT": "RIGHT", "POWER": "POWER", "TRUNC": None, "MOD": None}
+        if n == "INT" and arg(0).tipo == "txt":           # código guardado como texto: o DAX converte antes
+            return V(f"FLOOR(CAST({arg(0).sql} AS DOUBLE))", "num")
         if simples.get(n):
             return V(f"{simples[n]}({', '.join(rec(x).sql for x in a)})", "txt" if n in ("UPPER", "LOWER", "TRIM", "LEFT", "RIGHT") else "num")
         if n == "MID":
@@ -775,6 +1068,11 @@ class Tradutor:
     def tabela(self, e, ctx, var) -> tuple[str, tuple]:
         """Tabela sobre a qual se itera → (nome, contexto com os filtros dela)."""
         if e[0] in ("tab", "nome"):
+            x = var.get(e[1].upper()) if e[0] == "nome" else None
+            if isinstance(x, Adia) and x.ctx == ctx and x.ligacoes == self.ligacoes:
+                return self.tabela(x.expr, x.ctx, x.var)
+            if x is not None:
+                raise NaoTraduz(f"{e[1]} não é uma tabela que se leia linha a linha")
             return self._certo(e[1]), ctx
         if e[0] == "fn" and e[1] == "FILTER":
             t, ctx2 = self.tabela(e[2][0], ctx, var)
@@ -796,6 +1094,8 @@ class Tradutor:
         """ALL, REMOVEFILTERS, ALLSELECTED, ALLEXCEPT: tira filtros do contexto."""
         n, a = e[1], e[2]
         so_grupo = n == "ALLSELECTED"
+        if so_grupo and any(f.de == "linha" for f in ctx):
+            raise NaoTraduz("ALLSELECTED dentro de um cálculo valor a valor")
 
         def sai(f, tabelas, cols=None):
             return f.tabela in tabelas and (cols is None or f.colunas & cols) and (not so_grupo or f.de == "grupo")
@@ -840,51 +1140,96 @@ class Tradutor:
                 return self._op(x, val)
             if x[0] == "not":
                 return V(f"(NOT {val(x[1]).sql})", "bool")
-            if x[0] == "fn" and x[1] in ("YEAR", "MONTH", "DAY", "QUARTER", "ISBLANK", "LEFT", "RIGHT", "UPPER", "LOWER", "NOT", "AND", "OR"):
+            if x[0] == "fn" and x[1] in NA_CONDICAO:
                 return self._fn(x[1], x[2], ctx, var, None, val)
             return self._sem_erro(self.valor(x, ctx, var))
         v = val(e)
         return F(t, frozenset(c for _, c in FICHA.findall(v.sql)), v.sql)
 
-    def calcula(self, args, ctx, var) -> tuple:
-        """Contexto novo do CALCULATE: primeiro saem os filtros (ALL…), depois entram os novos, lidos no contexto de fora."""
-        novo, entram = ctx, []
+    def calcula(self, args, ctx, var, fora=None, pares=None) -> tuple:
+        """Contexto novo do CALCULATE: primeiro saem os filtros (ALL…), depois entram os novos, lidos no contexto de fora.
+        `fora`: o contexto sem a transição de linha. `pares`: recebe as colunas de USERELATIONSHIP."""
+        novo, entram, fora = ctx, [], ctx if fora is None else fora
         for x in args:
-            if x[0] == "nome" and x[1].upper() in var:
-                raise NaoTraduz("filtro guardado em variável")
-            if x[0] == "fn" and x[1] in ("ALL", "REMOVEFILTERS", "ALLSELECTED", "ALLEXCEPT", "ALLNOBLANKROW"):
+            v = var.get(x[1].upper()) if x[0] == "nome" else None
+            if v is not None:                            # filtro guardado em variável: vale como estava onde ela foi escrita
+                if not isinstance(v, Adia) or v.expr[0] != "fn" or v.expr[1] not in ("FILTER", "VALUES", "DISTINCT"):
+                    raise NaoTraduz("filtro guardado em variável")
+                s = self.valores(x, fora, var)
+                if s is None:
+                    raise NaoTraduz("filtro guardado em variável")
+                entram.append((self._lista(s, s.cols[0]), False))
+            elif x[0] == "fn" and x[1] in ("ALL", "REMOVEFILTERS", "ALLSELECTED", "ALLEXCEPT", "ALLNOBLANKROW"):
                 novo = self._limpa(novo, x)
+            elif x[0] == "fn" and x[1] == "ALLCROSSFILTERED":
+                t = self._certo(x[2][0][1])
+                novo = tuple(f for f in novo if not self._chega(t, f.tabela))
             elif x[0] == "fn" and x[1] == "KEEPFILTERS":
-                entram.append((self._condicao(x[2][0], ctx, var), False))
+                entram.append((self._condicao(x[2][0], fora, var), False))
             elif x[0] == "fn" and x[1] in ("VALUES", "DISTINCT") and x[2][0][0] == "col":
                 t, c = self._certo(*x[2][0][1:])
-                fs = [f for f in ctx if f.tabela == t]
+                fs = [f for f in fora if f.tabela == t]
                 if any(f.colunas != {c} for f in fs) and not (self._col(t, c)["chave"] or (t, c) in {tuple(r["para"]) for r in self.m["relacoes"]}):
                     raise NaoTraduz(f"VALUES({t}[{c}]) com filtro em outra coluna da tabela")
                 entram += [(f, False) for f in fs]
             elif x[0] == "fn" and x[1] == "FILTER":
-                t, c2 = self.tabela(x[2][0], ctx, var) if x[2][0][0] in ("tab", "nome") else (None, None)
-                if t:
-                    entram.append((self._filtro_linha(x[2][1], t, ctx, var), False))
-                elif x[2][0][0] == "fn" and x[2][0][1] in ("ALL", "ALLSELECTED", "VALUES", "DISTINCT"):
-                    d = x[2][0]
-                    if d[1] in ("ALL", "ALLSELECTED"):
-                        novo = self._limpa(novo, d)
-                    t = self._certo(d[2][0][1])
-                    entram.append((self._filtro_linha(x[2][1], t, ctx, var), False))
-                else:
-                    raise NaoTraduz("FILTER sobre uma tabela calculada")
+                f, solta = self._filtra(x, fora, var)
+                novo = self._limpa(novo, solta) if solta else novo
+                entram.append((f, False))
+            elif x[0] == "fn" and x[1] == "TREATAS":
+                entram.append((self._como(x[2], fora, var), True))
             elif x[0] == "fn" and x[1] in DATAS:
-                entram.append((self._datas(x[1], x[2], ctx, var), True))
-            elif x[0] == "fn" and x[1] in ("USERELATIONSHIP", "CROSSFILTER", "TREATAS"):
+                entram.append((self._datas(x[1], x[2], fora, var), True))
+            elif x[0] == "fn" and x[1] == "USERELATIONSHIP" and pares is not None:
+                pares.append(tuple(self._certo(*c[1:]) for c in x[2]))
+            elif x[0] == "fn" and x[1] in ("USERELATIONSHIP", "CROSSFILTER"):
                 raise NaoTraduz(f"{x[1]} (relação trocada dentro da medida)")
             else:
-                entram.append((self._condicao(x, ctx, var), True))
+                entram.append((self._condicao(x, fora, var), True))
         for f, troca in entram:
             if troca:
                 data = any((f.tabela, c) in self.alvo_data for c in f.colunas) or (self.m["tabelas"][f.tabela]["data"] and any(self._tipo(f.tabela, c) == "data" for c in f.colunas))
                 novo = tuple(g for g in novo if g.tabela != f.tabela or not (data or {c.split("§")[0] for c in g.colunas} & f.colunas))
         return novo + tuple(f for f, _ in entram if f not in novo)
+
+    def _chega(self, t, de) -> bool:
+        try:
+            return self.caminho(t, de) is not None
+        except NaoTraduz:                                # há mais de um caminho: o filtro chega por algum deles
+            return True
+
+    def _filtra(self, x, ctx, var) -> tuple[F, tuple | None]:
+        """FILTER como filtro do CALCULATE → (filtro, o ALL que limpa a coluna antes, se houver)."""
+        d, cond = x[2]
+        solta = d if d[0] == "fn" and d[1] in ("ALL", "ALLSELECTED") else None
+
+        def na_linha():
+            if d[0] in ("tab", "nome"):
+                t = self.tabela(d, ctx, var)[0] if d[1].upper() not in var else None
+            else:
+                t = self._certo(d[2][0][1]) if d[0] == "fn" and d[1] in ("ALL", "ALLSELECTED", "VALUES", "DISTINCT") and d[2] else None
+            if t is None:
+                raise NaoTraduz("FILTER sobre uma tabela calculada")
+            return self._filtro_linha(cond, t, ctx, var)
+        try:
+            return self._ensaia(na_linha), solta
+        except NaoTraduz as erro:                        # a condição pede uma medida em cada valor
+            v = self.valores(x, ctx, var)
+            if v is None:
+                raise erro
+            return self._lista(v, v.cols[0]), solta
+
+    def _como(self, a, ctx, var) -> F:
+        """TREATAS: os valores de uma tabela filtram a coluna de outra, sem relação entre as duas."""
+        if len(a) != 2 or a[1][0] != "col":
+            raise NaoTraduz("TREATAS com mais de uma coluna")
+        t, c = self._certo(*a[1][1:])
+        if a[0][0] == "lista":
+            return self._condicao(("op", "IN", ("col", t, c), a[0]), ctx, var)
+        v = self.valores(a[0], ctx, var)
+        if v is None:
+            raise NaoTraduz("TREATAS sobre uma tabela que não é uma lista de valores")
+        return self._lista(v, (t, c))
 
     def _datas(self, n, a, ctx, var) -> F:
         if a[0][0] != "col":
@@ -988,7 +1333,7 @@ def _cond_sql(tr: Tradutor, c) -> tuple[str, set]:
 
 
 def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtros: list[dict] = (), escolhas: list[dict] = (), ordem: list[dict] = (),
-                    fontes: dict | None = None, medidas_dax: dict | None = None, modo: str = "param", limite: int | None = None) -> dict:
+                    fontes: dict | None = None, medidas_dax: dict | None = None, modo: str = "param", limite: int | None = None, empates: bool = False) -> dict:
     """SQL de um visual. escolhas: campos que a pessoa filtra na tela: [{campo, parametro}]. modo "param" usa :parametro
     (AI/BI e React); modo "html" calcula de uma vez "Todos" e cada valor de cada escolha, uma escolha por vez."""
     tr = Tradutor(modelo, fontes)
@@ -1065,6 +1410,7 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
         partes.append("(" + " UNION ALL ".join(linhas) + ") pf")
         cols0 += [n for *_, n, _ in feitos]
     tr.cols = cols0 or ["um"]
+    tr.cols0, tr.base = tuple(tr.cols), list(tr.cols)
     c0 = f"SELECT {', '.join(tr.cols)} FROM " + " CROSS JOIN ".join(partes) if partes else "SELECT 1 AS um"
     if modo == "html" and feitos:
         cond = [f"({n} = '{TODOS}' OR CAST({g} AS STRING) = {n})" for t, c, n, _ in feitos for cc, g in por_tab.get(t, []) if cc == c]
@@ -1110,8 +1456,8 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
         if o not in ords and o + " DESC" not in ords:
             ords.append(o)
     ctes = tr.sql_fontes() + [f"c0 AS ({c0})"] + [f"c{i + 1} AS ({e})" for i, e in enumerate(tr.etapas)]
-    sql = ("WITH " + ",\n".join(ctes) + f"\nSELECT {sel}\nFROM c{len(tr.etapas)} s" + (f"\nWHERE {onde}" if onde else "")
-           + (f"\nQUALIFY ROW_NUMBER() OVER ({'PARTITION BY ' + ', '.join(c['nome'] for c in escolhidas) + ' ' if escolhidas else ''}ORDER BY {med[0]['sql']} DESC NULLS LAST) <= {int(limite)}" if limite and med else "")
+    sql = ("WITH " + ",\n".join(ctes) + f"\nSELECT {sel}\nFROM c{tr.topo} s" + (f"\nWHERE {onde}" if onde else "")
+           + (f"\nQUALIFY {'RANK' if empates else 'ROW_NUMBER'}() OVER ({'PARTITION BY ' + ', '.join(c['nome'] for c in escolhidas) + ' ' if escolhidas else ''}ORDER BY {med[0]['sql']} DESC NULLS LAST) <= {int(limite)}" if limite and med else "")
            + (f"\nORDER BY {', '.join(ords)}" if ords else ""))
     if "⟦" in sql:
         raise NaoTraduz("sobrou uma coluna sem tabela na tradução")

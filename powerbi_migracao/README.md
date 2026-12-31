@@ -154,9 +154,17 @@ por relatório, como no `tudo`.
 interno, com a coluna removida depois) vira um `EXISTS`; a que traz coluna fica pendente. O seletor que troca o campo do gráfico (parâmetro de campo) não é migrado:
 o visual fica com o campo que estava escolhido, e o `FIDELIDADE.md` lista as opções. Quer ver outra opção? Peça um visual novo em `escopo.yml`.
 
-**Filtro nos dois sentidos:** é traduzido, também quando a relação é muitos para muitos: o filtro do fato chega ao cadastro e, por ele, a outro fato. Fica
-pendente quando há mais de um caminho para o filtro, quando ele atravessa duas relações assim em sequência e na relação de um para um. O filtro de
+**Filtro nos dois sentidos:** é traduzido, também quando a relação é muitos para muitos: o filtro do fato chega ao cadastro e, por ele, a outro fato. Ele
+também atravessa duas relações assim em sequência. Fica pendente quando há mais de um caminho para o filtro e na relação de um para um. O filtro de
 uma tabela sem relação com o fato não muda o número, como no Power BI.
+
+**Fórmulas que trocam a relação ou calculam valor a valor:** o tradutor lê `USERELATIONSHIP`, `TREATAS` de uma coluna, `ALLCROSSFILTERED` e a medida calculada em
+cada valor (`ADDCOLUMNS`, `FILTER`, `SUMX` e as outras sobre `VALUES`), com a linha em branco do fato sem cadastro, como no Power BI. Data vazia vem antes de
+qualquer data: `T[data] <= x` inclui as linhas sem data. Tabela escrita à mão (`DATATABLE`) vira SQL com as mesmas linhas. O filtro Top N é lido quando corta a única categoria do
+visual, do maior para o menor, pela única medida dele; nas outras formas, use `limite` em `decisoes.yml`.
+
+**Calendário até hoje:** `Date.From(DateTime.LocalNow())` vira `current_date()`, o dia em que a consulta roda, no fuso do warehouse. A coluna que só tira ano, mês, dia,
+trimestre, início ou fim do mês de uma data (`Table.AddColumn`) é lida; com outra conta, a tabela fica pendente.
 
 **Busca interrompida:** no `consultar` e no `refazer`, cada consulta pronta é guardada na hora em `consultas_prontas.jsonl`, na pasta da migração. Se a conexão
 cair ou o programa fechar, rode de novo: a busca segue daí, por até 12 horas, e a data dos números é a da consulta mais antiga. Consulta que passa de dez minutos é
@@ -399,8 +407,8 @@ sem consulta nova; `--ficticio` faz o mesmo com o dado inventado. Depois, `apres
 
 ## O que ele não faz
 
-- **Não inventa.** Função que não conhece com certeza vira pendência, e não um número aproximado. `RANKX`,
-  `USERELATIONSHIP`, `TREATAS`, transição de contexto em iteradores e filtro Top N caem aqui.
+- **Não inventa.** Função que não conhece com certeza vira pendência, e não um número aproximado. `RANKX`, `CROSSFILTER`, tabela
+  resumida por colunas de tabelas diferentes e `ALLSELECTED` dentro de um cálculo valor a valor caem aqui.
 - Não migra segurança por linha, os botões de indicador (bookmarks), detalhamento, destaque cruzado, dicas personalizadas nem visuais
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
 - Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o

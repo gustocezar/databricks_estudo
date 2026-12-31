@@ -342,6 +342,8 @@ def testar(exigir_contas=False) -> int:
     visoes.testes(ok)
     import testes_relacoes
     testes_relacoes.testes(ok)
+    import testes_formulas
+    testes_formulas.testes(ok)
     import testes_busca
     testes_busca.testes(ok)
     import testes_periodo
@@ -393,7 +395,7 @@ def testar(exigir_contas=False) -> int:
     m = inv["modelo"]
     med = lambda n: {"t": "med", "tabela": "Vendas", "nome": n}            # noqa: E731
     col = lambda t, c: {"t": "col", "tabela": t, "nome": c}                # noqa: E731
-    ok("RANKX e USERELATIONSHIP são recusados, com o motivo", "RANKX" in erro(X.traduzir_visual, m, [], [med("Rk")]) and "USERELATIONSHIP" in erro(X.traduzir_visual, m, [], [med("UR")]))
+    ok("RANKX é recusado, com o motivo, e USERELATIONSHIP da relação que já vale não muda nada", "RANKX" in erro(X.traduzir_visual, m, [], [med("Rk")]) and X.traduzir_visual(m, [], [med("UR")])["sql"].replace("ur", "v") == X.traduzir_visual(m, [], [med("V")])["sql"].replace("ur", "v"))
     for f, txt in (("CALCULATE([V], ALL(", "fim da fórmula"), ("[Não existe]", "não existe"), ("SUMX(Vendas, [V])", "transição"), ("PATH(Vendas[loja], Vendas[loja])", "PATH"), ("Vendas[valor]", "sem agregação")):
         m2 = copy.deepcopy(m)
         m2["tabelas"]["Vendas"]["medidas"]["T"] = {"dax": f, "formato": None, "descricao": "", "oculta": False}

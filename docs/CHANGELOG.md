@@ -18,9 +18,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: fórmulas que faltavam no tradutor
+- **O que mudou:**
+  - o tradutor passou a ler `USERELATIONSHIP`, `TREATAS` de uma coluna, `ALLCROSSFILTERED` e a medida calculada em cada valor (`ADDCOLUMNS`, `FILTER`, `SUMX` e as outras sobre `VALUES`, também guardadas em variável);
+  - a condição do `CALCULATE` aceita `TRIM`, `INT`, `DATEDIFF` e outras contas sobre a coluna;
+  - o filtro que atravessa duas relações em sequência deixou de ficar pendente;
+  - a tabela `DATATABLE`, a coluna calculada que agrega o fato e o filtro Top N do próprio visual são lidos; o Top N traz os empatados;
+  - no Power Query, o filtro até hoje e a coluna tirada de uma data são lidos; outra conta deixa a tabela pendente;
+  - **correção:** a comparação de data vazia (`<`, `<=`, `>`, `>=`) agora segue o DAX, em que o vazio vem antes de qualquer data. Antes, a linha sem data saía do acumulado, sem aviso.
+- **Por quê:** o teste externo relatou visuais pendentes por essas fórmulas.
+- **Onde:** `powerbi_migracao/` (`dax.py`, `leitor.py`, `desenho.py`, `ficticio.py`, `testes_relacoes.py` e `testes_formulas.py`, novo) e `governanca/mutantes.py`.
+- **Alcance:** relatório já migrado precisa ser lido e consultado de novo. Pode mudar o número de quem compara data em coluna com linha vazia.
+- **Conferência:** 36 casos com a conta refeita em Python e dado fictício, com venda sem cadastro, sem data e com empate; 19 mutantes novos pegos; bateria sem rede sem falha.
+- **Não verificado:** o SQL novo no Databricks de verdade (rodou no DuckDB); os números contra o Power BI; o tempo de uma fórmula valor a valor com muito dado; um calendário real com a data de hoje.
+- **Docs atualizadas:** lição L173 · README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: filtro nos dois sentidos, SQL longo no Windows e busca que continua de onde parou
 - **O que mudou:**
-  - a relação que filtra nos dois sentidos passou a ser traduzida, também em muitos para muitos; com mais de um caminho, duas em sequência ou um para um, fica pendente com o motivo certo;
+  - a relação que filtra nos dois sentidos passou a ser traduzida, também em muitos para muitos; com mais de um caminho, duas em sequência (até a entrada de cima) ou um para um, fica pendente com o motivo certo;
   - a recusa deixou de culpar uma relação que não tinha culpa: filtro de tabela sem relação não muda o número, como no Power BI;
   - a tabela sem indicador passou a obedecer ao filtro que vem de outra tabela e ao filtro da tela no HTML; antes, mostrava linhas a mais, sem aviso;
   - o SQL vai para o CLI por arquivo temporário, e não na linha de comando, em `sql_util.py` e `conexao.py`;

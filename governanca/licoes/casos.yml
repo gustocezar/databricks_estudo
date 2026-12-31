@@ -232,3 +232,4 @@ simples:
   L170: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_revisao.py, trecho: "Use valor de 4 dígitos ou mais: a página leva a hora em que foi gerada"}}
   L171: {parecidas: [L165], trava: {tipo: teste, arquivo: powerbi_migracao/testes_relacoes.py, trecho: "dois sentidos: o filtro de tabela sem relação não muda o número, como no Power BI"}}
   L172: {parecidas: [L168], trava: {tipo: teste, arquivo: governanca/sql_util.py, trecho: "SQL longo vai por arquivo, inteiro, e o arquivo some no fim"}}
+  L173: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_formulas.py, trecho: "USERELATIONSHIP com acumulado: soma as baixas até o fim do mês"}}
