@@ -15,11 +15,17 @@ export type Pagina = { id: string; titulo: string; largura: number; altura: numb
   navegadores?: (LugarDoFiltro & { o: string; botoes: string[]; aberto?: string | null })[]; lugares?: Record<string, LugarDoFiltro>; enfeites?: Enfeite[]; fundo?: string; imagem?: string };
 export type Plano = {
   nome: string; cores: string[]; tema: { origem: string; fundo: string; cartao: string; texto: string; selecao: string };
-  paginas: Pagina[]; escolhas: Record<string, { rotulo: string; periodo: boolean; padrao: string; de?: string; ate?: string }>;
+  escuro: { fundo: string; cartao: string; texto: string; sel: string; cores?: string[] }; paginas: Pagina[]; escolhas: Record<string, { rotulo: string; periodo: boolean; padrao: string; de?: string; ate?: string }>;
   datasets: Record<string, { filtros: string[]; periodos: string[] }>;
 };
 export type Linha = Record<string, unknown>;
+export type Estilo = 'fiel' | 'claro' | 'escuro';
 declare const Motor: {
+  modo(m: { moderno?: boolean; escuro?: boolean }): void;
+  moderno(p: Pagina, cartaoEscuro?: string | false): Pagina;
+  legivel(cor: string, fundo: string): string;
+  estilos(alvo: HTMLElement, atual: Estilo, mudar: (k: Estilo) => void): void;
+  lembrado(): Estilo;
   visual(alvo: HTMLElement, v: Visual, linhas: Linha[] | null, total: Linha[] | null, cores: string[], subs?: (Linha[] | null)[]): void;
   pagina(alvo: HTMLElement, p: Pagina, apertar?: Apertar): void;
   juntar(paginas: Pagina[]): Pagina[];

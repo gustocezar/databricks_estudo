@@ -17,7 +17,7 @@ import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
 
 PAGINA = """
-class E { constructor(t) { this.tag = t; this.a = {}; this.f = []; this.txt = ''; this.style = {}; this.ouve = {}; }
+class E { constructor(t) { this.tag = t; this.a = {}; this.f = []; this.txt = ''; this.style = { setProperty() {} }; this.ouve = {}; }
   setAttribute(k, v) { this.a[k] = String(v); } appendChild(x) { this.f.push(x); return x; } addEventListener(n, f) { this.ouve[n] = f; }
   set textContent(t) { this.txt = String(t); this.f = []; } get textContent() { return this.txt + this.f.map((x) => x.textContent).join(''); } get children() { return this.f; } }
 globalThis.innerWidth = 1400; globalThis.document = { createElement: (t) => new E(t), createElementNS: (_, t) => new E(t), createTextNode: (t) => { const e = new E('#'); e.txt = t; return e; } };

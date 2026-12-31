@@ -259,6 +259,10 @@ A matriz abre no nível que o original mostra. A seta abre ou fecha um grupo, e 
 
 ## Botões
 
+No HTML e no React, três botões no alto escolhem o estilo: **Fiel ao original** (o padrão, e o que se homologa), **Moderno** e **Moderno escuro**. Os números
+são os mesmos nos três. No moderno, a legenda liga e desliga cada série, e arrastar sobre um gráfico de linha ou de área aproxima o trecho. As apresentações e a
+conferência de layout usam sempre o fiel.
+
 No HTML e no React, os botões do original (bookmarks) trocam o que a página mostra sem sair dela, no lugar deles: navegador de indicadores, forma ou
 imagem com o clique ligado a um bookmark. Cada clique muda só o que o bookmark guarda, e os efeitos se somam. O que nenhum botão da página alcança ganha
 um botão em cima dela, ao lado de "Como a página abre", que volta ao começo e limpa os filtros.

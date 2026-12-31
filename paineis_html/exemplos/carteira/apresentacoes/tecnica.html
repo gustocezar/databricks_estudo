@@ -30,6 +30,11 @@
 .pm .pm-vestida tbody tr:nth-child(even) td{background:var(--pm-td-fundo2,var(--pm-td-fundo,transparent))}.pm tr.pm-grupo td,.pm .pm-vestida tbody tr.pm-grupo td{font-weight:600}.pm .pm-abre{background:none;border:0;color:inherit;font:inherit;line-height:1;padding:2px 5px 2px 0;min-width:18px;cursor:pointer}.pm .pm-vestida tfoot td{color:var(--pm-tt-cor,inherit);background:var(--pm-tt-fundo,var(--pm-cartao));font-size:var(--pm-tt-tam,12px);font-weight:var(--pm-tt-peso,600)}
 .pm-botoes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.pm-botoes:empty{display:none}.pm-botoes button{background:var(--pm-cartao);color:var(--pm-texto);border:1px solid var(--pm-linha);border-radius:6px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.pm-botoes button[aria-pressed=true]{border-color:var(--pm-sel,currentColor);box-shadow:inset 0 -2px 0 var(--pm-sel,currentColor);font-weight:600}.pm-botoes .pm-celular{display:none}
 .pm-navega{position:absolute;margin:0;flex-wrap:nowrap}.pm-navega button{flex:1;min-width:0;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm-clica{cursor:pointer}.pm-clica:focus-visible{outline:2px solid var(--pm-sel,currentColor)}
+.pm-estilos{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--pm-linha);border-radius:9px;background:var(--pm-cartao);margin-left:auto}.pm-estilos button{background:none;border:0;border-radius:6px;color:var(--pm-texto);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}.pm-estilos [aria-pressed=true]{background:color-mix(in srgb,var(--pm-sel,currentColor) 16%,transparent);font-weight:600}.pm-estilos button:focus-visible,.pm-legenda button:focus-visible,.pm-tudo:focus-visible{outline:2px solid var(--pm-sel,currentColor);outline-offset:1px}
+.pm-legenda button{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:none;border:0;padding:0 4px;border-radius:5px;color:inherit;font:inherit;cursor:pointer}.pm-legenda [aria-pressed=false]{opacity:.45;text-decoration:line-through}.pm-corpo{position:relative}
+.pm-tudo{position:absolute;right:0;top:0;z-index:2;background:var(--pm-cartao);color:var(--pm-texto);border:1px solid var(--pm-sel,currentColor);border-radius:99px;font:inherit;font-size:11.5px;padding:1px 9px;cursor:pointer}.pm-arrasta{cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}.pm-faixa{fill:var(--pm-sel,currentColor);opacity:.15;pointer-events:none}
+.pm-moderno .pm-v.pm-chato{background:none}.pm-moderno .pm-base{box-shadow:0 1px 2px rgba(17,23,28,.05),0 6px 20px rgba(17,23,28,.06)}.pm-moderno .pm-v:not(.pm-t):not(.pm-chato){border-radius:14px;box-shadow:0 1px 2px rgba(17,23,28,.05),0 6px 20px rgba(17,23,28,.06)}.pm-moderno .pm-kpi{font-weight:650!important;letter-spacing:-.02em}.pm-moderno .pm-legenda i,.pm-moderno .pm-dica i{border-radius:3px}.pm-moderno .pm-pilha{stroke:var(--pm-cartao);stroke-width:1}.pm-moderno .pm-coluna,.pm-moderno .pm-pilha,.pm-moderno .pm-fatia{transition:opacity .2s}.pm-moderno .pm-fatia:hover{opacity:.82}.pm-moderno tbody tr:hover td{background:color-mix(in srgb,var(--pm-sel,currentColor) 8%,transparent)}
+.pm-moderno .pm-valor,.pm-moderno .pm-fat{animation:pm-surge .5s ease-out}@keyframes pm-surge{from{opacity:0}}.pm-escuro .pm-v:not(.pm-t):not(.pm-chato),.pm-escuro .pm-base{box-shadow:none;outline:1px solid var(--pm-linha);outline-offset:-1px}@media (prefers-reduced-motion:reduce){.pm-moderno *{animation:none!important;transition:none!important}}
 @media (max-width:800px){.pm-navega{display:none}.pm-botoes .pm-celular{display:block}.pm-tela{zoom:1!important;width:auto!important;height:auto!important;display:grid;gap:10px}.pm-enfeite{display:none}.pm-v{position:static;width:auto!important;height:auto!important}.pm-sub,.pm-v h3{white-space:normal}}
 
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f13;overflow:hidden;font:20px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -159,7 +164,10 @@ const Motor = (() => {
     if (s.fundo) e.style.background = s.fundo;
     if (s.quebra) e.style.whiteSpace = 'normal';
   };
+  /** Tira a roupa que este motor pôs antes: no React o elemento é o mesmo quando o estilo muda. */
+  const limpa = (e) => { if (!e.pmVestido) return; for (const k of ['background', 'border', 'borderRadius', 'boxShadow', 'padding']) e.style[k] = ''; for (const n of ['ec', 'ev', 'er', 'ft', 'fi']) for (const k of ['cor', 'tam', 'fonte']) e.style.setProperty(`--pm-${n}-${k}`, ''); e.style.setProperty('--pm-linha', ''); };
   const moldura = (e, c = {}) => {
+    limpa(e); e.pmVestido = true;
     if (c.fundo) e.style.background = c.fundo;
     if (c.borda) e.style.border = c.borda;
     if (c.raio !== undefined) e.style.borderRadius = c.raio + 'px';
@@ -168,16 +176,16 @@ const Motor = (() => {
   };
   const posto = (e, g) => { Object.assign(e.style, { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px', zIndex: g.z || 0 }); };
   function lugar(e, g) {
-    posto(e, g); moldura(e, est(g, 'caixa'));
+    posto(e, g); moldura(e, est(g, 'caixa')); if (e.classList) e.classList.toggle('pm-chato', !!g.chato);
     const t = est(g, 'filtro_titulo'), i = est(g, 'filtro_itens');
     for (const [n, x] of [['t', t], ['i', i]]) { if (x.cor) e.style.setProperty(`--pm-f${n}-cor`, x.cor); if (x.tam) e.style.setProperty(`--pm-f${n}-tam`, x.tam + 'px'); }
   }
   /** Fundo da página, formas e imagens: não têm dado, só desenho. */
   function pagina(tela, p, apertar) {
-    if (p.fundo) tela.style.background = p.fundo;
+    tela.style.background = p.fundo || ''; tela.style.backgroundImage = '';
     if (p.imagem) { tela.style.backgroundImage = `url("${p.imagem}")`; tela.style.backgroundSize = 'cover'; }
     for (const g of p.enfeites || []) {
-      const d = el('div', { class: 'pm-enfeite' }, tela); posto(d, g); moldura(d, g.caixa);
+      const d = el('div', { class: 'pm-enfeite' + (g.cartao ? ' pm-base' : '') }, tela); posto(d, g); moldura(d, g.caixa);
       if (g.fundo) d.style.background = g.fundo;
       if (g.borda) d.style.border = g.borda;
       if (g.raio) d.style.borderRadius = g.raio;
@@ -252,20 +260,116 @@ const Motor = (() => {
   }
 
   /** Desenha a legenda onde o original a põe e devolve o espaço que sobra: [largura, altura]. */
-  function legenda(pai, itens, v = {}, W = 0, H = 0) {
+  function legenda(pai, itens, v = {}, W = 0, H = 0, liga = null) {
     const s0 = est(v, 'legenda'), pos = String(s0.pos || 'Top'), alto = Math.max(20, Math.round((s0.tam || 11.5) * 1.4)), lado = /^(Left|Right)/.test(pos);
     if (s0.mostra === false) return [W, H];
     const d = el('div', { class: 'pm-legenda' + (lado ? ' pm-lado' : '') }, pai); letra(d, s0, 1.4); d.style.height = lado ? H + 'px' : alto + 'px';
     if (/Center$/.test(pos)) d.style.justifyContent = 'center';
     if (lado) { const w = Math.min(W * 0.35, Math.max(...itens.map((s) => s.nome.length)) * (s0.tam || 11.5) * 0.56 + 28); d.style.width = w + 'px'; pai.classList.add('pm-deitado'); if (/^Right/.test(pos)) d.style.order = 2; W -= w + 8; }
     else { H -= alto + 2; if (/^Bottom/.test(pos)) { pai.classList.add('pm-em-pe'); d.style.order = 2; } }
-    for (const s of itens) { const x = el('span', {}, d); el('i', { style: `background:${s.cor}` }, x); x.appendChild(document.createTextNode(s.nome)); }
+    for (const s of itens) { const x = liga ? el('button', { type: 'button', 'data-s': s.nome, 'aria-pressed': String(!liga.fora.has(s.nome)), title: 'Mostrar ou esconder' }, d) : el('span', {}, d); if (liga) x.onclick = () => liga.trocar(s.nome); el('i', { style: `background:${s.cor}` }, x); x.appendChild(document.createTextNode(s.nome)); }
     return [W, H];
   }
 
-  function cartesiano(corpo, v, linhas, cores, W, H) {
-    const { cats, ss, eixo, extra } = series(v, linhas, cores), hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
-    if (ss.length > 1) [W, H] = legenda(corpo, ss, v, W, H);
+  // ---------- estilo moderno: outra roupa para os mesmos números ----------
+  let MODO = {}, FILA = [], DENOVO = null;
+  const ANTES = new Map(), VISTO = new Map();      // por visual: onde cada forma estava, e o que a pessoa desligou ou aproximou
+  /** {moderno, escuro}. Sem isto, vale o desenho fiel ao original, sem animação. */
+  function modo(m) { MODO = m || {}; }
+  const luz = (h) => { const m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(h || ''); return m && m.slice(1).map((x) => parseInt(x, 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0); };
+  /** No moderno, o número dentro da barra ou da fatia fica branco ou preto, o que se ler melhor sobre a cor dela. */
+  const sobreCor = (cor) => { const l = MODO.moderno ? luz(cor) : null; return l === null ? {} : { style: `fill:${1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? '#ffffff' : '#11171c'}` }; };
+  /** A mesma cor, clareada só até se destacar do cartão escuro (contraste de 3 para 1). */
+  function legivel(cor, fundo) {
+    const b = luz(fundo); if (luz(cor) === null || b === null) return cor;
+    let c = cor.slice(0, 7); const contraste = (x) => (Math.max(luz(x), b) + 0.05) / (Math.min(luz(x), b) + 0.05);
+    for (let i = 0; i < 20 && contraste(c) < 3; i++) c = '#' + [1, 3, 5].map((k) => Math.round(parseInt(c.slice(k, k + 2), 16) * 0.88 + 255 * 0.12).toString(16).padStart(2, '0')).join('');
+    return c;
+  }
+  const ROUPA = ['cor', 'cor2', 'fundo', 'fundo2', 'fonte', 'italico', 'cor_grade', 'borda', 'larg', 'raio', 'sombra'];
+  const despe = (x) => Object.fromEntries(Object.entries(x).filter(([k]) => !ROUPA.includes(k)));
+  /** A página sem as cores, letras e caixas do original. Posição, tamanho, casas, unidade e o que ele esconde continuam. */
+  function moderno(p, escuro) {
+    const es = p.enfeites || [], conteudo = [...p.visuais, ...es.filter((g) => g.imagem || g.texto), ...Object.values(p.lugares || {}), ...(p.navegadores || [])];
+    const dentro = (a, b) => a !== b && a.x + a.w / 2 >= b.x && a.x + a.w / 2 <= b.x + b.w && a.y + a.h / 2 >= b.y && a.y + a.h / 2 <= b.y + b.h;
+    const tinta = (g) => [g.fundo, (g.estilo ? est(g, 'caixa') : g.caixa || {}).fundo].find((c) => /^#[\da-f]{6}$/i.test(c || '')), traco0 = (g) => g.borda || (g.caixa || {}).borda;
+    // o que o original escondia continua escondido: texto atrás de uma forma cheia, ou da mesma cor do cartão
+    const atras = (x) => [...es, ...p.visuais].some((g) => (g.z || 0) > (x.z || 0) && tinta(g) && x.x >= g.x - 2 && x.y >= g.y - 2 && x.x + x.w <= g.x + g.w + 2 && x.y + x.h <= g.y + g.h + 2);
+    const some = (v, g) => { const c = est(v, g).cor, f = tinta(v); return c && f && c.slice(0, 7).toLowerCase() === f.toLowerCase(); };
+    // cada forma vira uma de quatro coisas: faixa com imagem (fica como é: um logo branco precisa do fundo dele), cartão, traço de destaque ou nada
+    const papel = new Map(es.map((g) => {
+      const tela = g.w * g.h > p.largura * p.altura * 0.7;
+      if (g.imagem) return [g, 'fica'];
+      if (tinta(g) && !tela && conteudo.some((c) => c.imagem && dentro(c, g))) return [g, 'fica'];
+      if ((tinta(g) || traco0(g)) && !tela && (g.texto || conteudo.some((c) => dentro(c, g)))) return [g, 'cartao'];
+      if (g.texto || g.marca) return [g, 'solto'];
+      return [g, tinta(g) && !tela && Math.min(g.w, g.h) <= 24 && Math.min(g.w, g.h) >= 4 ? 'traco' : 'sai'];
+    }));
+    const sobre = (x, o) => es.some((g) => papel.get(g) === o && !g.imagem && dentro(x, g));
+    const nu = (v) => {
+      if (sobre(v, 'fica') && v.tipo === 'texto') return v;
+      const chato = sobre(v, 'cartao'); if (!v.estilo) return chato ? { ...v, chato } : v;
+      const e = {};
+      for (const [g, x] of Object.entries(v.estilo)) {
+        if (g === 'cores') e.cores = escuro ? Object.fromEntries(Object.entries(x).map(([k, c]) => [k, legivel(c, escuro)])) : x;
+        else if (Array.isArray(x)) e[g] = x.map((y) => (y && typeof y === 'object' ? despe(y) : y));
+        else e[g] = x && typeof x === 'object' ? despe(x) : x;
+      }
+      for (const g of ['titulo', 'sub', 'nome', 'valor', 'rotulos']) if (some(v, g)) e[g] = { ...e[g], cor: 'transparent' };      // o lugar dele continua reservado
+      return { ...v, estilo: e, chato };
+    };
+    const forma = (g) => {
+      const o = papel.get(g); if (o === 'fica') return g;
+      const { fundo, borda, linha, raio, ...x } = g, letra = g.letra && (sobre(g, 'fica') ? g.letra : despe(g.letra));
+      if (o === 'cartao') return { ...x, letra, caixa: undefined, fundo: 'var(--pm-cartao)', raio: '14px', cartao: true };
+      if (o === 'traco') return { ...x, letra, caixa: undefined, fundo: 'var(--pm-sel)', raio: '3px' };
+      return { ...x, letra, caixa: undefined };
+    };
+    return { ...p, fundo: undefined, imagem: undefined, visuais: p.visuais.filter((v) => v.tipo !== 'texto' || !atras(v)).map(nu), lugares: p.lugares && Object.fromEntries(Object.entries(p.lugares).map(([k, g]) => [k, nu(g)])),
+      enfeites: es.filter((g) => papel.get(g) !== 'sai' && !(g.texto && !g.marca && atras(g))).map(forma) };
+  }
+  /** Os botões de estilo. O claro e o escuro só mudam o moderno: o fiel tem as cores do original. */
+  function estilos(alvo, atual, mudar) {
+    alvo.textContent = '';
+    for (const [k, n] of [['fiel', 'Fiel ao original'], ['claro', 'Moderno'], ['escuro', 'Moderno escuro']]) { const b = el('button', { type: 'button', 'data-e': k, 'aria-pressed': String(atual === k) }, alvo, n); b.onclick = () => { mudar(k); try { localStorage.setItem('pm-estilo', k); } catch { /* sem guardar */ } const x = alvo.querySelector && alvo.querySelector(`[data-e="${k}"]`); if (x) x.focus(); }; }
+  }
+  const lembrado = () => { try { const k = localStorage.getItem('pm-estilo'); return ['fiel', 'claro', 'escuro'].includes(k) ? k : 'fiel'; } catch { return 'fiel'; } };
+  /** Guarda uma forma para animar: de onde ela sai na primeira vez, e onde ela tem de terminar. */
+  const mexe = (e, chave, de, ate, poe = (x) => { for (const k in x) e.setAttribute(k, x[k]); }) => { if (MODO.moderno) FILA.push({ e, chave, de, ate, poe }); return e; };
+  const NUM = /-?\d+(?:\.\d+)?/g;
+  const meio = (a, b, t) => {
+    if (typeof b === 'number') return a + (b - a) * t;
+    const x = String(a).match(NUM) || [], y = String(b).match(NUM) || []; if (x.length !== y.length || String(a).replace(NUM, '') !== String(b).replace(NUM, '')) return b;
+    let i = 0; return String(b).replace(NUM, () => { const k = i++; return (+x[k] + (y[k] - x[k]) * t).toFixed(1); });
+  };
+  /** Leva cada forma ao lugar. O fim é sempre o valor exato, também com a aba escondida, na impressão e com menos movimento pedido. */
+  function solta(id, ms = 480) {
+    const fila = FILA; FILA = []; if (!fila.length) return;
+    const antes = ANTES.get(id) || new Map(); ANTES.set(id, new Map(fila.map((f) => [f.chave, f.ate])));
+    const parado = typeof requestAnimationFrame !== 'function' || document.hidden || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+    if (parado) return;
+    let fim = false, t0 = null;
+    const poe = (t) => fila.forEach((f) => { const de = antes.get(f.chave) || f.de; f.poe(t >= 1 ? f.ate : Object.fromEntries(Object.keys(f.ate).map((k) => [k, meio(de[k] ?? f.ate[k], f.ate[k], t)]))); });
+    const acaba = () => { if (!fim) { fim = true; poe(1); } };
+    const passo = (t) => { if (fim) return; t0 ??= t; const q = Math.min(1, (t - t0) / ms); if (q >= 1) { acaba(); return; } poe(1 - (1 - q) ** 3); requestAnimationFrame(passo); };
+    poe(0); requestAnimationFrame(passo); setTimeout(acaba, ms + 250); if (typeof addEventListener === 'function') addEventListener('beforeprint', acaba, { once: true });
+  }
+
+  function cartesiano(corpo, v, linhas, cores, W, H, vivo = false) {
+    vivo = vivo && MODO.moderno;
+    const jeito = vivo ? VISTO.get(v.id) || { fora: new Set(), corte: null } : null, denovo = DENOVO;
+    if (vivo) VISTO.set(v.id, jeito);
+    let { cats, ss, eixo, extra } = series(v, linhas, cores);
+    const todas = ss, cheias = cats;
+    if (jeito && jeito.corte) {      // aproximado: só o trecho escolhido, com os mesmos números
+      const [a, b] = jeito.corte.map((x) => cats.findIndex((c) => c.nome === x));
+      if (a >= 0 && b > a) { cats = cats.slice(a, b + 1); ss = ss.map((s) => ({ ...s, ys: s.ys.slice(a, b + 1) })); const e0 = extra; extra = (k, q) => e0(k + a, q); }
+      else jeito.corte = null;
+    }
+    if (jeito && !v.pct100) { const fica = ss.filter((s) => !jeito.fora.has(s.nome)); if (fica.length) ss = fica; else jeito.fora.clear(); }
+    const hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
+    if (jeito && jeito.corte) { const b = el('button', { type: 'button', class: 'pm-tudo' }, corpo, `${cats[0].nome} a ${cats[cats.length - 1].nome} ✕`); b.title = 'Voltar a ver tudo'; b.onclick = () => { jeito.corte = null; denovo(); }; }
+    if (todas.length > 1) [W, H] = legenda(corpo, todas, v, W, H, jeito && !v.pct100 && { fora: jeito.fora, trocar: (n) => { if (jeito.fora.has(n)) jeito.fora.delete(n); else if (ss.length > 1) jeito.fora.add(n); denovo(); } });
     const ec = est(v, 'eixo_cat'), ev = est(v, 'eixo_val'), er = est(v, 'rotulos'), kc = (ec.tam || 11) / 11, kv = (ev.tam || 11) / 11, kr = (er.tam || 11) / 11, semC = ec.mostra === false, semV = ev.mostra === false;
     const numero = (y, f) => fmt(y, { ...f, ...(er.unidade ? { unidade: er.unidade } : {}), ...(er.casas !== undefined ? { dec: er.casas } : {}) }, true);
     const linhaPura = v.tipo === 'linha' || v.tipo === 'area', barras = ss.filter((s) => !linhaPura && !s.linha), tracos = ss.filter((s) => linhaPura || s.linha);
@@ -300,15 +404,16 @@ const Motor = (() => {
       if (hor) svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo pm-ec' }, g, corta(c.nome, Math.floor(maxCat / (6.2 * kc))));
       else svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1 * kc), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo pm-ec' }, g, corta(c.nome, 22));
     });
-    const nb = empilha ? 1 : barras.length, gr = Math.min(passo * 0.72, 64 * nb), bw = Math.max(1, gr / nb);
+    const nb = empilha ? 1 : barras.length, gr = Math.min(passo * (MODO.moderno ? 0.62 : 0.72), (MODO.moderno ? 44 : 64) * nb), bw = Math.max(1, gr / nb);
     barras.forEach((s, i) => s.ys.forEach((y, k) => {
       if (y === null) return;
       const [a, b] = empilha ? pz[k][i] : [0, y], ini = C(k) - gr / 2 + (empilha ? 0 : i * bw), esp = Math.max(1, bw - (nb > 1 ? 1 : 0));
       const r = hor ? { x: Math.min(Xv(a), Xv(b)), width: Math.max(0.5, Math.abs(Xv(b) - Xv(a))), y: ini, height: esp } : { x: ini, width: esp, y: Math.min(Y(a), Y(b)), height: Math.max(0.5, Math.abs(Y(b) - Y(a))) };
-      svg('rect', { ...r, fill: (barras.length === 1 && est(v, 'cores')[cats[k].nome]) || s.cor, rx: empilha || v.estilo ? 0 : Math.min(2, esp / 3) }, g);
+      const rx = empilha ? 0 : MODO.moderno ? Math.min(4, esp / 3) : v.estilo ? 0 : Math.min(2, esp / 3), zero = empilha ? a : 0;
+      mexe(svg('rect', { ...r, fill: (barras.length === 1 && est(v, 'cores')[cats[k].nome]) || s.cor, rx, class: empilha && esp > 6 ? 'pm-pilha' : 'pm-coluna' }, g), `b¦${s.nome}¦${cats[k].nome}`, hor ? { ...r, x: Xv(zero), width: 0 } : { ...r, y: Y(zero), height: 0 }, r);
       if (er.mostra && (empilha && barras.length > 1)) {      // empilhada: o número fica dentro da fatia, quando cabe
         const t = pct ? fmt(b - a, f1) : numero(y, s.f), lt = t.length * 6.4 * kr;
-        if (hor ? r.width > lt + 4 && r.height > 11 * kr : r.height > 14 * kr && r.width > lt) svg('text', { x: r.x + r.width / 2, y: r.y + r.height / 2 + 4 * kr, 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, t);
+        if (hor ? r.width > lt + 4 && r.height > 11 * kr : r.height > 14 * kr && r.width > lt) svg('text', { x: r.x + r.width / 2, y: r.y + r.height / 2 + 4 * kr, 'text-anchor': 'middle', class: 'pm-valor pm-er', ...sobreCor(s.cor) }, g, t);
       } else if (er.mostra !== false && (barras.length === 1 && !sec || er.mostra)) {
         const t = numero(y, s.f), meio = ini + esp / 2;
         if (hor) { if ((nb === 1 || esp > 10 * kr) && Xv(b) + t.length * 6.2 * kr + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: meio + 4 * kr, class: 'pm-valor pm-er' }, g, t); }
@@ -322,12 +427,24 @@ const Motor = (() => {
       for (const t of trechos) {
         const d = t.map((k, j) => `${j ? 'L' : 'M'}${C(k).toFixed(1)},${Y(topo(k), e).toFixed(1)}`).join('');
         if (v.tipo === 'area') svg('path', { d: d + [...t].reverse().map((k) => `L${C(k).toFixed(1)},${Y(pz ? pz[k][i][0] : Math.max(0, e.a), e).toFixed(1)}`).join('') + 'Z', fill: s.cor, 'fill-opacity': pz ? 0.75 : 0.18 }, g);
-        svg('path', { d, fill: 'none', stroke: s.cor, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
+        if (MODO.moderno && v.tipo === 'linha' && ss.length <= 3 && e.a <= 0 && t.length > 1) {      // só com o zero no eixo: área sem o zero engana
+          const n = `pm-g-${v.id}-${i}`, q = svg('linearGradient', { id: n, x1: 0, y1: 0, x2: 0, y2: 1 }, svg('defs', {}, g)); svg('stop', { offset: 0, 'stop-color': s.cor, 'stop-opacity': 0.22 }, q); svg('stop', { offset: 1, 'stop-color': s.cor, 'stop-opacity': 0 }, q);
+          const z = Y(0, e).toFixed(1), fecha = `L${C(t[t.length - 1]).toFixed(1)},${z}L${C(t[0]).toFixed(1)},${z}Z`; mexe(svg('path', { d: d + fecha, fill: `url(#${n})`, class: 'pm-area' }, g), `a¦${s.nome}¦${t[0]}`, { d: d.replace(/,[-\d.]+/g, ',' + z) + fecha }, { d: d + fecha });
+        }
+        mexe(svg('path', { d, fill: 'none', stroke: s.cor, 'stroke-width': MODO.moderno ? 2.5 : 2, 'stroke-linejoin': 'round' }, g), `l¦${s.nome}¦${t[0]}`, { d: d.replace(/,[-\d.]+/g, ',' + Y(Math.max(0, e.a), e).toFixed(1)) }, { d });
         if (t.length === 1 || cats.length <= 14) for (const k of t) svg('circle', { cx: C(k), cy: Y(topo(k), e), r: 3, fill: s.cor }, g);
         if (er.mostra) { let fim = -1e9; for (const k of t) { const r = numero(s.ys[k], s.f), meia = r.length * 3.2 * kr; if (C(k) - meia > fim) { svg('text', { x: Math.min(Math.max(C(k), meia), W - meia), y: Math.max(10 * kr, Y(topo(k), e) - 6), 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, r); fim = C(k) + meia + 4; } } }
       }
     });
     const mira = svg('line', { class: 'pm-mira', y1: T, y2: T + ph, x1: -9, x2: -9 }, g), alvo = svg('rect', { x: hor ? 0 : L, y: T, width: hor ? W : pw, height: ph, fill: 'transparent' }, g);
+    const perto = (ev) => { const r = g.getBoundingClientRect(), p = ((ev.clientX - r.left) / r.width) * W; let k = 0; for (let j = 1; j < n; j++) if (Math.abs(C(j) - p) < Math.abs(C(k) - p)) k = j; return k; };
+    if (vivo && linhaPura && cheias.length > 6 && denovo) {      // arrastar aproxima
+      let ini = null; const faixa = svg('rect', { class: 'pm-faixa', x: 0, y: T, width: 0, height: ph }, g); g.setAttribute('class', 'pm-arrasta');
+      alvo.addEventListener('pointerdown', (ev) => { ini = perto(ev); if (alvo.setPointerCapture) alvo.setPointerCapture(ev.pointerId); });
+      alvo.addEventListener('pointermove', (ev) => { if (ini === null) return; const k = perto(ev); faixa.setAttribute('x', Math.min(C(ini), C(k))); faixa.setAttribute('width', Math.abs(C(k) - C(ini))); });
+      alvo.addEventListener('pointerup', (ev) => { if (ini === null) return; const k = perto(ev), a = Math.min(ini, k), b = Math.max(ini, k); ini = null; faixa.setAttribute('width', 0); if (b > a) { jeito.corte = [cats[a].nome, cats[b].nome]; dica(null); denovo(); } });
+      alvo.addEventListener('pointercancel', () => { ini = null; faixa.setAttribute('width', 0); });
+    }
     alvo.addEventListener('pointermove', (ev) => {
       const r = g.getBoundingClientRect(), p = hor ? ((ev.clientY - r.top) / r.height) * H : ((ev.clientX - r.left) / r.width) * W;
       let k = 0; for (let j = 1; j < n; j++) if (Math.abs(C(j) - p) < Math.abs(C(k) - p)) k = j;
@@ -348,7 +465,7 @@ const Motor = (() => {
       const p = svg('path', { d: `M${P(r, a)}A${r},${r} 0 ${g1} 1 ${P(r, b)}L${P(ri, b)}${ri ? `A${ri},${ri} 0 ${g1} 0 ${P(ri, a)}` : ''}Z`, fill: x.cor, class: 'pm-fatia' }, g), m = (a + b) / 2, part = x.y / t;
       p.addEventListener('pointermove', (ev) => dica(ev, x.nome, [[x.cor, fmt(x.y, ss[0].f), br(part * 100, 1) + '%'], ...x.mais]));
       p.addEventListener('pointerleave', () => dica(null));
-      if (part > 0.06) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat' }, g, br(part * 100, 0) + '%');
+      if (part > 0.06) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat', ...sobreCor(x.cor) }, g, br(part * 100, 0) + '%');
       a = b;
     }
   }
@@ -558,9 +675,15 @@ const Motor = (() => {
   const FORMAS = { cascata, calor, meta: barraMeta, multiplos, tendencia };
 
   function visual(alvo, v, linhas, total, cores, subs) {
+    FILA = []; DENOVO = () => { const foco = typeof document.activeElement === 'object' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.s; visual(alvo, v, linhas, total, cores, subs); if (foco) [...alvo.querySelectorAll('[data-s]')].filter((b) => b.dataset.s === foco).forEach((b) => b.focus()); };
+    desenha(alvo, v, linhas, total, cores, subs); solta(v.id);
+  }
+
+  function desenha(alvo, v, linhas, total, cores, subs) {
     alvo.textContent = '';
     const E = (g) => est(v, g), cx = E('caixa');
-    moldura((alvo.closest && alvo.closest('.pm-v')) || alvo, cx);      // no React, a caixa é o elemento de fora
+    limpa(alvo); if (alvo.classList) alvo.classList.remove('pm-cartao');
+    const dono = (alvo.closest && alvo.closest('.pm-v')) || alvo; moldura(dono, cx); if (dono.classList) dono.classList.toggle('pm-chato', !!v.chato); alvo.pmVestido = true;      // no React, a caixa é o elemento de fora
     for (const [n, g] of [['ec', 'eixo_cat'], ['ev', 'eixo_val'], ['er', 'rotulos']]) { const s = E(g); if (s.cor) alvo.style.setProperty(`--pm-${n}-cor`, s.cor); if (s.tam) alvo.style.setProperty(`--pm-${n}-tam`, s.tam + 'px'); if (s.fonte) alvo.style.setProperty(`--pm-${n}-fonte`, s.fonte); }
     if (E('eixo_val').cor_grade) alvo.style.setProperty('--pm-linha', E('eixo_val').cor_grade);
     if (v.tipo === 'texto') { const ps = v.estilo && v.estilo.paragrafos; v.texto.forEach((t, i) => letra(el(!ps && i === 0 && v.texto.length > 1 ? 'h2' : 'p', { class: 'pm-texto' }, alvo, t), (ps && ps[i]) || {})); return; }
@@ -583,6 +706,7 @@ const Motor = (() => {
       if (v.estilo && v.estilo.colunas > 1 && vs.length > 1) Object.assign(d.style, { display: 'grid', gridTemplateColumns: `repeat(${Math.min(v.estilo.colunas, vs.length)}, 1fr)` });
       for (const c of vs) {
         const x = el('div', {}, d), y = linhas[0][c.nome], b = el('div', { class: 'pm-kpi' }, x, y === null || y === undefined ? VAZIO : fmt(y, { ...c.f, ...(ev.unidade ? { unidade: ev.unidade } : {}), ...(ev.casas !== undefined ? { dec: ev.casas } : {}) }, true));
+        if (num(y) !== null && c.f.t !== 'data' && c.f.t !== 'ano' && c.f.t !== 'texto') { const certo = b.textContent, f = { ...c.f, ...(ev.unidade ? { unidade: ev.unidade } : {}), ...(ev.casas !== undefined ? { dec: ev.casas } : {}) }; mexe(b, 'k¦' + c.nome, { n: 0 }, { n: num(y) }, (q) => { b.textContent = q.n === num(y) ? certo : fmt(Number.isInteger(num(y)) ? Math.round(q.n) : q.n, f, true); }); }
         letra(b, ev, 1.25); b.title = fmt(y, c.f) + (c.descricao ? ' · ' + c.descricao : '');
         if (en.mostra !== false && (vs.length > 1 || !tit || en.mostra)) { const q = el('div', { class: 'pm-sub' }, x, c.rotulo); letra(q, { ...(ev.alinha ? { alinha: ev.alinha } : {}), ...en }); if (en.pos && !/below/i.test(en.pos)) x.insertBefore(q, b); }
       }
@@ -602,9 +726,9 @@ const Motor = (() => {
     if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; const pronta = v.subtotais && subs && subs.length === v.subtotais.length && subs.every(Boolean); (pronta ? arvore : tabela)(corpo, v, linhas, total, subs, v); vestir(corpo, v); }
     else if (v.tipo === 'pizza') pizza(corpo, v, linhas, cores, W, H);
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
-    else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);
+    else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H, true);
   }
-  return { visual, pagina, lugar, juntar, vista, apertar, botoes, fmt, num, rot, escala };
+  return { modo, moderno, legivel, estilos, lembrado, visual, pagina, lugar, juntar, vista, apertar, botoes, fmt, num, rot, escala };
 })();
 </script><script>
 const V=JSON.parse(document.getElementById('graficos').textContent),S=[...document.querySelectorAll('.s')];let n=0;

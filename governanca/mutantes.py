@@ -875,6 +875,21 @@ PORTOES = {
         ("filtro-calado", "    if (ligados.length) {", "    if (false) {", "o filtro do painel fechado muda o número sem ninguém ver"),
         ("filtro-invisivel", "filtros: p.filtros.filter((k) => !(p.postos || {})[k] || lugares[k])", "filtros: p.filtros", "o filtro do painel fechado aparece em cima da página"),
     ], "powerbi_migracao/testes_botoes.py"),
+    "estilo_moderno": ("powerbi_migracao/motor.js", [
+        ("para-no-meio", "{ fim = true; poe(1); }", "{ fim = true; poe(0.97); }", "o desenho termina com o número arredondado pela animação"),
+        ("sem-quadros", "setTimeout(acaba, ms + 250);", "", "com a página parada, o gráfico fica pela metade"),
+        ("area-que-engana", "ss.length <= 3 && e.a <= 0 &&", "ss.length <= 3 &&", "a área sem o zero no eixo exagera a diferença"),
+        ("perde-a-unidade", "filter(([k]) => !ROUPA.includes(k))", "filter(([k]) => k === 'mostra')", "o moderno mostra o número com outra unidade"),
+        ("mostra-o-escondido", "p.visuais.filter((v) => v.tipo !== 'texto' || !atras(v))", "p.visuais", "aparece texto que o original escondia"),
+        ("mostra-o-disfarce", "if (some(v, g)) e[g]", "if (false) e[g]", "aparece título que o original deixou da cor do cartão"),
+        ("apaga-tudo", "else if (ss.length > 1) jeito.fora.add(n);", "else jeito.fora.add(n);", "a legenda desliga a última série"),
+        ("some-no-escuro", "contraste(c) < 3; i++", "contraste(c) < 0; i++", "a cor do original some no cartão escuro"),
+        ("numero-ilegivel", "'#ffffff' : '#11171c'}` }", "'#11171c' : '#ffffff'}` }", "número escuro dentro de barra escura"),
+        ("abre-no-moderno", "includes(k) ? k : 'fiel'; } catch { return 'fiel'; }", "includes(k) ? k : 'claro'; } catch { return 'claro'; }", "o relatório abre fora do original que se homologa"),
+    ], "powerbi_migracao/testes_moderno.py"),
+    "estilo_na_foto": ("powerbi_migracao/desenho.py", [
+        ("foto-moderna", "let estilo = foto ? 'fiel' : Motor.lembrado()", "let estilo = Motor.lembrado()", "a conferência de layout fotografa o estilo errado"),
+    ], "powerbi_migracao/testes_moderno.py"),
     "combinacoes_do_html": ("powerbi_migracao/tela.py", [
         ("sem-limite", "        if total + _tamanho(g, ops) <= maximo:", "        if True:", "a consulta cresce sem teto"),
         ("periodo-do-original-some", '(X.TODOS, x.get("de") or "1900-01-01", x.get("ate") or "2999-12-31")', "(X.TODOS, None, None)", "o filtro combinado perde o período em que o original abre"),

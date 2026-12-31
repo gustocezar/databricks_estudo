@@ -837,6 +837,13 @@ def _esc(s) -> str:
 PAGINA_JS = r"""
 const P = JSON.parse(document.getElementById('plano').textContent), D = JSON.parse(document.getElementById('dados').textContent);
 const foto = /^#foto=(\d+)$/.exec(location.hash);      // só a página, no tamanho do original: é o que a conferência de layout fotografa
+let estilo = foto ? 'fiel' : Motor.lembrado(), CORES = P.cores;      // a foto da conferência é sempre a fiel
+function vestir() {
+  const novo = estilo !== 'fiel', escuro = estilo === 'escuro', r = document.documentElement.style, c = escuro ? P.escuro : {};
+  for (const k of ['fundo', 'cartao', 'texto', 'sel']) if (c[k]) r.setProperty('--pm-' + k, c[k]); else r.removeProperty('--pm-' + k);
+  r.colorScheme = escuro ? 'dark' : ''; document.body.classList.toggle('pm-moderno', novo); document.body.classList.toggle('pm-escuro', escuro);
+  CORES = escuro ? (P.escuro.cores || P.cores).map((x) => Motor.legivel(x, P.escuro.cartao)) : P.cores; Motor.modo({ moderno: novo, escuro });
+}
 let aba = foto ? +foto[1] : 0, filtros = {}, vistas = {};           // {filtro: opção escolhida}; sem a chave, vale Todos (ou o período do original)
 if (foto) document.body.classList.add('foto');
 const $ = (id) => document.getElementById(id), inteiras = P.paginas.filter((p) => !p.oculta), paginas = foto ? inteiras : Motor.juntar(inteiras);
@@ -859,7 +866,7 @@ function escolher(k, v) {
 const br = (d) => d.split('-').reverse().join('/');
 const periodo = (e) => (e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro');
 function desenhar() {
-  const toda = paginas[aba], est = vistas[toda.id], p = foto ? toda : Motor.vista(toda, est), tela = $('tela');
+  const toda = paginas[aba], est = vistas[toda.id], crua = foto ? toda : Motor.vista(toda, est), p = estilo === 'fiel' ? crua : Motor.moderno(crua, estilo === 'escuro' && P.escuro.cartao), tela = $('tela');
   const apertar = (id, dono) => { if (id === null) for (const k of toda.filtros) delete filtros[k]; vistas[toda.id] = id === null ? undefined : Motor.apertar(toda, est, id, dono); for (const [k, v] of Object.entries((toda.botoes.find((b) => b.id === id) || {}).filtros || {})) if (v === 'Todos') delete filtros[k]; else filtros[k] = v; desenhar(); };
   [...$('abas').children].forEach((b, i) => b.setAttribute('aria-selected', i === aba));
   tela.textContent = ''; tela.style.cssText = `width:${p.largura}px;height:${p.altura}px;zoom:${foto ? 1 : Math.max(0.6, Math.min(1.4, $('area').clientWidth / p.largura))}`;
@@ -893,7 +900,7 @@ function desenhar() {
       const h = document.createElement('h3'), a = document.createElement('p'); h.textContent = typeof v.titulo === 'string' ? v.titulo : ''; a.className = 'pm-pendente';
       a.textContent = 'Este arquivo não traz esta combinação de filtros. Limpe um deles, ou use o React ou o AI/BI.'; d.append(h, a); continue;
     }
-    Motor.visual(d, v, linhas(v.dataset), linhas(v.total), P.cores, (v.subtotais || []).map((s) => linhas(s.dataset)));
+    Motor.visual(d, v, linhas(v.dataset), linhas(v.total), CORES, (v.subtotais || []).map((s) => linhas(s.dataset)));
   }
 }
 paginas.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.titulo; b.setAttribute('role', 'tab'); b.onclick = () => { aba = i; desenhar(); }; $('abas').appendChild(b); });
@@ -901,18 +908,26 @@ for (const [k, e] of Object.entries(P.escolhas)) if (e.padrao !== 'Todos' && !e.
   const com = { ...filtros, [k]: e.padrao }; if (Object.keys(D.datasets).every((n) => acha(n, com))) filtros = com;
 }
 let larg = 0; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; desenhar(); } });
-desenhar();
+const trocar = (k) => { estilo = k; vestir(); Motor.estilos($('estilos'), estilo, trocar); desenhar(); };
+vestir(); Motor.estilos($('estilos'), estilo, trocar); desenhar();
 """
 
 
 POR_PESSOA = '<span class="aviso" role="note">No Power BI, cada pessoa via só a sua parte. Neste arquivo, quem abre vê tudo: confira antes de enviar.</span>'
 
 
+def _escuro(plano) -> dict:
+    """As cores do estilo moderno escuro. As séries do tema do original continuam: a página as clareia só se sumirem no cartão."""
+    p = marca.M["painel"]
+    return {"fundo": p["fundo"]["dark"], "cartao": p["cartao"]["dark"], "texto": p["texto"]["dark"], "sel": p["selecao"]["dark"],
+            **({"cores": marca.M["series"]["escuro"]} if plano["cores"] == marca.SERIES else {})}
+
+
 def html(plano: dict, dados: dict) -> str:
     t, ficticio = plano["tema"], dados.get("ficticio")
     fontes = "".join(f"<details><summary><b>{_esc(n)}</b></summary><pre>{_esc(d['sql_html'])}</pre></details>" for n, d in plano["datasets"].items())
     fid = "".join(f"<tr><td>{_esc(f['pagina'])}</td><td>{_esc(f['visual'])}</td><td>{_esc(f['estado'])}</td><td>{_esc(f['nota'])}</td></tr>" for f in plano["fidelidade"] if f["estado"] != IGUAL)
-    magro = {**{k: plano[k] for k in ("nome", "cores", "paginas")}, "escolhas": {k: _escolha_magra(e) for k, e in plano["escolhas"].items()}}
+    magro = {**{k: plano[k] for k in ("nome", "cores", "paginas")}, "escuro": _escuro(plano), "escolhas": {k: _escolha_magra(e) for k, e in plano["escolhas"].items()}}
     css = (AQUI / "motor.css").read_text(encoding="utf-8")
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -926,7 +941,7 @@ header{{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}}h1{{font-
 #area{{overflow-x:auto}}footer{{margin-top:20px;font-size:12px}}footer details{{margin:6px 0}}footer pre{{white-space:pre-wrap;font-size:11px}}.aviso{{font-weight:600;font-size:12px}}
 .foto header,.foto #abas,.foto #visoes,.foto #filtros,.foto footer{{display:none}}.foto .quadro{{padding:0;max-width:none;margin:0}}.foto #area{{overflow:hidden}}
 {css}</style></head><body><div class="pm quadro">
-<header><h1>{_esc(plano['nome'])}</h1><span class="pm-sub">Migrado do Power BI · {_esc('dados de ' + dados['gerado_em'] if dados.get('gerado_em') else 'ainda sem números')}</span>{'<span class="aviso">Dados fictícios</span>' if ficticio else ''}{POR_PESSOA if plano.get('por_pessoa') else ''}</header>
+<header><h1>{_esc(plano['nome'])}</h1><span class="pm-sub">Migrado do Power BI · {_esc('dados de ' + dados['gerado_em'] if dados.get('gerado_em') else 'ainda sem números')}</span>{'<span class="aviso">Dados fictícios</span>' if ficticio else ''}{POR_PESSOA if plano.get('por_pessoa') else ''}<div id="estilos" class="pm-estilos" role="group" aria-label="Estilo"></div></header>
 <nav id="abas" role="tablist"></nav><div id="visoes" class="pm-botoes"></div><div id="filtros" class="pm-filtros"></div><div id="area"><div id="tela" class="pm-tela"></div></div>
 <footer><details><summary>O que mudou em relação ao original ({sum(f['estado'] != IGUAL for f in plano['fidelidade'])} de {len(plano['fidelidade'])} itens)</summary><div class="pm-rolagem"><table><thead><tr><th>Página</th><th>Visual</th><th>Situação</th><th>Nota</th></tr></thead><tbody>{fid}</tbody></table></div></details>
 <details><summary>De onde vem cada número: as consultas</summary>{fontes}</details></footer></div>
@@ -948,7 +963,7 @@ def react(plano: dict) -> dict[str, str]:
     for p, e in plano["escolhas"].items():
         if not e["periodo"]:
             arqs[f"config/queries/opcoes_{p}.obo.sql"] = f"-- {GERADO}\n{e['sql']}\n"
-    magro = {"nome": plano["nome"], "cores": plano["cores"], "tema": plano["tema"], "paginas": [p for p in plano["paginas"] if not p["oculta"]],
+    magro = {"nome": plano["nome"], "cores": plano["cores"], "tema": plano["tema"], "escuro": _escuro(plano), "paginas": [p for p in plano["paginas"] if not p["oculta"]],
              "escolhas": {k: _escolha_magra(e) for k, e in plano["escolhas"].items()},
              "datasets": {n: {"filtros": d["filtros"], "periodos": d["periodos"]} for n, d in plano["datasets"].items()}}
     base = "client/src/pages/migrado/"

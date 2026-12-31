@@ -1,9 +1,9 @@
 // O relatório do Power BI como página do AppKit. Cada consulta é um arquivo config/queries/<nome>.obo.sql e roda como a
 // pessoa que abriu o app: o Unity Catalog aplica as permissões dela. Nenhum número está escrito neste código.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sql } from '@databricks/appkit-ui/js';
 import { useAnalyticsQuery } from '@databricks/appkit-ui/react';
-import Motor, { type Linha, type LugarDoFiltro, type Pagina, type Visual, type Vista } from './motor';
+import Motor, { type Linha, type LugarDoFiltro, type Pagina, type Estilo, type Visual, type Vista } from './motor';
 import { PLANO } from './plano';
 import './motor.css';
 
@@ -27,11 +27,14 @@ function useDados(nome: string, estado: Estado) {
 type Subs = (Linha[] | null)[];
 const NENHUM: Subs = [];
 
+const Cores = createContext<{ cores: string[]; estilo: Estilo }>({ cores: PLANO.cores, estilo: 'fiel' });
+
 function Desenho({ v, linhas, total, subs = NENHUM }: { v: Visual; linhas: Linha[] | null; total: Linha[] | null; subs?: Subs }) {
-  const alvo = useRef<HTMLDivElement>(null);
+  const alvo = useRef<HTMLDivElement>(null), { cores, estilo } = useContext(Cores);
   useEffect(() => {
-    if (alvo.current) Motor.visual(alvo.current, v, linhas, total, PLANO.cores, subs);
-  }, [v, linhas, total, subs]);
+    Motor.modo({ moderno: estilo !== 'fiel', escuro: estilo === 'escuro' });
+    if (alvo.current) Motor.visual(alvo.current, v, linhas, total, cores, subs);
+  }, [v, linhas, total, subs, cores, estilo]);
   return <div ref={alvo} style={{ height: '100%' }} />;
 }
 
@@ -102,6 +105,13 @@ function Botoes({ pg, vista, apertar, ligados }: { pg: Pagina; vista?: Vista; li
   return <div ref={alvo} className="pm-botoes" />;
 }
 
+/** Fiel ao original, moderno ou moderno escuro. */
+function Estilos({ estilo, mudar }: { estilo: Estilo; mudar: (k: Estilo) => void }) {
+  const alvo = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (alvo.current) Motor.estilos(alvo.current, estilo, mudar); }, [estilo, mudar]);
+  return <div ref={alvo} className="pm-estilos" role="group" aria-label="Estilo" />;
+}
+
 const INICIO: Estado = Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, e.de ?? '1900-01-01'], [`${k}_ate`, e.ate ?? '2999-12-31']] : [[k, e.padrao]])));
 const chaves = (p: string) => (PLANO.escolhas[p].periodo ? [`${p}_de`, `${p}_ate`] : [p]);
 const PAGINAS = Motor.juntar(PLANO.paginas);
@@ -113,7 +123,10 @@ export function PainelMigrado() {
   const [zoom, setZoom] = useState(1);
   const [vistas, setVistas] = useState<Record<string, Vista | undefined>>({});
   const toda = PAGINAS[aba], vista = vistas[toda.id], t = PLANO.tema;
-  const pg = useMemo(() => Motor.vista(toda, vista), [toda, vista]);
+  const [estilo, setEstilo] = useState<Estilo>(() => Motor.lembrado());
+  const pg = useMemo(() => { const p = Motor.vista(toda, vista); return estilo === 'fiel' ? p : Motor.moderno(p, estilo === 'escuro' && PLANO.escuro.cartao); }, [toda, vista, estilo]);
+  const desenho = useMemo(() => ({ estilo, cores: estilo === 'escuro' ? (PLANO.escuro.cores ?? PLANO.cores).map((c) => Motor.legivel(c, PLANO.escuro.cartao)) : PLANO.cores }), [estilo]);
+  const e = estilo === 'escuro' ? PLANO.escuro : { ...t, sel: t.selecao };
   const apertar = useCallback((id: string | null, dono?: string) => {
     setVistas((s) => ({ ...s, [toda.id]: id === null ? undefined : Motor.apertar(toda, s[toda.id], id, dono) }));
     const novos = toda.botoes?.find((b) => b.id === id)?.filtros;
@@ -126,14 +139,16 @@ export function PainelMigrado() {
     addEventListener('resize', medir);
     return () => removeEventListener('resize', medir);
   }, [pg.largura]);
-  const cores = { '--pm-cartao': t.cartao, '--pm-texto': t.texto, '--pm-fundo': t.fundo, background: t.fundo, padding: 16 } as CSSProperties;
+  const cores = { '--pm-cartao': e.cartao, '--pm-texto': e.texto, '--pm-fundo': e.fundo, '--pm-sel': e.sel, background: e.fundo, padding: 16, colorScheme: estilo === 'escuro' ? 'dark' : 'light' } as CSSProperties;
   return (
-    <div className="pm" style={cores}>
+    <Cores.Provider value={desenho}>
+    <div className={`pm${estilo === 'fiel' ? '' : ' pm-moderno'}${estilo === 'escuro' ? ' pm-escuro' : ''}`} style={cores}>
+      <Estilos estilo={estilo} mudar={setEstilo} />
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>{PLANO.nome}</h1>
       <nav role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 2, margin: '8px 0 12px' }}>
         {PAGINAS.map((p, i) => (
           <button key={p.id} role="tab" aria-selected={i === aba} onClick={() => setAba(i)}
-            style={{ padding: '8px 12px', borderBottom: `2px solid ${i === aba ? t.selecao : 'transparent'}`, fontWeight: i === aba ? 600 : 400 }}>{p.titulo}</button>
+            style={{ padding: '8px 12px', borderBottom: `2px solid ${i === aba ? e.sel : 'transparent'}`, fontWeight: i === aba ? 600 : 400 }}>{p.titulo}</button>
         ))}
       </nav>
       <Botoes ligados={toda.filtros.filter((p) => !pg.filtros.includes(p) && chaves(p).some((k) => estado[k] !== INICIO[k])).map((p) => `${PLANO.escolhas[p].rotulo} = ${chaves(p).map((k) => estado[k]).join(' a ')}`).join('; ')} pg={toda} vista={vista} apertar={apertar} />
@@ -152,5 +167,6 @@ export function PainelMigrado() {
         </div>
       </div>
     </div>
+    </Cores.Provider>
   );
 }

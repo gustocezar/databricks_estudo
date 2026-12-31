@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: estilo moderno e modo escuro no HTML e no React
+- **O que mudou:**
+  - o relatório migrado ganha três estilos no alto da tela: **Fiel ao original**, **Moderno** e **Moderno escuro**; o fiel continua sendo o padrão e o que se homologa, e o navegador lembra a última escolha;
+  - no moderno, saem as cores, letras e caixas do original e entram cartões, barras com ponta arredondada, área em degradê e animação; posição, tamanho, unidade, casas e as cores das séries continuam as do original;
+  - nos gráficos de barra, linha e área, a legenda liga e desliga cada série, e arrastar sobre uma linha ou área aproxima o trecho;
+  - o que o original escondia (texto atrás de uma forma, título da cor do cartão) continua escondido;
+  - a foto da conferência de layout e as apresentações usam sempre o fiel.
+- **Por quê:** pedido do dono: os gráficos do HTML e do React pareciam simples demais.
+- **Onde:** `powerbi_migracao/` (`motor.js`, `motor.css`, `desenho.py`, `react_modelo/`, `testes_moderno.py`, novo) e `governanca/mutantes.py`. As cores do escuro saem de `docs/marca/marca.json`, que são do projeto, e não marca de empresa.
+- **Conferência:** `testes_moderno.py` 17/17; 11 mutantes novos pegos; `tsc` do React sem erro; página usada no navegador nos três estilos e em largura de celular; bateria sem rede sem falha.
+- **Não verificado:** o estilo do React num navegador. O clique num gráfico que filtra os outros ainda não existe. Relatório já lido volta para a leitura no `migrar.py proximo`, porque o programa mudou.
+- **Docs atualizadas:** README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: próximo passo de cada relatório e guia para o Copilot
 - **O que mudou:**
   - `migrar.py proximo` mostra, por relatório, as 10 etapas até o aceite, o que falta, de quem é a vez e o próximo comando; sai com 0 só quando tudo está feito;
