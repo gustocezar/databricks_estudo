@@ -69,10 +69,12 @@ import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
 import leitor  # noqa: E402
 import padroes_pii  # noqa: E402
+import tela as TL  # noqa: E402
 
 SAIDA = RAIZ / "specs" / ".local" / "powerbi"
 EXEMPLO = AQUI / "exemplo"
 MAX_LINHAS = 50_000
+MAX_COMBINACOES = 800      # combinações de filtro e período que cada consulta do HTML leva, além de um filtro por vez; `consultar --combinacoes 0` desliga
 PRONTAS = "consultas_prontas.jsonl"
 VAZIOS = ("vazio", "em branco")            # o que a pessoa escreve quando o Power BI não mostra número
 DOCUMENTO = 10_000_000                     # inteiro a partir daqui, numa coluna de dado pessoal, é o documento e não uma contagem
@@ -209,7 +211,7 @@ def matriz(inv, plano, notas) -> tuple[dict, str]:
         "React (AppKit)": ([nota(feito), 3, 3, 3, 1, 2, 1],
                            "O mais parecido com o original, com filtros combinados e cada pessoa vendo só o que pode.", "É um app: pede computação ligada, deploy e alguém que mexa em código."),
         "HTML": ([nota(feito) if not per else min(2, nota(feito)), 1 if filtros > 1 or per else 2, 0, 1, 1, 3, 3],
-                 "Um arquivo que abre em qualquer navegador, até sem rede.", "Retrato do dia; um filtro por vez; quem tem o arquivo tem os dados" + (" (e este modelo tem segurança por linha)" if rls else "") + "."),
+                 "Um arquivo que abre em qualquer navegador, até sem rede.", "Retrato do dia; filtros combinados até o limite de linhas, e período por mês ou ano; quem tem o arquivo tem os dados" + (" (e este modelo tem segurança por linha)" if rls else "") + "."),
         "Genie Code /importBI (oficial)": ([2, 2, 2, 3, 3, 2, 2],
                                            "Do próprio Databricks: lê o .pbit (ou só o modelo, em .tmdl), de um a 100 arquivos de um volume, cria o painel e as metric views, e pode conferir com o Power BI ao vivo (prévia).", "Precisa do recurso de IA de parceiros ligado; não lê .pbix nem link; usuários relatam falha em grupos de cálculo, parâmetros de campo e medidas entre fatos; não foi testado aqui com este relatório."),
         "Manter o Power BI sobre o Databricks": ([3, 3, 3, 2, 3, 2, 2],
@@ -311,14 +313,14 @@ class Prontas(dict):
         self.arquivo.unlink(missing_ok=True)
 
 
-def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardado: dict | None = None) -> dict:
+def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardado: dict | None = None, combinar: int | None = None) -> dict:
     """Só leitura. Se a conexão cai no meio, para sem gravar nada: os números de antes continuam. guardado: o que já foi
     consultado nesta tentativa ({sql: (linhas, ms)}), para a próxima seguir de onde parou. Coluna com cara de dado pessoal não entra no HTML: o arquivo não tem controle de acesso."""
     plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))
     for n, d in plano["datasets"].items():
         if not SO_LEITURA.match(d["sql_html"]) or ";" in re.sub(r"'(?:[^']|'')*'", "", d["sql_html"]) or ESCRITA.search(re.sub(r"'(?:[^']|'')*'|`[^`]*`", "", d["sql_html"])):
             raise SystemExit(f"{n}: só rodo consulta de leitura (SELECT), uma por vez")
-    ds, bloq, tempos = {}, {}, {}
+    ds, bloq, tempos, combinar = {}, {}, {}, MAX_COMBINACOES if combinar is None else combinar
     tarefa, guardado = conexao.atual(), {} if guardado is None else guardado
     listas = [p for p, e in plano["escolhas"].items() if not e["periodo"] and not any(map(pessoal, (p, *e.get("campos", []))))]
 
@@ -335,38 +337,66 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
     def fica(sql):                         # só depois de saber que não mostra dado pessoal
         if isinstance(guardado, Prontas):
             guardado.gravar(sql)
+    # as opções vêm antes: é com elas que se montam as combinações
+    esc, pers, usados = {}, {}, {p for d in plano["datasets"].values() if d.get("tela") for p in d["periodos"]}
+    meses = [p for p, e in plano["escolhas"].items() if e["periodo"] and e.get("sql_periodos") and p in usados and combinar]
+    passos = len(plano["datasets"]) + len(listas) + len(meses)
+    for i, p in enumerate(listas + meses):
+        tarefa.passo(i, passos, "Lendo as opções dos filtros")
+        tarefa.checar()
+        sql = plano["escolhas"][p]["sql" if p in listas else "sql_periodos"]
+        if not SO_LEITURA.match(sql):
+            raise SystemExit(f"{p}: só rodo consulta de leitura (SELECT), uma por vez")
+        estado, erro, linhas, _ = rodar(sql)
+        if estado == "SUCCEEDED":
+            if p in listas:
+                esc[p] = [ln["valor"] for ln in linhas]
+            else:
+                pers[p] = TL.periodos([ln.get("mes") for ln in linhas])
+            fica(sql)
     for i, (n, d) in enumerate(plano["datasets"].items()):
-        tarefa.passo(i, len(plano["datasets"]) + len(listas), "Consultando os números")
+        tarefa.passo(len(listas) + len(meses) + i, passos, "Consultando os números")
         tarefa.checar()
         pess = [c for c in d["campos"] if pessoal(c)]
         if pess:
             bloq[n] = f"tem coluna de dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
-        estado, erro, linhas, tempos[n] = rodar(d["sql_html"])
+        t = d.get("tela")
+        grupos, combos = TL.combinacoes(t["eixos"], esc, pers, plano["escolhas"], combinar) if t and combinar else ([], [])
+        sql, estado = TL.preencher(t["sql"], t["eixos"], combos) if grupos else d["sql_html"], ""
+        if grupos:
+            estado, erro, linhas, tempos[n] = rodar(sql)
+        if estado != "SUCCEEDED":          # sem combinação, ou o Databricks não deu conta dela: fica um filtro por vez
+            sql, grupos = d["sql_html"], []
+            estado, erro, linhas, tempos[n] = rodar(sql)
         if estado != "SUCCEEDED":
             bloq[n] = "a consulta falhou: " + limpa(erro)[:300]
             continue
-        if len(linhas) > MAX_LINHAS:
-            bloq[n] = f"{len(linhas)} linhas, acima do limite de {MAX_LINHAS} do HTML: use o React ou o AI/BI"
+        base, extra = TL.separar(t["eixos"], grupos, linhas) if grupos else (linhas, [])
+        fechados = [f"filtro_{i + 1}" for i, p in enumerate(d["filtros"]) if p in plano["escolhas"] and p not in listas]
+        aberta = base                      # filtro por CPF: o valor não aparece na lista da tela, e também não pode ir escondido no arquivo
+        base = [ln for ln in base if all(ln[c] == dax.TODOS for c in fechados)]
+        if len(base) + len(extra) > MAX_LINHAS:      # as combinações saem antes dos números de sempre
+            grupos, extra = [], []
+        if len(base) > MAX_LINHAS:
+            bloq[n] = f"{len(base)} linhas, acima do limite de {MAX_LINHAS} do HTML: use o React ou o AI/BI"
             continue
         pess = [c for c in d["colunas"][d["chaves"]:] if (pessoal(c) or c in d.get("de_pessoal", {})) and any(_mostra_pessoa(valor(ln[c]), d.get("de_pessoal", {}).get(c, False)) for ln in linhas if pessoal(c) or d["de_pessoal"][c] or isinstance(valor(ln[c]), str))]
         if pess:                           # contagem de CPF inválido é número pequeno e passa; texto ou o próprio documento, não
             bloq[n] = f"mostra dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
-        fica(d["sql_html"])
+        if len(base) == len(aberta):
+            fica(sql)
         k, nums = [f"filtro_{i + 1}" for i in range(len(d["filtros"]))], d["chaves"]
-        ds[n] = {"filtros": d["filtros"], "colunas": d["colunas"], "linhas": [[ln[c] for c in k] + [valor(ln[c], j < nums) for j, c in enumerate(d["colunas"])] for ln in linhas]}
-    esc = {}
-    for i, p in enumerate(listas):
-        tarefa.passo(len(plano["datasets"]) + i, len(plano["datasets"]) + len(listas), "Lendo as opções dos filtros")
-        tarefa.checar()
-        estado, erro, linhas, _ = rodar(plano["escolhas"][p]["sql"])
-        if estado == "SUCCEEDED":
-            esc[p] = [ln["valor"] for ln in linhas]
-            fica(plano["escolhas"][p]["sql"])
+        numeros = lambda ln: [valor(ln[c], j < nums) for j, c in enumerate(d["colunas"])]      # noqa: B023, E731
+        ds[n] = {"filtros": d["filtros"], "colunas": d["colunas"], "linhas": [[ln[c] for c in k] + numeros(ln) for ln in base], **({"periodos": d["periodos"]} if d.get("periodos") else {})}
+        if grupos:
+            ds[n]["combinadas"] = {"eixos": [e["p"] for e in t["eixos"]], "grupos": grupos, "linhas": [ln["eixos_"] + numeros(ln) for ln in extra]}
+    com = {p for x in ds.values() for g in x.get("combinadas", {}).get("grupos", []) for p in g}
+    pers = {p: [r for r, *_ in vs] for p, vs in pers.items() if p in com}      # período sem número pronto não vira opção na tela
     if isinstance(guardado, Prontas) and guardado.quando and not agora:      # os números valem desde a consulta mais antiga
         agora = dt.datetime.fromtimestamp(min(guardado.quando.values()))
-    dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq, **({"ficticio": True} if ficticio else {})}
+    dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, **({"periodos": pers} if pers else {}), "bloqueados": bloq, **({"ficticio": True} if ficticio else {})}
     esquecer_parecer(pasta)
     grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")
     import assessment as A
@@ -654,7 +684,7 @@ def executor(perfil=None, warehouse=None):
     return rodar
 
 
-def buscar(pasta: pathlib.Path, perfil=None, warehouse=None, rodar=None) -> dict:
+def buscar(pasta: pathlib.Path, perfil=None, warehouse=None, rodar=None, combinar=None) -> dict:
     """`consultar` pela linha de comando, com o que já ficou pronto guardado em disco."""
     import sql_util
     rodar = rodar or executor(perfil, warehouse)
@@ -662,7 +692,7 @@ def buscar(pasta: pathlib.Path, perfil=None, warehouse=None, rodar=None) -> dict
     if prontas.lidas:
         print(f"{prontas.lidas} consulta(s) já estavam prontas de uma busca interrompida: sigo daí. Para começar do zero, apague {PRONTAS} em {onde(pasta)}")
     try:
-        d = consultar(pasta, rodar, guardado=prontas)
+        d = consultar(pasta, rodar, guardado=prontas, combinar=combinar)
     except (conexao.Falha, KeyboardInterrupt) as e:
         raise SystemExit(f"{e or 'Interrompido.'} {len(prontas.quando)} consulta(s) pronta(s) guardada(s) por 12 horas: rode de novo, e a busca segue daí") from None
     prontas.terminou()
@@ -1028,7 +1058,9 @@ def main(args=None) -> int:
             if not (pasta / "plano.json").exists():
                 sys.exit(f"não achei {alvo}: rode `tudo` antes")
             if cmd == "consultar":
-                d = buscar(pasta, op.get("perfil"), op.get("warehouse"))
+                if not op.get("combinacoes", "0").isdigit():
+                    sys.exit("--combinacoes pede um número: 0 desliga os filtros combinados do HTML")
+                d = buscar(pasta, op.get("perfil"), op.get("warehouse"), combinar=int(op["combinacoes"]) if "combinacoes" in op else None)
                 print(f"{len(d['datasets'])} consultas no HTML, {len(d['bloqueados'])} fora" + "".join(f"\n- {k}: {v}" for k, v in d["bloqueados"].items()))
                 return 1 if d["bloqueados"] else 0
             if cmd == "recortes":

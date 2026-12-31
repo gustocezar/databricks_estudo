@@ -118,7 +118,8 @@ Diga quantos visuais ficaram iguais, trocados, pelo agente e pendentes, a recome
 
 ## 5. Números — **PARE: peça o sim do dono**
 
-Gasta warehouse. Diga quantas consultas são (a saída do passo 1 mostra).
+Gasta warehouse. Diga quantas consultas são (a saída do passo 1 mostra). O HTML leva os filtros combinados prontos, e isso aumenta cada
+consulta: com muito dado ou pouca cota, acrescente `--combinacoes 0`.
 
 ```bash
 python3 powerbi_migracao/migrar.py consultar <apelido> --perfil <perfil> --warehouse <warehouse>

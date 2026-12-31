@@ -207,6 +207,8 @@ def testar() -> list[str]:
             (p / "plano.json").write_text(json.dumps(pl), encoding="utf-8")
 
             def executa(s):
+                if "pf AS (" in s:                         # aqui só interessa a lista do filtro
+                    return "FAILED", "", []
                 d = next((d for d in pl["datasets"].values() if d["sql_html"] == s), None)
                 return "SUCCEEDED", "", [{**{f"filtro_{k + 1}": X.TODOS for k in range(len(d["filtros"]))}, **{c: "1" for c in d["colunas"]}}] if d else [{"valor": X.TODOS}, {"valor": "987.654.321-00" if s in minhas else "SP"}]
             M.consultar(p, executa)

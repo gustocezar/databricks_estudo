@@ -18,6 +18,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: filtros combinados e período escolhido no HTML
+- **O que mudou:**
+  - o HTML aplica vários filtros ao mesmo tempo, e o filtro de datas virou uma lista com o período do original, os anos e os 24 últimos meses com dado; antes, valia um filtro por vez e o período era fixo;
+  - cada consulta leva até 800 combinações prontas, além da tela sem filtro e de cada opção sozinha. `consultar --combinacoes <n>` muda o limite, e `0` desliga;
+  - a combinação que o arquivo não traz aparece como aviso no lugar do visual, nunca com o número de outro filtro;
+  - se o Databricks não der conta da consulta maior, ou se passar de 50 mil linhas, o visual volta a um filtro por vez;
+  - **correção de privacidade:** o valor de um filtro por dado pessoal, como CPF, não aparecia na lista da tela, mas ia escondido dentro do HTML e do `dados.json`. Não vai mais, nem para o arquivo de consultas prontas;
+  - **correção:** no React e no AI/BI, a linha em branco (fato sem cadastro) sumia da categoria filtrada mesmo com o filtro em Todos. No Power BI ela aparece.
+- **Por quê:** o pedido era deixar o HTML mais perto do Power BI. Os dois defeitos são antigos e apareceram nos testes desta mudança.
+- **Onde:** `powerbi_migracao/` (`tela.py` e `testes_tela.py`, novos; `dax.py`, `desenho.py`, `migrar.py`) e `governanca/mutantes.py`.
+- **Alcance:** relatório já migrado precisa ser lido e consultado de novo. **HTML com filtro por dado pessoal, já enviado a alguém, deve ser trocado.** A consulta fica maior e pode demorar mais; há uma consulta curta a mais por filtro de datas.
+- **Conferência:** com dado fictício, cada combinação comparada com a consulta do React com os mesmos filtros, com venda sem cadastro e no último dia do mês; `testes_tela.py` 22/22; 14 mutantes novos pegos; página aberta no navegador, com os filtros trocados; bateria sem rede sem falha.
+- **Não verificado:** a consulta no Databricks de verdade (rodou no DuckDB), o tempo e a cota dela com muito dado; os números contra o Power BI.
+- **Docs atualizadas:** lição L174 · README da migração · skill `/migrar-powerbi` · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: fórmulas que faltavam no tradutor
 - **O que mudou:**
   - o tradutor passou a ler `USERELATIONSHIP`, `TREATAS` de uma coluna, `ALLCROSSFILTERED` e a medida calculada em cada valor (`ADDCOLUMNS`, `FILTER`, `SUMX` e as outras sobre `VALUES`, também guardadas em variável);

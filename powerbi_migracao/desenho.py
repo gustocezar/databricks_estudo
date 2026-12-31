@@ -234,9 +234,18 @@ class Plano:
         return None, None
 
     def _traduz(self, a: dict, ps: list[str]) -> tuple[dict, str, dict]:
-        """(consulta com parâmetros, SQL do HTML, pergunta do HTML). O HTML não consulta na hora: o período do original entra fixo."""
+        """(consulta com parâmetros, SQL do HTML, pergunta do HTML). O HTML não consulta na hora: o período do original entra fixo.
+        A consulta das combinações de filtro e período vai junto, em `tela`; se ela não sair, o HTML fica com um filtro por vez."""
         h = {**a, "filtros": a["filtros"] + [{"campo": self.escolhas[p]["campo"], "cond": self.escolhas[p]["conds"]} for p in ps if self.escolhas[p].get("conds")]}
-        return X.traduzir_visual(self.m, **a), X.traduzir_visual(self.m, **h, modo="html")["sql"], h
+        r = X.traduzir_visual(self.m, **a)
+        sql = X.traduzir_visual(self.m, **h, modo="html")["sql"]
+        if any(e["periodo"] for e in a["escolhas"]) or len(a["escolhas"]) > 1:
+            try:
+                t = X.traduzir_visual(self.m, **a, modo="tela")
+                r["tela"] = {"sql": t["sql"], "eixos": t["eixos"]}
+            except X.NaoTraduz:
+                pass
+        return r, sql, h
 
     def _pagina(self, i, pg, do_rel):
         self.visao = pg.get("visao")
@@ -281,9 +290,9 @@ class Plano:
                             self._anota(pg, v, "filtro", PENDENTE, ruim)
                             continue
                         if per:
-                            nota = f"abre em {periodo_texto(per)}, como o original; no React e no AI/BI dá para mudar, no HTML é fixo" + ("; no original este filtro fica escondido" if v["oculto"] else "")
+                            nota = f"abre em {periodo_texto(per)}, como o original; no React e no AI/BI dá para mudar o dia; no HTML, escolhe-se um mês ou um ano" + ("; no original este filtro fica escondido" if v["oculto"] else "")
                         elif data:
-                            nota = "filtro de período (de/até): no React e no AI/BI; o HTML mostra o período inteiro"
+                            nota = "filtro de período (de/até) no React e no AI/BI; no HTML, escolhe-se um mês ou um ano"
                         self._anota(pg, v, "filtro", AGENTE if per and per.get("dito") else TROCADO if nota else IGUAL, nota or "um valor por vez")
                     except X.NaoTraduz as e:
                         self._anota(pg, v, "filtro", PENDENTE, str(e))
@@ -485,17 +494,19 @@ class Plano:
             k += len(ms)
 
     def _meses(self, ps, pg, comuns):
-        """Consulta dos meses com dado, para os recortes da homologação: usa a primeira medida da página que traduz."""
+        """Consulta dos meses com dado, com a primeira medida da página que traduz: `sql_meses` fica no período do original (recortes da
+        homologação) e `sql_periodos` traz todos (as opções de período do HTML)."""
         ms = [c for v in pg["visuais"] for cs in v["papeis"].values() for c in cs if c["t"] == "med"]
         for p in ps:
             e = self.escolhas[p]
             for m in ms if e["periodo"] and not e.get("sql_meses") else []:
                 try:
-                    r = X.traduzir_visual(self.m, [e["campo"]], [m], comuns + ([{"campo": e["campo"], "cond": e["conds"]}] if e.get("conds") else []), fontes=self.fontes, modo="html")
+                    for k, cond in (("sql_periodos", None), ("sql_meses", e.get("conds"))):
+                        r = X.traduzir_visual(self.m, [e["campo"]], [m], comuns + ([{"campo": e["campo"], "cond": cond}] if cond else []), fontes=self.fontes, modo="html")
+                        g, v = (c["nome"] for c in r["colunas"])
+                        e[k] = f"SELECT CAST(date_trunc('MONTH', {g}) AS DATE) AS mes FROM ({r['sql']}) WHERE {v} IS NOT NULL AND {g} IS NOT NULL GROUP BY 1 ORDER BY 1"
                 except X.NaoTraduz:
                     continue
-                g, v = (c["nome"] for c in r["colunas"])
-                e["sql_meses"] = f"SELECT CAST(date_trunc('MONTH', {g}) AS DATE) AS mes FROM ({r['sql']}) WHERE {v} IS NOT NULL AND {g} IS NOT NULL GROUP BY 1 ORDER BY 1"
                 break
 
     def _dax(self, a, recorte=False) -> str | None:
@@ -581,7 +592,7 @@ class Plano:
 
     def _dataset(self, i, base, r, sql_html, a=None) -> str:
         novo = {"sql": r["sql"], "sql_html": sql_html or r["sql"], "filtros": r["filtros"], "periodos": r["periodos"], "colunas": [c["nome"] for c in r["colunas"]], "tabelas": r["tabelas"],
-                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), **({"campos": self._campos(a), "de_pessoal": self._de_pessoal(a, r["colunas"])} if a else self._do_sql(r)), "dax": self._dax(a) if a else None, "dax_recorte": self._dax(a, True) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
+                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), **({"campos": self._campos(a), "de_pessoal": self._de_pessoal(a, r["colunas"])} if a else self._do_sql(r)), "dax": self._dax(a) if a else None, "dax_recorte": self._dax(a, True) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]], **({"tela": r["tela"]} if r.get("tela") else {})}
         if self.visao:                                                       # a página criada por um bookmark repete visuais: a mesma pergunta roda uma vez só
             igual = next((n for n, d in self.datasets.items() if d == novo), None)
             if igual:
@@ -721,15 +732,27 @@ def _esc(s) -> str:
 PAGINA_JS = r"""
 const P = JSON.parse(document.getElementById('plano').textContent), D = JSON.parse(document.getElementById('dados').textContent);
 const foto = /^#foto=(\d+)$/.exec(location.hash);      // só a página, no tamanho do original: é o que a conferência de layout fotografa
-let aba = foto ? +foto[1] : 0, filtro = null;
+let aba = foto ? +foto[1] : 0, filtros = {};           // {filtro: opção escolhida}; sem a chave, vale Todos (ou o período do original)
 if (foto) document.body.classList.add('foto');
 const $ = (id) => document.getElementById(id), paginas = P.paginas.filter((p) => !p.oculta);
-function linhas(nome) {
+function acha(nome, fs = filtros) {      // de onde sai o número com estes filtros; null quando o arquivo não traz essa combinação
   const d = nome && D.datasets[nome]; if (!d) return null;
-  const n = d.filtros.length, i = filtro ? d.filtros.indexOf(filtro[0]) : -1;
-  return d.linhas.filter((l) => { for (let k = 0; k < n; k++) if (l[k] !== (k === i ? filtro[1] : 'Todos')) return false; return true; })
-    .map((l) => Object.fromEntries(d.colunas.map((c, k) => [c, l[n + k]])));
+  const meus = [...d.filtros, ...(d.periodos || [])].filter((p) => fs[p] !== undefined);
+  if (!meus.length || (meus.length === 1 && d.filtros.includes(meus[0]))) return { eixos: d.filtros, linhas: d.linhas };
+  const c = d.combinadas; return c && c.grupos.some((g) => g.length === meus.length && meus.every((p) => g.includes(p))) ? c : null;
 }
+function linhas(nome) {
+  const d = nome && D.datasets[nome], o = d && acha(nome); if (!o) return null;
+  const n = o.eixos.length, alvo = o.eixos.map((p) => (filtros[p] === undefined ? 'Todos' : filtros[p]));
+  return o.linhas.filter((l) => alvo.every((x, k) => l[k] === x)).map((l) => Object.fromEntries(d.colunas.map((c, k) => [c, l[n + k]])));
+}
+const opcoes = (k) => (P.escolhas[k].periodo ? (D.periodos || {})[k] : D.escolhas[k]) || [];
+function escolher(k, v) {
+  if (v === 'Todos') delete filtros[k]; else filtros[k] = v;
+  desenhar(); const q = document.querySelector(`[data-k="${k}"]`); if (q) q.focus();
+}
+const br = (d) => d.split('-').reverse().join('/');
+const periodo = (e) => (e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro');
 function desenhar() {
   const p = paginas[aba], tela = $('tela');
   [...$('abas').children].forEach((b, i) => b.setAttribute('aria-selected', i === aba));
@@ -742,27 +765,35 @@ function desenhar() {
   };
   for (const k of p.filtros) {
     const e = P.escolhas[k], alvo = onde(k);
-    if (e.periodo) {
-      const br = (d) => d.split('-').reverse().join('/'), n = document.createElement('span'); n.className = 'pm-sub';
-      n.textContent = `${e.rotulo}: ${e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro'}${e.de || e.ate ? ' (fixo neste arquivo)' : ''}`;
+    if (e.periodo && !opcoes(k).length) {
+      const n = document.createElement('span'); n.className = 'pm-sub';
+      n.textContent = `${e.rotulo}: ${periodo(e)}${e.de || e.ate ? ' (fixo neste arquivo)' : ''}`;
       alvo.appendChild(n); continue;
     }
     const l = document.createElement('label'); l.textContent = e.rotulo;
     const s = document.createElement('select'); s.dataset.k = k;
-    for (const v of D.escolhas[k] || ['Todos']) { const o = document.createElement('option'); o.textContent = v; s.appendChild(o); }
-    s.value = filtro && filtro[0] === k ? filtro[1] : 'Todos';
-    s.onchange = () => { filtro = s.value === 'Todos' ? null : [k, s.value]; desenhar(); const q = document.querySelector(`[data-k="${k}"]`); if (q) q.focus(); };
+    const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); };
+    if (e.periodo) op('Todos', periodo(e) + (e.de || e.ate ? ' (como no original)' : ''));
+    for (const v of e.periodo || opcoes(k).length ? opcoes(k) : ['Todos']) op(v, v);
+    s.value = filtros[k] === undefined ? 'Todos' : filtros[k];
+    s.onchange = () => escolher(k, s.value);
     l.appendChild(s); alvo.appendChild(l);
   }
-  if (p.filtros.filter((k) => !P.escolhas[k].periodo).length > 1) { const n = document.createElement('span'); n.className = 'pm-sub'; n.textContent = 'Um filtro por vez: escolher outro limpa o anterior.'; barra.appendChild(n); }
+  if (p.filtros.some((k) => filtros[k] !== undefined)) { const b = document.createElement('button'); b.textContent = 'Limpar filtros'; b.onclick = () => { for (const k of p.filtros) delete filtros[k]; desenhar(); }; barra.appendChild(b); }
   for (const v of p.visuais) {
     const d = document.createElement('section'); d.className = 'pm-v' + (v.tipo === 'texto' ? ' pm-t' : '');
     d.style.cssText = `left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px${v.z === undefined ? '' : `;z-index:${v.z}`}`; tela.appendChild(d);
+    if ([v.dataset, v.total].some((n) => n && D.datasets[n] && !acha(n))) {      // nunca mostra o número de outro filtro
+      const h = document.createElement('h3'), a = document.createElement('p'); h.textContent = typeof v.titulo === 'string' ? v.titulo : ''; a.className = 'pm-pendente';
+      a.textContent = 'Este arquivo não traz esta combinação de filtros. Limpe um deles, ou use o React ou o AI/BI.'; d.append(h, a); continue;
+    }
     Motor.visual(d, v, linhas(v.dataset), linhas(v.total), P.cores);
   }
 }
 paginas.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.titulo; b.setAttribute('role', 'tab'); b.onclick = () => { aba = i; desenhar(); }; $('abas').appendChild(b); });
-const ini = Object.entries(P.escolhas).find(([k, e]) => e.padrao !== 'Todos' && !e.periodo && (D.escolhas[k] || []).includes(e.padrao)); if (ini) filtro = [ini[0], ini[1].padrao];
+for (const [k, e] of Object.entries(P.escolhas)) if (e.padrao !== 'Todos' && !e.periodo && opcoes(k).includes(e.padrao)) {      // abre como o original, até onde o arquivo tem os números
+  const com = { ...filtros, [k]: e.padrao }; if (Object.keys(D.datasets).every((n) => acha(n, com))) filtros = com;
+}
 let larg = 0; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; desenhar(); } });
 desenhar();
 """

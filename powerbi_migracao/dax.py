@@ -1278,6 +1278,7 @@ class Tradutor:
 # ---------- um visual inteiro ----------
 
 TODOS = "Todos"
+COMBINACOES = "/*combinacoes*/"      # no modo "tela", a lista de combinações entra aqui na hora de consultar
 
 
 def apelido_sql(s: str, usados: set) -> str:
@@ -1335,7 +1336,8 @@ def _cond_sql(tr: Tradutor, c) -> tuple[str, set]:
 def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtros: list[dict] = (), escolhas: list[dict] = (), ordem: list[dict] = (),
                     fontes: dict | None = None, medidas_dax: dict | None = None, modo: str = "param", limite: int | None = None, empates: bool = False) -> dict:
     """SQL de um visual. escolhas: campos que a pessoa filtra na tela: [{campo, parametro}]. modo "param" usa :parametro
-    (AI/BI e React); modo "html" calcula de uma vez "Todos" e cada valor de cada escolha, uma escolha por vez."""
+    (AI/BI e React); modo "html" calcula de uma vez "Todos" e cada valor de cada escolha, uma escolha por vez; modo "tela" calcula
+    as combinações que vierem no lugar de COMBINACOES, com o período entre elas (`eixos` diz a ordem das colunas)."""
     tr = Tradutor(modelo, fontes)
     for n, d in (medidas_dax or {}).items():
         alvo = tr.medidas.get(n.lower())
@@ -1363,7 +1365,7 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
             t = next(iter(alvo))[0]
             ctx.append(F(t, frozenset(n for _, n in alvo), sql))
             onde_tab.setdefault(t, []).append(sql)
-    feitos = []
+    feitos, eixos, livres, tela = [], [], {}, modo == "tela"
     for i, e in enumerate(escolhas):
         t, c, _ = _coluna_de(tr, e["campo"])
         if e.get("periodo"):                                   # de/até: só quando a consulta roda na hora (React e AI/BI)
@@ -1371,15 +1373,24 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
                 sql = f"({ficha(t, c)} >= CAST(:{e['parametro']}_de AS DATE) AND {ficha(t, c)} < CAST(:{e['parametro']}_ate AS DATE) + INTERVAL 1 DAY)"
                 ctx.append(F(t, frozenset({c}), sql, "escolha"))
                 onde_tab.setdefault(t, []).append(sql)
+            elif tela:                                         # sem data no período aberto: vale tudo, também a linha sem data
+                sql = f"(s.f{i}_de IS NULL OR ({ficha(t, c)} >= s.f{i}_de AND {ficha(t, c)} < s.f{i}_ate + INTERVAL 1 DAY))"
+                ctx.append(F(t, frozenset({c}), sql, "escolha", f"s.f{i}_de IS NULL"))
+                livres.setdefault(t, []).append((sql, f"s.f{i}_de IS NULL"))
+                feitos.append((t, c, f"f{i}", e["parametro"]))
+                eixos.append({"p": e["parametro"], "n": f"f{i}", "periodo": True})
             continue
         ref = f":{e['parametro']}" if modo == "param" else f"s.f{i}"
         sql = f"({ref} = '{TODOS}' OR CAST({ficha(t, c)} AS STRING) = {ref})"
         ctx.append(F(t, frozenset({c}), sql, "escolha", f"{ref} = '{TODOS}'"))
         feitos.append((t, c, f"f{i}", e["parametro"]))
+        eixos.append({"p": e["parametro"], "n": f"f{i}", "periodo": False})
+        livres.setdefault(t, []).append((sql, f"{ref} = '{TODOS}'"))
         if modo == "param":
             onde_tab.setdefault(t, []).append(sql)
     # c0: as linhas possíveis do visual
-    partes, ordem_extra = [], {}
+    tela = tela and bool(feitos)
+    partes, ordem_extra, juntas = [], {}, []
     for t, cs in por_tab.items():
         tabs = {t: "t0"}
 
@@ -1396,10 +1407,17 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
                 sel.append(f"{res(ficha(t, por))} AS o{n}")
                 ordem_extra[n] = f"o{n}"
         onde = " AND ".join(res(x) for x in onde_tab.get(t, []))
-        corpo = f"SELECT DISTINCT {', '.join(sel)} FROM {tr.cte(t)} t0" + (f" WHERE {onde}" if onde else "")
         alvo = any(r["para"][0] == t and not r["muitos_para_muitos"] for r in modelo["relacoes"])
-        if alvo and not onde:                                 # linha em branco do Power BI: fato sem par na dimensão
-            corpo += " UNION SELECT " + ", ".join(["NULL"] * len(sel))
+        if tela and t in livres:                              # a escolha é da mesma tabela da categoria: só aparece a categoria que existe com ela
+            corpo = f"SELECT DISTINCT s.k AS k, {', '.join(sel)} FROM pf s JOIN {tr.cte(t)} t0 ON {' AND '.join(res(x) for x, _ in livres[t])}" + (f" WHERE {onde}" if onde else "")
+            if alvo and not onde:
+                corpo += f" UNION SELECT s.k, {', '.join(['NULL'] * len(sel))} FROM pf s WHERE {' AND '.join(x for _, x in livres[t])}"
+            juntas.append(corpo)
+            continue
+        corpo = f"SELECT DISTINCT {', '.join(sel)} FROM {tr.cte(t)} t0" + (f" WHERE {onde}" if onde else "")
+        soltas = [x for _, x in livres.get(t, [])] if modo == "param" else []
+        if alvo and len(onde_tab.get(t, [])) == len(soltas):  # linha em branco do Power BI: fato sem par na dimensão, enquanto o filtro da tela está em Todos
+            corpo += " UNION SELECT " + ", ".join(["NULL"] * len(sel)) + (f" WHERE {' AND '.join(soltas)}" if soltas else "")
         partes.append(f"({corpo}) p{len(partes)}")
     cols0 = [n for cs in por_tab.values() for _, n in cs] + list(ordem_extra.values())
     if modo == "html" and feitos:
@@ -1409,9 +1427,13 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
             linhas.append("SELECT DISTINCT " + ", ".join(f"CAST({x} AS STRING)" if n == m else f"'{TODOS}'" for *_, m, _ in feitos) + f" FROM {tr.cte(t)} t0 WHERE {x} IS NOT NULL")
         partes.append("(" + " UNION ALL ".join(linhas) + ") pf")
         cols0 += [n for *_, n, _ in feitos]
+    if tela:
+        dos_eixos = [x for e in eixos for x in ([e["n"], f"{e['n']}_de", f"{e['n']}_ate"] if e["periodo"] else [e["n"]])]
+        partes.append("(SELECT * FROM pf) pf")
+        cols0 += dos_eixos
     tr.cols = cols0 or ["um"]
     tr.cols0, tr.base = tuple(tr.cols), list(tr.cols)
-    c0 = f"SELECT {', '.join(tr.cols)} FROM " + " CROSS JOIN ".join(partes) if partes else "SELECT 1 AS um"
+    c0 = f"SELECT {', '.join(tr.cols)} FROM " + " CROSS JOIN ".join(partes) + "".join(f" JOIN ({x}) j{i} ON j{i}.k = pf.k" for i, x in enumerate(juntas)) if partes else "SELECT 1 AS um"
     if modo == "html" and feitos:
         cond = [f"({n} = '{TODOS}' OR CAST({g} AS STRING) = {n})" for t, c, n, _ in feitos for cc, g in por_tab.get(t, []) if cc == c]
         c0 += " WHERE " + " AND ".join(cond) if cond else ""
@@ -1433,9 +1455,9 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
     if not medidas and len(por_tab) > 1:
         raise NaoTraduz("tabela só com colunas de tabelas diferentes, sem medida")
     so_lista = next(iter(por_tab)) if por_tab and not medidas else None      # sem medida, nada tirava da lista o que o filtro de outra tabela exclui
-    tem = tr.agrega("COUNT", so_lista, "1", tuple(ctx)).sql if so_lista and (modo == "html" and feitos or any(f.tabela != so_lista and tr.caminho(so_lista, f.tabela) is not None for f in ctx)) else ""
+    tem = tr.agrega("COUNT", so_lista, "1", tuple(ctx)).sql if so_lista and (modo != "param" and feitos or any(f.tabela != so_lista and tr.caminho(so_lista, f.tabela) is not None for f in ctx)) else ""
     med = [c for c in saida if c["papel"] == "medida"]
-    escolhidas = [{"nome": f"filtro_{i + 1}", "sql": f"s.{n}"} for i, (*_, n, _) in enumerate(feitos)] if modo == "html" else []
+    escolhidas = [{"nome": f"filtro_{i + 1}", "sql": f"s.{n}"} for i, (*_, n, _) in enumerate(feitos)] if modo != "param" else []
     sel = ", ".join(f"{c['sql']} AS {c['nome']}" for c in escolhidas + saida)
     onde = " OR ".join(f"{c['sql']} IS NOT NULL" for c in med) if med and grupos else f"{tem} IS NOT NULL" if tem else ""
     ords = [c["nome"] for c in escolhidas]
@@ -1455,11 +1477,11 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
         o = f"s.{ordem_extra[f'g{i}']}" if f"g{i}" in ordem_extra else c["nome"]
         if o not in ords and o + " DESC" not in ords:
             ords.append(o)
-    ctes = tr.sql_fontes() + [f"c0 AS ({c0})"] + [f"c{i + 1} AS ({e})" for i, e in enumerate(tr.etapas)]
+    ctes = tr.sql_fontes() + ([f"pf AS (SELECT * FROM (VALUES {COMBINACOES}) AS v(k, {', '.join(dos_eixos)}))"] if tela else []) + [f"c0 AS ({c0})"] + [f"c{i + 1} AS ({e})" for i, e in enumerate(tr.etapas)]
     sql = ("WITH " + ",\n".join(ctes) + f"\nSELECT {sel}\nFROM c{tr.topo} s" + (f"\nWHERE {onde}" if onde else "")
            + (f"\nQUALIFY {'RANK' if empates else 'ROW_NUMBER'}() OVER ({'PARTITION BY ' + ', '.join(c['nome'] for c in escolhidas) + ' ' if escolhidas else ''}ORDER BY {med[0]['sql']} DESC NULLS LAST) <= {int(limite)}" if limite and med else "")
            + (f"\nORDER BY {', '.join(ords)}" if ords else ""))
     if "⟦" in sql:
         raise NaoTraduz("sobrou uma coluna sem tabela na tradução")
     return {"sql": sql, "colunas": [{k: c[k] for k in ("nome", "rotulo", "tipo", "papel", "formato")} for c in saida], "filtros": [p for *_, p in feitos], "periodos": [e["parametro"] for e in escolhas if e.get("periodo")] if modo == "param" else [],
-            "tabelas": sorted(tr.usadas)}
+            "tabelas": sorted(tr.usadas), "eixos": eixos}

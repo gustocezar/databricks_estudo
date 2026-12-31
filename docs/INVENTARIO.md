@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 14:47. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 16:39. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -156,6 +156,7 @@
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |
 | `powerbi_migracao` | `recortes.py` | Confere o relatório migrado contra o Power BI em vários recortes, e não só na tela como ela abre. |
 | `powerbi_migracao` | `regressao.py` | Regressão de um projeto do Power BI (.pbip): os números de antes e de depois de uma mudança, com o mesmo dado fictício. |
+| `powerbi_migracao` | `tela.py` | Filtros combinados e período escolhido no HTML. O arquivo não consulta na hora: aqui se decide que combinações ele leva prontas. |
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
 | `powerbi_migracao` | `testes_busca.py` | Testes da busca dos números pela linha de comando: o que ficou pronto sobrevive ao fim do programa, uma consulta ruim não para |
 | `powerbi_migracao` | `testes_converter.py` | Casos sem rede do converter.py, com um relatório fictício: python3 powerbi_migracao/testes_converter.py testar |
@@ -169,6 +170,7 @@
 | `powerbi_migracao` | `testes_regressao.py` | Casos sem rede da regressão do Power BI: python3 powerbi_migracao/testes_regressao.py testar |
 | `powerbi_migracao` | `testes_relacoes.py` | Testes do que um modelo real trouxe: relação muitos para muitos, mês por extenso no FORMAT e seletor que troca o campo. |
 | `powerbi_migracao` | `testes_revisao.py` | Casos da revisão independente de 25/12/2026, com dado fictício e sem rede: python3 powerbi_migracao/testes_revisao.py |
+| `powerbi_migracao` | `testes_tela.py` | Filtros combinados e período escolhido no HTML, contra a consulta do React com os mesmos filtros. Tudo fictício, sem rede. |
 | `powerbi_migracao` | `visoes.py` | Grupos e indicadores (bookmarks) do Power BI: onde cada visual fica de verdade, o que abre escondido e o que só um botão mostra. |
 | `regras/catalogo` | `eval_vigencia.py` | Eval da vigência das regras (P41): cada linha é julgada pela versão da regra que vale na data do dado. |
 | `regras/catalogo/features` | `environment.py` | Ganchos do behave do catálogo: reaproveita o cliente `uc` de regras/ e confere que o catálogo existe. |

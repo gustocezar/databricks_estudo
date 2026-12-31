@@ -785,7 +785,7 @@ PORTOES = {
         ("caminho-qualquer", "        if len(achados) > 1:", "        if False:", "com dois caminhos, escolhe um sem avisar"),
         ("um-para-um-calado", 'if achados and any(r.get("um_para_um")', 'if False and any(r.get("um_para_um")', "a relação de um para um sai com número sem prova"),
         ("lista-sem-filtro", 'else f"{tem} IS NOT NULL" if tem else ""', 'else ""', "a tabela sem medida mostra linhas que o filtro de outra tabela exclui"),
-        ("lista-do-html", '(modo == "html" and feitos or any(', '(any(', "o filtro da tela no HTML não tira linhas da tabela sem medida"),
+        ("lista-do-html", '(modo != "param" and feitos or any(', '(any(', "o filtro da tela no HTML não tira linhas da tabela sem medida"),
     ], "powerbi_migracao/testes_relacoes.py"),
     "formulas_valor_a_valor": ("powerbi_migracao/dax.py", [
         ("relacao-nao-troca", "                self._relaciona(resto + [r])", "                self._relaciona(antes[0])", "USERELATIONSHIP sai com o número da relação de sempre"),
@@ -812,11 +812,31 @@ PORTOES = {
     "top_n_do_visual": ("powerbi_migracao/desenho.py", [
         ("outra-medida", " and so(meds[0]) == so(m) else None", " else None", "corta pela medida do visual, e não pela do filtro"),
     ], "powerbi_migracao/testes_formulas.py"),
+    "filtros_combinados": ("powerbi_migracao/dax.py", [
+        ("branco-some-em-todos", "        if alvo and len(onde_tab.get(t, [])) == len(soltas):", "        if alvo and not onde:", "no React, a venda sem cadastro some com o filtro em Todos"),
+        ("branco-com-filtro", """(f" WHERE {' AND '.join(soltas)}" if soltas else "")""", '""', "a linha em branco aparece mesmo com o filtro escolhido"),
+        ("ate-sem-o-dia", "< s.f{i}_ate + INTERVAL 1 DAY))", "< s.f{i}_ate))", "o último dia do período fica de fora"),
+        ("branco-da-combinacao", """ FROM pf s WHERE {' AND '.join(x for _, x in livres[t])}\"""", ' FROM pf s"', "a linha em branco aparece em toda combinação"),
+    ], "powerbi_migracao/testes_tela.py"),
+    "combinacoes_do_html": ("powerbi_migracao/tela.py", [
+        ("sem-limite", "        if total + _tamanho(g, ops) <= maximo:", "        if True:", "a consulta cresce sem teto"),
+        ("periodo-do-original-some", '(X.TODOS, x.get("de") or "1900-01-01", x.get("ate") or "2999-12-31")', "(X.TODOS, None, None)", "o filtro combinado perde o período em que o original abre"),
+        ("aspas-cruas", """if x in ("'", "\\\\") else""", "if False else", "nome com apóstrofo quebra a consulta"),
+        ("mistura", "            extra.append(", "            base.append(", "a combinação entra nos números de um filtro só"),
+        ("sem-lista", """    if any(e["p"] not in (escolhas if e["periodo"] else esc) for e in eixos):""", "    if False:", "filtro de dado pessoal quebra a consulta"),
+    ], "powerbi_migracao/testes_tela.py"),
+    "combinacoes_na_busca": ("powerbi_migracao/migrar.py", [
+        ("falha-derruba", '        if estado != "SUCCEEDED":          # sem', "        if not grupos:          # sem", "a consulta grande que falha tira o visual do HTML"),
+        ("linhas-demais", "        if len(base) + len(extra) > MAX_LINHAS:", "        if False:", "o arquivo passa do limite de linhas"),
+        ("cpf-escondido", "all(ln[c] == dax.TODOS for c in fechados)", "True", "o CPF do filtro vai escondido no arquivo HTML"),
+        ("cpf-no-disco", "        if len(base) == len(aberta):", "        if True:", "o CPF do filtro fica no arquivo de consultas prontas"),
+        ("opcao-sem-numero", " for p, vs in pers.items() if p in com}", " for p, vs in pers.items()}", "o período aparece na tela sem número para mostrar"),
+    ], "powerbi_migracao/testes_tela.py"),
     "um_para_um_lido": ("powerbi_migracao/leitor.py", [
         ("pbip-sem-cardinalidade", '**_um_para_um(_prop(no, "fromCardinality") == "one")', "**{}", "o .pbip perde a relação de um para um"),
     ], "powerbi_migracao/testes_relacoes.py"),
     "busca_retomada": ("powerbi_migracao/migrar.py", [
-        ("so-na-memoria", "        fica(d[\"sql_html\"])\n", "", "o programa fecha e todas as consultas rodam de novo"),
+        ("so-na-memoria", "            fica(sql)\n        k, nums", "            pass\n        k, nums", "o programa fecha e todas as consultas rodam de novo"),
         ("pessoal-no-disco", "            guardado[sql] = linhas, t\n        return", "            guardado[sql] = linhas, t\n            guardado.gravar(sql) if isinstance(guardado, Prontas) else None\n        return", "resultado com dado pessoal vai para o disco"),
         ("numero-de-outra-conta", 'x["conta"] == conta and', "", "número de outro perfil ou warehouse entra no relatório"),
         ("numero-velho", "0 <= relogio() - x[\"quando\"] < self.VALE", "True", "número de ontem entra como de hoje"),

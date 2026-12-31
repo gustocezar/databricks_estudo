@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **51 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 25 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 11 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 23/12/2026 00:38 (Brasília).
+**10 funcionalidades**, **52 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 25 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 12 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 23/12/2026 00:38 (Brasília).
 
 ## 1 · Mapa
 
@@ -13,7 +13,7 @@
 | 3 | [Regras de negócio e de qualidade com vigência](#regras) | Qualidade e completude: 3 · gerido | 3 de 3 ok | 2 |
 | 4 | [Modelo de dados e contrato](#modelo) | Modelo de dados e contratos: 3 · gerido | 3 de 3 ok | 1 |
 | 5 | [Métricas e KPIs](#metricas) | Métricas e KPIs: 3 · gerido | 1 de 1 ok | 1 |
-| 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 8 de 8 ok | 18 |
+| 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 8 de 8 ok | 19 |
 | 7 | [Catálogo, metadados e acesso](#catalogo) | Catálogo, metadados e acesso: 2 · medido | 4 de 4 ok | 3 |
 | 8 | [Operação: conformidade, custo e sustentação](#operacao) | Operação: conformidade, custo e sustentação: 3 · gerido | 3 de 3 ok | 4 |
 | 9 | [Framework para outra base](#framework) | fora do quadro | 11 de 11 ok | 11 |
@@ -89,7 +89,7 @@
 
 - **Nível:** Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido (3 de 3 critérios; 5 de 5 critérios; 4 de 5 critérios).
 - **Onde ver:** [triagem da Genie](../governanca/genie/scanner/TRIAGEM.md); [painéis](../governanca/paineis/API.md); [Power BI](../paineis_financeiros/powerbi/README.md); [painel HTML](../paineis_html/README.md); [migrar um relatório do Power BI](../powerbi_migracao/README.md); [mudar o Power BI por código](../powerbi_migracao/MUDAR.md).
-- **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Apresentações com os números do painel (22/12); Mapa do modelo do Power BI ligado ao Unity Catalog (28/12); Relatório migrado do Power BI vira apresentação (27/12); Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12); Classe de cada diferença (23/12); Fórmulas valor a valor e relação trocada (31/12); Filtro nos dois sentidos e busca que continua (31/12); Período do original na migração (24/12); Layout do original na migração (24/12); Cascata no AI/BI na versão 3 (25/12); Recortes na homologação (24/12); Converter `.pbix` e `.pbit` em projeto (23/12); Mudar o Power BI por código (22/12).
+- **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Apresentações com os números do painel (22/12); Mapa do modelo do Power BI ligado ao Unity Catalog (28/12); Relatório migrado do Power BI vira apresentação (27/12); Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12); Classe de cada diferença (23/12); Filtros combinados e período no HTML migrado (31/12); Fórmulas valor a valor e relação trocada (31/12); Filtro nos dois sentidos e busca que continua (31/12); Período do original na migração (24/12); Layout do original na migração (24/12); Cascata no AI/BI na versão 3 (25/12); Recortes na homologação (24/12); Converter `.pbix` e `.pbit` em projeto (23/12); Mudar o Power BI por código (22/12).
 - **Demonstração sem cota:**
   - `python3 governanca/genie.py testar`: ok (0.0 s)
   - `python3 governanca/acesso_genie.py testar`: ok (0.0 s)
@@ -99,7 +99,7 @@
   - `python3 paineis_html/apresentacao.py testar`: ok (0.1 s)
   - `python3 powerbi_migracao/migrar.py testar`: ok (3.7 s)
   - `python3 powerbi_migracao/mudar.py testar`: ok (1.2 s)
-- **Lacunas:** 18 (na seção 3).
+- **Lacunas:** 19 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
 
@@ -214,10 +214,11 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 42 | não anotado | Qualidade de dados | a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio | o 09 não diz o que espera | 09 · POC de profiling (07/12, T4A.1) |
 | 43 | não anotado | Métricas e KPIs | o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos | o 09 não diz o que espera | 09 · Mesmo KPI, mesmo número (P52) |
 | 44 | não anotado | Ontologia, Genie, painéis e Power BI | ver a classe num relatório de verdade e numa comparação com dados do warehouse | o 09 não diz o que espera | 09 · Classe de cada diferença (23/12) |
-| 45 | não anotado | Ontologia, Genie, painéis e Power BI | um relatório real com período salvo; a pergunta em DAX com datas feita ao Power BI de verdade; o app React e o painel AI/BI abertos no período | o 09 não diz o que espera | 09 · Período do original na migração (24/12) |
-| 46 | não anotado | Ontologia, Genie, painéis e Power BI | a foto exportada de um Power BI de verdade contra a nossa; o app React aberto com o layout novo; Edge e Windows | o 09 não diz o que espera | 09 · Layout do original na migração (24/12) |
-| 47 | não anotado | Ontologia, Genie, painéis e Power BI | um painel com cascata aberto no AI/BI; se a versão 1, usada até 24/12, desenhava ou quebrava | o 09 não diz o que espera | 09 · Cascata no AI/BI na versão 3 (25/12) |
-| 48 | não anotado | Ontologia, Genie, painéis e Power BI | as perguntas dos recortes feitas a um Power BI de verdade (nos testes, a resposta é simulada); o tempo e a cota num relatório real | o 09 não diz o que espera | 09 · Recortes na homologação (24/12) |
-| 49 | não anotado | Ontologia, Genie, painéis e Power BI | abrir o projeto convertido no Power BI Desktop e atualizar; um `.pbix` real com modelo dentro; Windows | o 09 não diz o que espera | 09 · Converter `.pbix` e `.pbit` em projeto (23/12) |
-| 50 | não anotado | Ontologia, Genie, painéis e Power BI | a regressão num projeto real, e se os números dela batem com os do Power BI; abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe | o 09 não diz o que espera | 09 · Mudar o Power BI por código (22/12) |
-| 51 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |
+| 45 | não anotado | Ontologia, Genie, painéis e Power BI | a consulta das combinações no Databricks de verdade (rodou no DuckDB), o tempo e a cota dela com muito dado; os números contra o Power BI | o 09 não diz o que espera | 09 · Filtros combinados e período no HTML migrado (31/12) |
+| 46 | não anotado | Ontologia, Genie, painéis e Power BI | um relatório real com período salvo; a pergunta em DAX com datas feita ao Power BI de verdade; o app React e o painel AI/BI abertos no período | o 09 não diz o que espera | 09 · Período do original na migração (24/12) |
+| 47 | não anotado | Ontologia, Genie, painéis e Power BI | a foto exportada de um Power BI de verdade contra a nossa; o app React aberto com o layout novo; Edge e Windows | o 09 não diz o que espera | 09 · Layout do original na migração (24/12) |
+| 48 | não anotado | Ontologia, Genie, painéis e Power BI | um painel com cascata aberto no AI/BI; se a versão 1, usada até 24/12, desenhava ou quebrava | o 09 não diz o que espera | 09 · Cascata no AI/BI na versão 3 (25/12) |
+| 49 | não anotado | Ontologia, Genie, painéis e Power BI | as perguntas dos recortes feitas a um Power BI de verdade (nos testes, a resposta é simulada); o tempo e a cota num relatório real | o 09 não diz o que espera | 09 · Recortes na homologação (24/12) |
+| 50 | não anotado | Ontologia, Genie, painéis e Power BI | abrir o projeto convertido no Power BI Desktop e atualizar; um `.pbix` real com modelo dentro; Windows | o 09 não diz o que espera | 09 · Converter `.pbix` e `.pbit` em projeto (23/12) |
+| 51 | não anotado | Ontologia, Genie, painéis e Power BI | a regressão num projeto real, e se os números dela batem com os do Power BI; abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe | o 09 não diz o que espera | 09 · Mudar o Power BI por código (22/12) |
+| 52 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |

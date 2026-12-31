@@ -73,7 +73,7 @@ def testar() -> list[str]:
     ok("todas as consultas do HTML levam o período", len(todos) >= 3 and all("DATE'2026-01-01'" in d["sql_html"] for d in todos))
     ok("a pergunta em DAX leva o mesmo período", all(d["dax"] and "DATE(2026, 1, 1)" in d["dax"] and "DATE(2026, 3, 1)" in d["dax"] for d in todos))
     h = Q.html(p, {"datasets": {}, "escolhas": {}})
-    ok("a tela mostra o período", '"de":"2026-01-01","ate":"2026-02-28"' in h and "e.periodo) {" in h)
+    ok("a tela mostra o período", '"de":"2026-01-01","ate":"2026-02-28"' in h and "periodo(e)" in h)
     ps = [x for d in Q.aibi(p)[0]["datasets"] for x in d.get("parameters", []) if x.get("complexType") == "RANGE"]
     ok("o AI/BI abre no período", ps and all(x["defaultSelection"]["range"]["min"]["value"].startswith("2026-01-01") and x["defaultSelection"]["range"]["max"]["value"].startswith("2026-02-28") for x in ps))
     rx = Q.react(p)

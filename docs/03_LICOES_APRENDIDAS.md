@@ -967,3 +967,6 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L173** Vazio não é igual no DAX e no SQL. No DAX, `BLANK() <= data` é verdadeiro, porque o vazio vale zero; no SQL, `NULL <= data` não é. Em 31/12, um
   teste com a conta refeita à mão mostrou que o tradutor já fazia isso com número, mas não com data: um acumulado até o fim do mês perdia, sem aviso, as linhas sem data. **Faça
   assim:** todo tipo de comparação tem um caso com vazio dos dois lados, e o dado do teste traz linha sem data e fato sem cadastro. (`powerbi_migracao/dax.py`)
+- **L174** Filtro em "Todos" não é filtro. Em 31/12, a comparação do HTML com o React mostrou que, no React e no AI/BI, a venda sem cadastro sumia do gráfico só porque
+  havia um filtro na tela, mesmo aberto: o código olhava se existia uma condição, e não se ela estava valendo. **Faça assim:** toda condição que a pessoa liga e desliga traz junto
+  a forma de saber que está desligada; e duas saídas que respondem à mesma pergunta são comparadas entre si, combinação por combinação. (`powerbi_migracao/dax.py`)

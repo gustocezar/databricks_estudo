@@ -236,6 +236,17 @@ confere as colunas.
 comando ou a tela diz se foi a rede, o login ou a cota. Na tela, a tentativa seguinte faz só as consultas que faltaram
 ([manual](../paineis_html/MANUAL.md)).
 
+## Filtros e período no HTML
+
+O HTML não consulta na hora: os números vão prontos dentro dele. O `consultar` leva a tela sem filtro, cada opção sozinha e, a mais, as
+combinações de filtros e de período que couberem em 800 por consulta. Um grupo de filtros entra inteiro ou não entra, e os menores vêm antes.
+
+- **Período:** abre no do original, e a lista traz os anos e os 24 últimos meses com dado.
+- **Combinação que não coube:** o visual mostra um aviso, nunca o número de outro filtro.
+- **Consulta que falhou ou passou de 50 mil linhas:** o visual volta a um filtro por vez.
+- **Filtro por dado pessoal:** fica só em Todos, e os valores dele não entram no arquivo.
+- **Gastar menos:** `consultar <apelido> --combinacoes 200` reduz o limite, e `0` desliga. A consulta maior usa mais warehouse.
+
 ## Desempenho: o tempo de cada versão
 
 O `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada pergunta DAX ao Power BI. Pelo
@@ -413,8 +424,8 @@ sem consulta nova; `--ficticio` faz o mesmo com o dado inventado. Depois, `apres
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
 - Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o
   passo. Até lá, o `ficticio` mostra o relatório com dado inventado.
-- O HTML aplica um filtro por vez. O período salvo no filtro de datas do original entra fixo e aparece na tela; no React e no
-  AI/BI, o painel abre nele e dá para mudar. Período relativo a hoje fica pendente até alguém escrever as datas em
+- O HTML só traz as combinações de filtro que couberam no limite, e o período nele é um mês ou um ano, não um dia qualquer (veja "Filtros e
+  período no HTML"). No React e no AI/BI, a combinação e as datas são livres. Período relativo a hoje fica pendente até alguém escrever as datas em
   `decisoes.yml` (`filtros`, com `de` e `ate`). No HTML, coluna com nome de dado pessoal fica de fora (nome de cliente ou
   de corretor, documento, contato, endereço, CEP; a regra é de `governanca/padroes_pii.py`). A trava usa o nome da coluna e o da tabela: um nome que não avisa, como
   `campo_1`, passa. Confira antes de enviar o arquivo a alguém. Se no original cada pessoa via só a sua parte, o HTML avisa que quem abre vê tudo.
