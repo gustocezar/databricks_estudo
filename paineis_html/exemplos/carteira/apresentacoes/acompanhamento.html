@@ -35,6 +35,7 @@
 .pm-tudo{position:absolute;right:0;top:0;z-index:2;background:var(--pm-cartao);color:var(--pm-texto);border:1px solid var(--pm-sel,currentColor);border-radius:99px;font:inherit;font-size:11.5px;padding:1px 9px;cursor:pointer}.pm-arrasta{cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}.pm-faixa{fill:var(--pm-sel,currentColor);opacity:.15;pointer-events:none}
 .pm-moderno .pm-v.pm-chato{background:none}.pm-moderno .pm-base{box-shadow:0 1px 2px rgba(17,23,28,.05),0 6px 20px rgba(17,23,28,.06)}.pm-moderno .pm-v:not(.pm-t):not(.pm-chato){border-radius:14px;box-shadow:0 1px 2px rgba(17,23,28,.05),0 6px 20px rgba(17,23,28,.06)}.pm-moderno .pm-kpi{font-weight:650!important;letter-spacing:-.02em}.pm-moderno .pm-legenda i,.pm-moderno .pm-dica i{border-radius:3px}.pm-moderno .pm-pilha{stroke:var(--pm-cartao);stroke-width:1}.pm-moderno .pm-coluna,.pm-moderno .pm-pilha,.pm-moderno .pm-fatia{transition:opacity .2s}.pm-moderno .pm-fatia:hover{opacity:.82}.pm-moderno tbody tr:hover td{background:color-mix(in srgb,var(--pm-sel,currentColor) 8%,transparent)}
 .pm-moderno .pm-valor,.pm-moderno .pm-fat{animation:pm-surge .5s ease-out}@keyframes pm-surge{from{opacity:0}}.pm-escuro .pm-v:not(.pm-t):not(.pm-chato),.pm-escuro .pm-base{box-shadow:none;outline:1px solid var(--pm-linha);outline-offset:-1px}@media (prefers-reduced-motion:reduce){.pm-moderno *{animation:none!important;transition:none!important}}
+.pm-toca{cursor:pointer}.pm-toca:focus-visible{outline:2px solid var(--pm-sel,currentColor);outline-offset:-2px}.pm [data-fora]{opacity:.32}.pm-escolha{stroke:var(--pm-sel,currentColor);stroke-width:2}.pm tbody tr.pm-toca:hover td{background:color-mix(in srgb,var(--pm-sel,currentColor) 8%,transparent)}
 @media (max-width:800px){.pm-navega{display:none}.pm-botoes .pm-celular{display:block}.pm-tela{zoom:1!important;width:auto!important;height:auto!important;display:grid;gap:10px}.pm-enfeite{display:none}.pm-v{position:static;width:auto!important;height:auto!important}.pm-sub,.pm-v h3{white-space:normal}}
 
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f13;overflow:hidden;font:20px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -121,6 +122,32 @@ const Motor = (() => {
     for (let x = a; x <= b + passo / 2; x += passo) marcas.push(Math.abs(x) < passo / 1e6 ? 0 : x);
     return { a, b, marcas };
   }
+  // ---------- o clique num item filtra os outros visuais ----------
+  let TOQUE = null, VOLTA = null, TOQUE_IR = () => 0;
+  /** O clique só vale enquanto o visual clicado está na tela: filtro que ninguém vê engana. */
+  const clique = (p, c) => (c && p.visuais.some((v) => v.id === c.de) ? c : null);
+  /** Se o clique filtra este visual: não o próprio, nem o que no original ignorava aquele. */
+  const cruza = (v, c) => !!c && c.de !== v.id && !(v.imune || []).includes(c.de);
+  /** O filtro que este item representa, se a página tem os números dele. */
+  function item(v, l, papeis) {
+    if (TOQUE && l) for (const c of v.colunas || []) if (c.clica && papeis.includes(c.papel) && l[c.nome] !== null && l[c.nome] !== undefined && l[c.nome] !== 'Todos' && TOQUE.pode(c.clica, String(l[c.nome]))) return { de: v.id, k: c.clica, v: String(l[c.nome]) };
+    return null;
+  }
+  const aqui = (v) => (TOQUE && TOQUE.agora && TOQUE.agora.de === v.id ? TOQUE.agora : null);
+  const igual = (a, b) => !!a && !!b && a.k === b.k && a.v === b.v;
+  function vai(v, a, e, tecla) { dica(null); const r = e && e.closest && e.closest('.pm-rolagem'); VOLTA = { id: v.id, c: a.k + '=' + a.v, tecla, topo: r ? r.scrollTop : 0 }; TOQUE_IR(igual(a, aqui(v)) ? null : a); }
+  /** Deixa um elemento clicável, também pelo teclado; os outros ficam apagados quando há um escolhido. */
+  function toca(e, v, a, nome, foco = true) {
+    const c = aqui(v), on = igual(a, c), ir = TOQUE && TOQUE.ir;
+    if (c && !on) e.setAttribute('data-fora', '1');
+    if (!a) return e;
+    e.setAttribute('class', ((e.getAttribute && e.getAttribute('class')) || '') + ' pm-toca'); e.setAttribute('data-c', a.k + '=' + a.v);
+    const manda = (tecla) => { TOQUE_IR = ir; vai(v, a, e, tecla); };
+    e.addEventListener('click', () => manda(false));
+    if (foco) { e.setAttribute('tabindex', '0'); e.setAttribute('aria-label', `Filtrar por ${nome}${on ? ', escolhido' : ''}`); e.addEventListener('keydown', (ev) => { if (ev.target === e && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); manda(true); } }); }
+    return e;
+  }
+
   const corta = (s, n) => (s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s);
 
   // aparência do original (v.estilo): cada parte só muda o que o arquivo ou o tema disse
@@ -208,7 +235,7 @@ const Motor = (() => {
     const vals = v.colunas.filter((c) => c.papel === 'valor' || c.papel === 'linha2');
     const nomeCat = (l) => eixos.map((c) => rot(l[c.nome], c.f)).join(' · ') || '';
     const cats = [], iCat = new Map();
-    for (const l of linhas) { const k = eixos.map((c) => l[c.nome]).join('¦'); if (!iCat.has(k)) { iCat.set(k, cats.length); cats.push({ nome: nomeCat(l), v: eixos.length ? l[eixos[0].nome] : null }); } }
+    for (const l of linhas) { const k = eixos.map((c) => l[c.nome]).join('¦'); if (!iCat.has(k)) { iCat.set(k, cats.length); cats.push({ nome: nomeCat(l), v: eixos.length ? l[eixos[0].nome] : null, l }); } }
     const ss = [], iS = new Map();
     for (const l of linhas) {
       const k = iCat.get(eixos.map((c) => l[c.nome]).join('¦'));
@@ -375,13 +402,15 @@ const Motor = (() => {
       if (hor) svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo pm-ec' }, g, corta(c.nome, Math.floor(maxCat / (6.2 * kc))));
       else svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1 * kc), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo pm-ec' }, g, corta(c.nome, 22));
     });
+    const itens = cats.map((c) => item(v, c.l, ['eixo']));
     const nb = empilha ? 1 : barras.length, gr = Math.min(passo * (MODO.moderno ? 0.62 : 0.72), (MODO.moderno ? 44 : 64) * nb), bw = Math.max(1, gr / nb);
     barras.forEach((s, i) => s.ys.forEach((y, k) => {
       if (y === null) return;
       const [a, b] = empilha ? pz[k][i] : [0, y], ini = C(k) - gr / 2 + (empilha ? 0 : i * bw), esp = Math.max(1, bw - (nb > 1 ? 1 : 0));
       const r = hor ? { x: Math.min(Xv(a), Xv(b)), width: Math.max(0.5, Math.abs(Xv(b) - Xv(a))), y: ini, height: esp } : { x: ini, width: esp, y: Math.min(Y(a), Y(b)), height: Math.max(0.5, Math.abs(Y(b) - Y(a))) };
       const rx = empilha ? 0 : MODO.moderno ? Math.min(4, esp / 3) : v.estilo ? 0 : Math.min(2, esp / 3), zero = empilha ? a : 0;
-      mexe(svg('rect', { ...r, fill: (barras.length === 1 && est(v, 'cores')[cats[k].nome]) || s.cor, rx, class: empilha && esp > 6 ? 'pm-pilha' : 'pm-coluna' }, g), `b¦${s.nome}¦${cats[k].nome}`, hor ? { ...r, x: Xv(zero), width: 0 } : { ...r, y: Y(zero), height: 0 }, r);
+      const barra = mexe(svg('rect', { ...r, fill: (barras.length === 1 && est(v, 'cores')[cats[k].nome]) || s.cor, rx, class: empilha && esp > 6 ? 'pm-pilha' : 'pm-coluna' }, g), `b¦${s.nome}¦${cats[k].nome}`, hor ? { ...r, x: Xv(zero), width: 0 } : { ...r, y: Y(zero), height: 0 }, r);
+      toca(barra, v, itens[k], cats[k].nome, i === 0 && n <= 30);
       if (er.mostra && (empilha && barras.length > 1)) {      // empilhada: o número fica dentro da fatia, quando cabe
         const t = pct ? fmt(b - a, f1) : numero(y, s.f), lt = t.length * 6.4 * kr;
         if (hor ? r.width > lt + 4 && r.height > 11 * kr : r.height > 14 * kr && r.width > lt) svg('text', { x: r.x + r.width / 2, y: r.y + r.height / 2 + 4 * kr, 'text-anchor': 'middle', class: 'pm-valor pm-er', ...sobreCor(s.cor) }, g, t);
@@ -407,8 +436,10 @@ const Motor = (() => {
         if (er.mostra) { let fim = -1e9; for (const k of t) { const r = numero(s.ys[k], s.f), meia = r.length * 3.2 * kr; if (C(k) - meia > fim) { svg('text', { x: Math.min(Math.max(C(k), meia), W - meia), y: Math.max(10 * kr, Y(topo(k), e) - 6), 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, r); fim = C(k) + meia + 4; } } }
       }
     });
+    if (tracos.length && aqui(v)) itens.forEach((a, k) => { if (igual(a, aqui(v))) svg('line', { class: 'pm-escolha', y1: T, y2: T + ph, x1: C(k), x2: C(k) }, g); });
     const mira = svg('line', { class: 'pm-mira', y1: T, y2: T + ph, x1: -9, x2: -9 }, g), alvo = svg('rect', { x: hor ? 0 : L, y: T, width: hor ? W : pw, height: ph, fill: 'transparent' }, g);
-    const perto = (ev) => { const r = g.getBoundingClientRect(), p = ((ev.clientX - r.left) / r.width) * W; let k = 0; for (let j = 1; j < n; j++) if (Math.abs(C(j) - p) < Math.abs(C(k) - p)) k = j; return k; };
+    const perto = (ev) => { const r = g.getBoundingClientRect(), p = hor ? ((ev.clientY - r.top) / r.height) * H : ((ev.clientX - r.left) / r.width) * W; let k = 0; for (let j = 1; j < n; j++) if (Math.abs(C(j) - p) < Math.abs(C(k) - p)) k = j; return k; };
+    if (itens.some(Boolean)) { const ir = TOQUE.ir; alvo.setAttribute('class', 'pm-toca'); alvo.addEventListener('click', (ev) => { const a = itens[perto(ev)]; if (a) { TOQUE_IR = ir; vai(v, a, alvo, false); } }); }
     if (vivo && linhaPura && cheias.length > 6 && denovo) {      // arrastar aproxima
       let ini = null; const faixa = svg('rect', { class: 'pm-faixa', x: 0, y: T, width: 0, height: ph }, g); g.setAttribute('class', 'pm-arrasta');
       alvo.addEventListener('pointerdown', (ev) => { ini = perto(ev); if (alvo.setPointerCapture) alvo.setPointerCapture(ev.pointerId); });
@@ -426,14 +457,15 @@ const Motor = (() => {
   }
 
   function pizza(corpo, v, linhas, cores, W, H) {
-    const { cats, ss, extra } = series(v, linhas, cores), um = ss.length === 1;
-    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k], mais: extra(k, [ss[0]]) })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0], mais: extra(0, [s]) }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: est(v, 'cores')[x.nome] || cores[i % cores.length] }));
+    const { cats, ss, extra } = series(v, linhas, cores), um = ss.length === 1, leg = v.colunas.find((c) => c.papel === 'serie');
+    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k], a: item(v, c.l, ['eixo', 'serie']), mais: extra(k, [ss[0]]) })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0], a: leg ? item(v, { [leg.nome]: s.leg }, ['serie']) : null, mais: extra(0, [s]) }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: est(v, 'cores')[x.nome] || cores[i % cores.length] }));
     [W, H] = legenda(corpo, fat, v, W, H);
     const t = fat.reduce((a, x) => a + x.y, 0), g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
     const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 8, ri = v.rosca ? r * 0.6 : 0; let a = -Math.PI / 2;
     for (const x of fat) {
       const b = a + (x.y / t) * Math.PI * 2 * 0.99999, P = (q, w) => `${cx + q * Math.cos(w)},${cy + q * Math.sin(w)}`, g1 = b - a > Math.PI ? 1 : 0;
       const p = svg('path', { d: `M${P(r, a)}A${r},${r} 0 ${g1} 1 ${P(r, b)}L${P(ri, b)}${ri ? `A${ri},${ri} 0 ${g1} 0 ${P(ri, a)}` : ''}Z`, fill: x.cor, class: 'pm-fatia' }, g), m = (a + b) / 2, part = x.y / t;
+      toca(p, v, x.a, x.nome, fat.length <= 30);
       p.addEventListener('pointermove', (ev) => dica(ev, x.nome, [[x.cor, fmt(x.y, ss[0].f), br(part * 100, 1) + '%'], ...x.mais]));
       p.addEventListener('pointerleave', () => dica(null));
       if (part > 0.06) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat', ...sobreCor(x.cor) }, g, br(part * 100, 0) + '%');
@@ -455,6 +487,7 @@ const Motor = (() => {
     svg('text', { x: (L + W) / 2, y: H - 4, 'text-anchor': 'middle', class: 'pm-eixo' }, g, cx.rotulo);
     for (const p of ps) {
       const c = svg('circle', { cx: X(p.x), cy: Y(p.y), r: ct ? 4 + 16 * Math.sqrt(Math.max(0, p.t) / mt) : 5, fill: cor(p), 'fill-opacity': 0.7, class: 'pm-ponto' }, g);
+      toca(c, v, item(v, p.l, ['eixo', 'serie']), ce.map((q) => rot(p.l[q.nome], q.f)).join(' · '), ps.length <= 30);
       c.addEventListener('pointermove', (ev) => dica(ev, ce.map((q) => rot(p.l[q.nome], q.f)).join(' · ') || v.titulo, [cx, cy, ct, ...v.colunas.filter((q) => q.papel === 'dica')].filter(Boolean).map((q) => [null, q.rotulo, fmt(p.l[q.nome], q.f)])));
       c.addEventListener('pointerleave', () => dica(null));
     }
@@ -581,7 +614,7 @@ const Motor = (() => {
     if (!cc.length) {
       const h = el('tr', {}, cab); cols.forEach((c) => el('th', { class: n(c), scope: 'col', ...(c.descricao ? { title: c.descricao } : {}) }, h, c.rotulo));
       let ordem = null;
-      const pinta = (ls) => { cor.textContent = ''; for (const l of ls) { const r = el('tr', {}, cor); cols.forEach((c) => el('td', { class: n(c) }, r, cel(l, c))); } };
+      const pinta = (ls) => { cor.textContent = ''; for (const l of ls) { const r = toca(el('tr', {}, cor), v, item(v, l, ['linha', 'eixo']), cel(l, cols[0]), ls.length <= 50); cols.forEach((c) => el('td', { class: n(c) }, r, cel(l, c))); } };
       [...h.children].forEach((th, i) => { th.tabIndex = 0; const ir = () => { const c = cols[i].nome; ordem = ordem && ordem[0] === c ? [c, -ordem[1]] : [c, cols[i].papel === 'valor' ? -1 : 1]; pinta([...linhas].sort((a, b) => { const x = a[c], y = b[c]; if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; const p = num(x), q = num(y); return (p !== null && q !== null ? p - q : String(x).localeCompare(String(y), 'pt-BR')) * ordem[1]; })); }; th.onclick = ir; th.onkeydown = (e) => { if (e.key === 'Enter') ir(); }; });
       pinta(linhas);
       if (total && total.length) { const r = el('tr', {}, el('tfoot', {}, t)); cols.forEach((c, i) => el('td', { class: n(c) }, r, c.papel === 'valor' ? fmt(total[0][c.nome], c.f) : i === 0 ? 'Total' : '')); }
@@ -591,7 +624,7 @@ const Motor = (() => {
     const ks = [...new Map([...linhas].sort((a, b) => { for (const c of cc) { const x = a[c.nome], y = b[c.nome]; if (x !== y) return num(x) !== null && num(y) !== null ? num(x) - num(y) : String(x).localeCompare(String(y), 'pt-BR'); } return 0; }).map((l) => [ch(l, cc), 1])).keys()];
     const m = new Map(); for (const l of linhas) { const k = ch(l, lin); if (!m.has(k)) m.set(k, { l, c: {} }); m.get(k).c[ch(l, cc)] = l; }
     const h = el('tr', {}, cab); lin.forEach((c) => el('th', { scope: 'col' }, h, c.rotulo)); ks.forEach((k) => val.forEach((c) => el('th', { class: 'n', scope: 'col' }, h, val.length > 1 ? `${k} · ${c.rotulo}` : k)));
-    for (const { l, c } of m.values()) { const r = el('tr', {}, cor); lin.forEach((q) => el('td', {}, r, rot(l[q.nome], q.f))); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, c[k] ? fmt(c[k][q.nome], q.f) : ''))); }
+    for (const { l, c } of m.values()) { const r = toca(el('tr', {}, cor), v, item(v, l, ['linha']), ch(l, lin), m.size <= 50); lin.forEach((q) => el('td', {}, r, rot(l[q.nome], q.f))); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, c[k] ? fmt(c[k][q.nome], q.f) : ''))); }
     if (total && total.length) { const tt = {}; total.forEach((l) => { tt[ch(l, cc)] = l; }); const r = el('tr', {}, el('tfoot', {}, t)); lin.forEach((_, i) => el('td', {}, r, i ? '' : 'Total')); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, tt[k] ? fmt(tt[k][q.nome], q.f) : ''))); }
   }
 
@@ -619,9 +652,10 @@ const Motor = (() => {
       (function desce(p) {
         for (const o of irmaos(p)) {
           const pai = o.k < F && filhos.has(o.id), ab = pai && aberto(o), r = el('tr', { class: pai ? 'pm-grupo' : '', 'data-nivel': o.k }, cor), c0 = el('td', { style: `padding-left:${8 + (o.k - 1) * 16 + (pai || F === 1 ? 0 : 18)}px` }, r);
-          if (pai) { const b = el('button', { class: 'pm-abre', type: 'button', 'aria-expanded': String(ab), 'aria-label': `${ab ? 'Fechar' : 'Abrir'} ${o.nome}` }, c0, ab ? '▾' : '▸'); b.onclick = () => { mexidos.set(o.id, !ab); pinta(o.id); }; if (foco === o.id && b.focus) b.focus(); }
+          if (pai) { const b = el('button', { class: 'pm-abre', type: 'button', 'aria-expanded': String(ab), 'aria-label': `${ab ? 'Fechar' : 'Abrir'} ${o.nome}` }, c0, ab ? '▾' : '▸'); b.onclick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); mexidos.set(o.id, !ab); pinta(o.id); }; if (foco === o.id && b.focus) b.focus(); }
           el('span', {}, c0, o.nome);
           cols.forEach((q) => { const y = ab && v.sem_subtotal ? undefined : valor(o, q); el('td', { class: 'n' }, r, y === undefined ? '' : fmt(y, q.c.f)); });
+          toca(r, v, item(v, Object.fromEntries(lin.slice(0, passos[o.k - 1]).map((c, i) => [c.nome, JSON.parse(o.id)[i]])), ['linha']), o.nome, visto.size <= 50);
           if (ab) desce(o.id);
         }
       })('[]');
@@ -645,9 +679,13 @@ const Motor = (() => {
 
   const FORMAS = { cascata, calor, meta: barraMeta, multiplos, tendencia };
 
-  function visual(alvo, v, linhas, total, cores, subs) {
-    FILA = []; DENOVO = () => { const foco = typeof document.activeElement === 'object' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.s; visual(alvo, v, linhas, total, cores, subs); if (foco) [...alvo.querySelectorAll('[data-s]')].filter((b) => b.dataset.s === foco).forEach((b) => b.focus()); };
+  function visual(alvo, v, linhas, total, cores, subs, toque = null) {
+    TOQUE = toque; FILA = []; DENOVO = () => { const foco = typeof document.activeElement === 'object' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.s; visual(alvo, v, linhas, total, cores, subs, toque); if (foco) [...alvo.querySelectorAll('[data-s]')].filter((b) => b.dataset.s === foco).forEach((b) => b.focus()); };
     desenha(alvo, v, linhas, total, cores, subs); solta(v.id);
+    if (VOLTA && VOLTA.id === v.id) {      // o clique redesenha: a rolagem e o foco voltam para onde estavam
+      const q = VOLTA; VOLTA = null; const r = alvo.querySelector && alvo.querySelector('.pm-rolagem'); if (r) r.scrollTop = q.topo;
+      const e = q.tecla && alvo.querySelectorAll && [...alvo.querySelectorAll('[data-c]')].find((x) => x.getAttribute('data-c') === q.c); if (e) e.focus({ preventScroll: true });
+    }
   }
 
   function desenha(alvo, v, linhas, total, cores, subs) {
@@ -699,7 +737,7 @@ const Motor = (() => {
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
     else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H, true);
   }
-  return { modo, moderno, legivel, estilos, lembrado, visual, pagina, lugar, juntar, vista, apertar, botoes, fmt, num, rot, escala };
+  return { clique, cruza, modo, moderno, legivel, estilos, lembrado, visual, pagina, lugar, juntar, vista, apertar, botoes, fmt, num, rot, escala };
 })();
 </script><script>
 const V=JSON.parse(document.getElementById('graficos').textContent),S=[...document.querySelectorAll('.s')];let n=0;

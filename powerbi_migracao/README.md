@@ -263,6 +263,10 @@ No HTML e no React, três botões no alto escolhem o estilo: **Fiel ao original*
 são os mesmos nos três. No moderno, a legenda liga e desliga cada série, e arrastar sobre um gráfico de linha ou de área aproxima o trecho. As apresentações e a
 conferência de layout usam sempre o fiel.
 
+Clicar num item de gráfico, tabela ou matriz filtra os outros visuais da página, como no Power BI; clicar de novo, ou no aviso "Clique: …", tira o filtro. Vale
+quando o campo do item também é filtro da página, e respeita o visual que no original ignorava o clique. No HTML, usa só as combinações que o arquivo já traz.
+No React, cada clique novo consulta o Databricks e gasta cota. Ainda não filtram: data, mapa de calor, cascata, barra com meta e gráficos lado a lado.
+
 No HTML e no React, os botões do original (bookmarks) trocam o que a página mostra sem sair dela, no lugar deles: navegador de indicadores, forma ou
 imagem com o clique ligado a um bookmark. Cada clique muda só o que o bookmark guarda, e os efeitos se somam. O que nenhum botão da página alcança ganha
 um botão em cima dela, ao lado de "Como a página abre", que volta ao começo e limpa os filtros.

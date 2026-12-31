@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sql } from '@databricks/appkit-ui/js';
 import { useAnalyticsQuery } from '@databricks/appkit-ui/react';
-import Motor, { type Linha, type LugarDoFiltro, type Pagina, type Estilo, type Visual, type Vista } from './motor';
+import Motor, { type Clique, type Linha, type LugarDoFiltro, type Pagina, type Estilo, type Visual, type Vista } from './motor';
 import { PLANO } from './plano';
 import './motor.css';
 
@@ -27,14 +27,15 @@ function useDados(nome: string, estado: Estado) {
 type Subs = (Linha[] | null)[];
 const NENHUM: Subs = [];
 
-const Cores = createContext<{ cores: string[]; estilo: Estilo }>({ cores: PLANO.cores, estilo: 'fiel' });
+type Contexto = { cores: string[]; estilo: Estilo; clique: Clique | null; visuais: Visual[]; ir: (c: Clique | null) => void };
+const Cores = createContext<Contexto>({ cores: PLANO.cores, estilo: 'fiel', clique: null, visuais: [], ir: () => undefined });
 
 function Desenho({ v, linhas, total, subs = NENHUM }: { v: Visual; linhas: Linha[] | null; total: Linha[] | null; subs?: Subs }) {
-  const alvo = useRef<HTMLDivElement>(null), { cores, estilo } = useContext(Cores);
+  const alvo = useRef<HTMLDivElement>(null), { cores, estilo, clique, visuais, ir } = useContext(Cores);
   useEffect(() => {
     Motor.modo({ moderno: estilo !== 'fiel', escuro: estilo === 'escuro' });
-    if (alvo.current) Motor.visual(alvo.current, v, linhas, total, cores, subs);
-  }, [v, linhas, total, subs, cores, estilo]);
+    if (alvo.current) Motor.visual(alvo.current, v, linhas, total, cores, subs, { agora: clique, ir, pode: (k) => visuais.some((o) => Motor.cruza(o, { de: v.id, k, v: '' }) && [o.dataset, o.total].some((n) => n && PLANO.datasets[n]?.filtros.includes(k))) });
+  }, [v, linhas, total, subs, cores, estilo, clique, visuais, ir]);
   return <div ref={alvo} style={{ height: '100%' }} />;
 }
 
@@ -125,9 +126,14 @@ export function PainelMigrado() {
   const toda = PAGINAS[aba], vista = vistas[toda.id], t = PLANO.tema;
   const [estilo, setEstilo] = useState<Estilo>(() => Motor.lembrado());
   const pg = useMemo(() => { const p = Motor.vista(toda, vista); return estilo === 'fiel' ? p : Motor.moderno(p, estilo === 'escuro' && PLANO.escuro.cartao); }, [toda, vista, estilo]);
-  const desenho = useMemo(() => ({ estilo, cores: estilo === 'escuro' ? (PLANO.escuro.cores ?? PLANO.cores).map((c) => Motor.legivel(c, PLANO.escuro.cartao)) : PLANO.cores }), [estilo]);
+  const [cliques, setCliques] = useState<Record<string, Clique | null>>({});
+  const clique = Motor.clique(pg, cliques[toda.id]);
+  const ir = useCallback((c: Clique | null) => setCliques((s) => ({ ...s, [toda.id]: c })), [toda]);
+  const mudar = (k: string, v: string) => { setEstado((s) => ({ ...s, [k]: v })); if (clique?.k === k) ir(null); };
+  const desenho = useMemo(() => ({ estilo, clique, ir, visuais: pg.visuais, cores: estilo === 'escuro' ? (PLANO.escuro.cores ?? PLANO.cores).map((c) => Motor.legivel(c, PLANO.escuro.cartao)) : PLANO.cores }), [estilo, clique, ir, pg]);
   const e = estilo === 'escuro' ? PLANO.escuro : { ...t, sel: t.selecao };
   const apertar = useCallback((id: string | null, dono?: string) => {
+    setCliques((s) => ({ ...s, [toda.id]: null }));
     setVistas((s) => ({ ...s, [toda.id]: id === null ? undefined : Motor.apertar(toda, s[toda.id], id, dono) }));
     const novos = toda.botoes?.find((b) => b.id === id)?.filtros;
     if (novos) setEstado((s) => ({ ...s, ...novos }));
@@ -152,16 +158,17 @@ export function PainelMigrado() {
         ))}
       </nav>
       <Botoes ligados={toda.filtros.filter((p) => !pg.filtros.includes(p) && chaves(p).some((k) => estado[k] !== INICIO[k])).map((p) => `${PLANO.escolhas[p].rotulo} = ${chaves(p).map((k) => estado[k]).join(' a ')}`).join('; ')} pg={toda} vista={vista} apertar={apertar} />
-      <div className="pm-filtros">{pg.filtros.filter((p) => !pg.lugares?.[p]).map((p) => <Filtro key={p} p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} />)}</div>
+      <div className="pm-filtros">{pg.filtros.filter((p) => !pg.lugares?.[p]).map((p) => <Filtro key={p} p={p} estado={estado} mudar={mudar} />)}
+        {clique && <button type="button" className="pm-clicado" title="Tirar o filtro do clique" onClick={() => ir(null)}>{`Clique: ${PLANO.escolhas[clique.k].rotulo} = ${clique.v} ✕`}</button>}</div>
       <div ref={area} style={{ overflowX: 'auto' }}>
         <div className="pm-tela" style={{ width: pg.largura, height: pg.altura, zoom } as CSSProperties}>
           <Fundo pg={pg} apertar={apertar} />
           {pg.filtros.filter((p) => pg.lugares?.[p]).map((p) => (
-            <Lugar key={p} g={pg.lugares![p]}><Filtro p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} /></Lugar>
+            <Lugar key={p} g={pg.lugares![p]}><Filtro p={p} estado={estado} mudar={mudar} /></Lugar>
           ))}
           {pg.visuais.map((v) => (
             <section key={v.id} className={`pm-v${v.tipo === 'texto' ? ' pm-t' : ''}`} style={{ left: v.x, top: v.y, width: v.w, height: v.h, zIndex: v.z }}>
-              {v.dataset ? <ComDados v={v} estado={estado} /> : <Desenho v={v} linhas={null} total={null} />}
+              {v.dataset ? <ComDados v={v} estado={clique && Motor.cruza(v, clique) ? { ...estado, [clique.k]: clique.v } : estado} /> : <Desenho v={v} linhas={null} total={null} />}
             </section>
           ))}
         </div>

@@ -18,6 +18,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: clicar num item filtra os outros visuais
+- **O que mudou:**
+  - no HTML e no React, clicar numa barra, fatia, ponto ou linha de tabela ou matriz filtra os outros visuais da página; clicar de novo, ou no aviso "Clique: …", tira o filtro;
+  - vale quando o campo do item também é filtro da página; o visual que no original ignorava o clique continua ignorando;
+  - o item escolhido fica aceso e os outros apagam; funciona também com o teclado, menos em lista com mais de 50 linhas ou gráfico com mais de 30 itens;
+  - se o visual clicado sai da tela, o filtro dele cai; a foto da conferência de layout não tem clique.
+- **Por quê:** é como o Power BI se comporta, e era a parte que faltava do pacote do estilo moderno.
+- **Onde:** `powerbi_migracao/` (`desenho.py`, `motor.js`, `motor.css`, `react_modelo/`, `testes_clique.py`, novo) e `governanca/mutantes.py`.
+- **Conferência:** `testes_clique.py` 17/17; 10 mutantes novos pegos; `tsc` do React sem erro; no navegador, o clique deu o mesmo número que o filtro da página; bateria sem rede sem falha.
+- **Não verificado:** o clique do React num navegador e a cota que ele gasta; o comportamento lado a lado com o Power BI. Data, campo que não é filtro da página, mapa de calor, cascata, barra com meta e gráficos lado a lado ainda não filtram.
+- **Docs atualizadas:** README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: estilo moderno e modo escuro no HTML e no React
 - **O que mudou:**
   - o relatório migrado ganha três estilos no alto da tela: **Fiel ao original**, **Moderno** e **Moderno escuro**; o fiel continua sendo o padrão e o que se homologa, e o navegador lembra a última escolha;

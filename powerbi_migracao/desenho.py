@@ -330,7 +330,7 @@ class Plano:
                     continue
                 self._anota(pg, v, "—", FORA, f"{ENFEITE[v['tipo']]}: enfeite ou navegação, sem dado")
                 continue
-            base = {"id": f"p{i}_{j + 1}", **({"o": v["id"]} if self.marcas and not nossa else {}), "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op, **({"novo": True} if v.get("novo") else {})}
+            base = {"id": f"p{i}_{j + 1}", "_v": v["id"], **({"o": v["id"]} if self.marcas and not nossa else {}), "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op, **({"novo": True} if v.get("novo") else {})}
             if not v.get("novo") and not nossa and (e := aparencia.estilo(v["tipo"], v.get("estilo"), ap)):
                 base["estilo"], base["z"] = e, v.get("z", 0)
             if para == "texto":
@@ -366,6 +366,17 @@ class Plano:
         if kpis:
             self._indicadores(i, kpis, comuns, ps)
         self._meses(ps, pg, comuns)
+        # o clique num item filtra os outros visuais quando o campo dele também é filtro da página
+        por_campo = {(e["campo"].get("tabela"), e["campo"].get("nome")): p for p in ps if not (e := self.escolhas[p])["periodo"]}
+        nomes = {b["_v"]: b["id"] for b in vis}
+        for b in vis:
+            alvo = b.pop("_v")
+            if surdo := sorted(nomes[s] for s, a in sem if a == alvo and s in nomes):      # no original, este visual não ouve aquele
+                b["imune"] = surdo
+            for c in b.get("colunas") or []:
+                o = c.get("origem") or {}
+                if c["papel"] in ("eixo", "serie", "linha") and o.get("t") == "col" and (p := por_campo.get((o.get("tabela"), o.get("nome")))):
+                    c["clica"] = p
         for b in vis:
             if cs := (b.get("estilo") or {}).get("cores"):            # a cor vem pelo nome do campo; na tela a série aparece pelo rótulo
                 por = {c["origem"]["nome"]: c["rotulo"] for c in b.get("colunas") or [] if c.get("origem")}
@@ -847,27 +858,31 @@ function vestir() {
 let aba = foto ? +foto[1] : 0, filtros = {}, vistas = {};           // {filtro: opção escolhida}; sem a chave, vale Todos (ou o período do original)
 if (foto) document.body.classList.add('foto');
 const $ = (id) => document.getElementById(id), inteiras = P.paginas.filter((p) => !p.oculta), paginas = foto ? inteiras : Motor.juntar(inteiras);
+let cliques = {};      // {página: {de: visual, k: filtro, v: valor}}: o item clicado, que filtra os outros visuais
 function acha(nome, fs = filtros) {      // de onde sai o número com estes filtros; null quando o arquivo não traz essa combinação
   const d = nome && D.datasets[nome]; if (!d) return null;
   const meus = [...d.filtros, ...(d.periodos || [])].filter((p) => fs[p] !== undefined);
   if (!meus.length || (meus.length === 1 && d.filtros.includes(meus[0]))) return { eixos: d.filtros, linhas: d.linhas };
   const c = d.combinadas; return c && c.grupos.some((g) => g.length === meus.length && meus.every((p) => g.includes(p))) ? c : null;
 }
-function linhas(nome) {
-  const d = nome && D.datasets[nome], o = d && acha(nome); if (!o) return null;
-  const n = o.eixos.length, alvo = o.eixos.map((p) => (filtros[p] === undefined ? 'Todos' : filtros[p]));
+function linhas(nome, fs = filtros) {
+  const d = nome && D.datasets[nome], o = d && acha(nome, fs); if (!o) return null;
+  const n = o.eixos.length, alvo = o.eixos.map((p) => (fs[p] === undefined ? 'Todos' : fs[p]));
   return o.linhas.filter((l) => alvo.every((x, k) => l[k] === x)).map((l) => Object.fromEntries(d.colunas.map((c, k) => [c, l[n + k]])));
 }
 const opcoes = (k) => (P.escolhas[k].periodo ? (D.periodos || {})[k] : D.escolhas[k]) || [];
 function escolher(k, v) {
   if (v === 'Todos') delete filtros[k]; else filtros[k] = v;
+  const c = cliques[paginas[aba].id]; if (c && c.k === k) delete cliques[paginas[aba].id];
   desenhar(); const q = document.querySelector(`[data-k="${k}"]`); if (q) q.focus();
 }
 const br = (d) => d.split('-').reverse().join('/');
 const periodo = (e) => (e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro');
 function desenhar() {
   const toda = paginas[aba], est = vistas[toda.id], crua = foto ? toda : Motor.vista(toda, est), p = estilo === 'fiel' ? crua : Motor.moderno(crua, estilo === 'escuro' && P.escuro.cartao), tela = $('tela');
-  const apertar = (id, dono) => { if (id === null) for (const k of toda.filtros) delete filtros[k]; vistas[toda.id] = id === null ? undefined : Motor.apertar(toda, est, id, dono); for (const [k, v] of Object.entries((toda.botoes.find((b) => b.id === id) || {}).filtros || {})) if (v === 'Todos') delete filtros[k]; else filtros[k] = v; desenhar(); };
+  const cq = Motor.clique(p, foto ? null : cliques[toda.id]), clicar = (c) => { if (c) cliques[toda.id] = c; else delete cliques[toda.id]; desenhar(); };
+  const responde = (v, k) => p.visuais.some((o) => Motor.cruza(o, { de: v.id }) && [o.dataset, o.total].some((n) => n && D.datasets[n] && D.datasets[n].filtros.includes(k) && acha(n, { ...filtros, [k]: '' }))), sabe = {};
+  const apertar = (id, dono) => { delete cliques[toda.id]; if (id === null) for (const k of toda.filtros) delete filtros[k]; vistas[toda.id] = id === null ? undefined : Motor.apertar(toda, est, id, dono); for (const [k, v] of Object.entries((toda.botoes.find((b) => b.id === id) || {}).filtros || {})) if (v === 'Todos') delete filtros[k]; else filtros[k] = v; desenhar(); };
   [...$('abas').children].forEach((b, i) => b.setAttribute('aria-selected', i === aba));
   tela.textContent = ''; tela.style.cssText = `width:${p.largura}px;height:${p.altura}px;zoom:${foto ? 1 : Math.max(0.6, Math.min(1.4, $('area').clientWidth / p.largura))}`;
   Motor.pagina(tela, p, foto ? null : apertar); Motor.botoes($('visoes'), foto ? {} : toda, est, apertar, toda.filtros.filter((k) => !p.filtros.includes(k) && filtros[k] !== undefined).map((k) => P.escolhas[k].rotulo + ' = ' + filtros[k]));
@@ -893,14 +908,17 @@ function desenhar() {
     l.appendChild(s); alvo.appendChild(l);
   }
   if (p.filtros.some((k) => filtros[k] !== undefined)) { const b = document.createElement('button'); b.textContent = 'Limpar filtros'; b.onclick = () => { for (const k of p.filtros) delete filtros[k]; desenhar(); }; barra.appendChild(b); }
+  if (cq) { const b = document.createElement('button'); b.className = 'pm-clicado'; b.textContent = `Clique: ${P.escolhas[cq.k].rotulo} = ${cq.v} ✕`; b.title = 'Tirar o filtro do clique'; b.onclick = () => clicar(null); barra.appendChild(b); }
   for (const v of p.visuais) {
+    const fs = Motor.cruza(v, cq) ? { ...filtros, [cq.k]: cq.v } : filtros;
     const d = document.createElement('section'); d.className = 'pm-v' + (v.tipo === 'texto' ? ' pm-t' : '');
     d.style.cssText = `left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px${v.z === undefined ? '' : `;z-index:${v.z}`}`; tela.appendChild(d);
-    if ([v.dataset, v.total].some((n) => n && D.datasets[n] && !acha(n))) {      // nunca mostra o número de outro filtro
+    if ([v.dataset, v.total].some((n) => n && D.datasets[n] && !acha(n, fs))) {      // nunca mostra o número de outro filtro
       const h = document.createElement('h3'), a = document.createElement('p'); h.textContent = typeof v.titulo === 'string' ? v.titulo : ''; a.className = 'pm-pendente';
       a.textContent = 'Este arquivo não traz esta combinação de filtros. Limpe um deles, ou use o React ou o AI/BI.'; d.append(h, a); continue;
     }
-    Motor.visual(d, v, linhas(v.dataset), linhas(v.total), CORES, (v.subtotais || []).map((s) => linhas(s.dataset)));
+    Motor.visual(d, v, linhas(v.dataset, fs), linhas(v.total, fs), CORES, (v.subtotais || []).map((s) => linhas(s.dataset, fs)),
+      foto ? null : { agora: cq, pode: (k, x) => opcoes(k).includes(x) && (sabe[v.id + k] ??= responde(v, k)), ir: clicar });
   }
 }
 paginas.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.titulo; b.setAttribute('role', 'tab'); b.onclick = () => { aba = i; desenhar(); }; $('abas').appendChild(b); });

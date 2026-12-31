@@ -875,6 +875,20 @@ PORTOES = {
         ("filtro-calado", "    if (ligados.length) {", "    if (false) {", "o filtro do painel fechado muda o número sem ninguém ver"),
         ("filtro-invisivel", "filtros: p.filtros.filter((k) => !(p.postos || {})[k] || lugares[k])", "filtros: p.filtros", "o filtro do painel fechado aparece em cima da página"),
     ], "powerbi_migracao/testes_botoes.py"),
+    "clique_na_tela": ("powerbi_migracao/motor.js", [
+        ("filtra-a-si", "c.de !== v.id && ", "", "o gráfico clicado perde os outros itens"),
+        ("surdo-ouve", "!(v.imune || []).includes(c.de)", "true", "filtra o visual que o original deixava de fora"),
+        ("filtro-invisivel", "c && p.visuais.some((v) => v.id === c.de) ? c : null", "c || null", "o filtro vale sem ninguém ver de onde veio"),
+        ("clique-no-vazio", "l[c.nome] !== null && l[c.nome] !== undefined &&", "", "clicar em (Em branco) filtra pelo texto null"),
+        ("sem-numero", "TOQUE.pode(c.clica, String(l[c.nome]))", "true", "o clique leva a um filtro que o arquivo não traz"),
+        ("nao-solta", "TOQUE_IR(igual(a, aqui(v)) ? null : a)", "TOQUE_IR(a)", "clicar de novo não tira o filtro"),
+        ("nao-apaga", "    if (c && !on) e.setAttribute('data-fora', '1');", "", "não se vê qual item está escolhido"),
+    ], "powerbi_migracao/testes_clique.py"),
+    "clique_no_plano": ("powerbi_migracao/desenho.py", [
+        ("campo-de-outra-tabela", "por_campo.get((o.get(\"tabela\"), o.get(\"nome\")))", "next(iter(por_campo.values()), None)", "o clique filtra pelo campo errado"),
+        ("esquece-o-surdo", "s, a in sem if a == alvo", "s, a in sem if False", "o plano perde o que o original deixava de fora"),
+        ("clique-na-foto", "Motor.clique(p, foto ? null : cliques[toda.id])", "Motor.clique(p, cliques[toda.id])", "a conferência de layout pode sair filtrada"),
+    ], "powerbi_migracao/testes_clique.py"),
     "estilo_moderno": ("powerbi_migracao/motor.js", [
         ("para-no-meio", "{ fim = true; poe(1); }", "{ fim = true; poe(0.97); }", "o desenho termina com o número arredondado pela animação"),
         ("sem-quadros", "setTimeout(acaba, ms + 250);", "", "com a página parada, o gráfico fica pela metade"),

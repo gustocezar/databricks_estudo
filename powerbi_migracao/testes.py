@@ -361,6 +361,9 @@ def testar(exigir_contas=False) -> int:
     import testes_botoes
     for x in testes_botoes.testar():
         ok(x, False)
+    import testes_clique
+    for x in testes_clique.testar():
+        ok(x, False)
     import testes_moderno
     for x in testes_moderno.testar():
         ok(x, False)

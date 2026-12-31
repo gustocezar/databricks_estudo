@@ -272,6 +272,7 @@
     "Migrar um relatório do Power BI (17/12)",
     "Classe de cada diferença (23/12)",
     "Próximo passo de cada relatório migrado (31/12)",
+    "Clique num item que filtra os outros visuais (31/12)",
     "Estilo moderno e modo escuro no relatório migrado (31/12)",
     "Botões do original dentro da página (31/12)",
     "Campos extras da dica ao passar o mouse (31/12)",
@@ -355,7 +356,7 @@
      "segundos": 1.2
     }
    ],
-   "lacunas": 24
+   "lacunas": 25
   },
   {
    "id": "catalogo",
@@ -811,8 +812,18 @@
   {
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Clique num item que filtra os outros visuais (31/12)",
+   "falta": "o clique do React num navegador e a cota que ele gasta; clique em data, em campo que não é filtro da página e em mapa de calor, cascata, barra com meta e gráficos lado a lado, que ainda não filtram; o comportamento lado a lado com o Power BI",
+   "evidencia": "outra máquina e o dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Estilo moderno e modo escuro no relatório migrado (31/12)",
-   "falta": "o estilo do React num navegador; o clique que filtra os outros visuais, que ainda não existe",
+   "falta": "o estilo do React num navegador",
    "evidencia": "outra máquina e o dono",
    "quem": "dono",
    "impacto": "dono",
