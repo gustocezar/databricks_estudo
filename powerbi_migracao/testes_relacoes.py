@@ -166,6 +166,7 @@ def testes(ok) -> None:
             return str(e)
         return ""
     ok("FORMAT com o nome do mês sem saber o idioma do modelo fica pendente", "idioma" in recusa(lambda: X.traduzir_visual(modelo(None), [col("Cal", "mes")], [med("Qtd")])))
+    testes_dois_sentidos(ok, recusa)
     seguida = modelo()
     seguida["relacoes"].append({**seguida["relacoes"][0], "de": ["Produtos", "linha"], "para": ["Troca", "campo"]})
     ok("duas relações muitos para muitos em sequência ficam pendentes", "em sequência" in recusa(lambda: X.traduzir_visual(seguida, [], [med("Qtd")], [em("Troca", "campo", "x")])))
@@ -183,6 +184,72 @@ def testes(ok) -> None:
     f = pl["fidelidade"]
     ok("seletor que troca o campo: sai como troca, com as opções pelo nome, e não vira filtro", f[0]["estado"] == Q.TROCADO and f[0]["nota"].endswith('Produto, Loja "A"') and not pl["escolhas"])
     ok("seletor que troca o campo: o visual que dependia dele avisa, e o outro não", [(x["estado"], "seletor (campo)" in x["nota"]) for x in f[1:]] == [(Q.TROCADO, True), (Q.IGUAL, False)])
+
+
+VENDEDORES = [("A1", "Ana", "Sul"), ("A1", "Ana Lima", "Sul"), ("B2", "Bia", "Norte"), ("C3", "Caio", "Norte")]       # A1 está duas vezes; C3 não vendeu
+VENDAS = [("A1", 1, D(2026, 1, 5), 10), ("A1", 2, D(2026, 1, 20), 20), ("B2", 1, D(2026, 2, 3), 40), ("Z9", 2, D(2026, 2, 9), 80), (None, 1, D(2026, 3, 1), 160)]       # Z9 e o vazio não têm cadastro
+METAS = [(D(2026, 1, 5), 1000), (D(2026, 2, 3), 2000), (D(2026, 3, 2), 4000)]
+TIPOS = [(1, "Novo"), (2, "Troca")]
+
+
+def dois_sentidos(**muda):
+    """Vendedores e Vendas filtram um ao outro (muitos para muitos); Vendas e Cal também; Tipos só filtra Vendas; Solta não se liga a ninguém."""
+    def tab(n, cols, ms=()):
+        return {"name": n, "columns": [{"name": c, "dataType": t, "sourceColumn": c} for c, t in cols], "measures": [{"name": k, "expression": e} for k, e in dict(ms).items()], "partitions": [{"name": "p", "source": {"type": "m", "expression": "x"}}]}
+    m = L.ler_tmsl({"model": {"culture": "pt-BR", "tables": [
+        tab("Vendas", [("vend", "string"), ("tipo", "int64"), ("data", "dateTime"), ("valor", "int64")], {"Valor": "SUM(Vendas[valor])", "Tudo": "CALCULATE([Valor], ALL(Vendas))", "SemVend": "CALCULATE([Valor], ALL(Vendedores))"}),
+        tab("Vendedores", [("cod", "string"), ("nome", "string"), ("area", "string")], {"Quantos": "DISTINCTCOUNT(Vendedores[cod])"}), tab("Tipos", [("id", "int64"), ("tipo", "string")]),
+        tab("Cal", [("data", "dateTime")], {"Dias": "COUNTROWS(Cal)", "Ultimo": "MAX(Cal[data])"}), tab("Metas", [("data", "dateTime"), ("meta", "int64")], {"Meta": "SUM(Metas[meta])"}), tab("Solta", [("x", "string")])],
+        "relationships": [{"name": "a", "fromTable": "Vendedores", "fromColumn": "cod", "toTable": "Vendas", "toColumn": "vend", "toCardinality": "many", "crossFilteringBehavior": "bothDirections"},
+                          {"name": "b", "fromTable": "Vendas", "fromColumn": "data", "toTable": "Cal", "toColumn": "data", "crossFilteringBehavior": "bothDirections", **muda},
+                          {"name": "c", "fromTable": "Vendas", "fromColumn": "tipo", "toTable": "Tipos", "toColumn": "id"}, {"name": "d", "fromTable": "Metas", "fromColumn": "data", "toTable": "Cal", "toColumn": "data"}]}})
+    for t in m["tabelas"]:
+        m["tabelas"][t]["origem"] = {"conector": "Databricks", "objeto": f"c.s.{t.lower()}", "sql": None, "renomes": {}, "filtros": [], "pendencias": []}
+    return m
+
+
+def testes_dois_sentidos(ok, recusa) -> None:
+    import importlib.util
+    col = lambda t, n: {"t": "col", "tabela": t, "nome": n}                  # noqa: E731
+    med = lambda t, n: {"t": "med", "tabela": t, "nome": n}                  # noqa: E731
+    em = lambda t, n, *vs: {"campo": col(t, n), "cond": [["in", col(t, n), list(vs)]]}      # noqa: E731
+    valor, quantos, dias, ultimo, meta = med("Vendas", "Valor"), med("Vendedores", "Quantos"), med("Cal", "Dias"), med("Cal", "Ultimo"), med("Metas", "Meta")
+    m = dois_sentidos()
+    ok("dois sentidos: a relação de um para um continua recusada", "um para um" in recusa(lambda: X.traduzir_visual(dois_sentidos(fromCardinality="one"), [], [dias], [em("Tipos", "tipo", "Novo")])))
+    um = L.ler_tmdl({"r.tmdl": "relationship a\n\tcrossFilteringBehavior: bothDirections\n\tfromCardinality: one\n\tfromColumn: A.x\n\ttoColumn: B.y\n"})["relacoes"][0]
+    ok("dois sentidos: o um para um também é lido do projeto .pbip, e as outras relações não mudam de assinatura", um.get("um_para_um") is True and all("um_para_um" not in r for r in m["relacoes"]))
+    ciclo = copy.deepcopy(m)
+    ciclo["relacoes"] += [{**ciclo["relacoes"][1], "de": [t, "data"], "para": ["Solta", "x"]} for t in ("Vendas", "Metas")]
+    ok("dois sentidos: com mais de um caminho para o filtro, fica pendente em vez de escolher um", "mais de um caminho" in recusa(lambda: X.traduzir_visual(ciclo, [], [meta], [em("Tipos", "tipo", "Novo")])))
+    ok("dois sentidos: o filtro que atravessa duas relações assim fica pendente", "em sequência" in recusa(lambda: X.traduzir_visual(m, [], [dias], [em("Vendedores", "nome", "Ana")])))
+    if not importlib.util.find_spec("duckdb"):
+        return
+    con = P.conexao({"c.s.vendas": ([("vend", "VARCHAR"), ("tipo", "INT"), ("data", "DATE"), ("valor", "INT")], VENDAS), "c.s.vendedores": ([("cod", "VARCHAR"), ("nome", "VARCHAR"), ("area", "VARCHAR")], VENDEDORES),
+                     "c.s.tipos": ([("id", "INT"), ("tipo", "VARCHAR")], TIPOS), "c.s.cal": ([("data", "DATE")], [(D(2026, 1, 1) + dt.timedelta(i),) for i in range(90)]), "c.s.metas": ([("data", "DATE"), ("meta", "INT")], METAS), "c.s.solta": ([("x", "VARCHAR")], [("p",), ("q",)])})
+    roda = lambda g, ms, fs=(), **k: tenta(con, X.traduzir_visual(m, g, ms, fs, **k)["sql"])          # noqa: E731
+
+    def vendas(vend=None, tipo=None):
+        cods = None if vend is None else {v[0] for v in VENDEDORES if vend(v)}
+        return [v for v in VENDAS if (cods is None or v[0] in cods) and (tipo is None or dict(TIPOS)[v[1]] == tipo)]
+    s = lambda ls: sum(v[3] for v in ls) if ls else None                     # noqa: E731
+    ok("dois sentidos: o cadastro filtra o fato, com código repetido, sem venda e venda sem cadastro", dict(roda([col("Vendedores", "nome")], [valor])) == {v[1]: s(f) for v in VENDEDORES if (f := vendas(lambda x, n=v[1]: x[1] == n))}
+       and roda([col("Vendedores", "area")], [valor]) == [("Norte", 40), ("Sul", 30)])
+    ok("dois sentidos: o total sem filtro inclui a venda sem cadastro", roda([], [valor]) == [(310,)])
+    ok("dois sentidos: ALL(fato) não limpa o filtro do cadastro, e ALL(cadastro) limpa", roda([], [med("Vendas", "Tudo"), med("Vendas", "SemVend")], [em("Vendedores", "nome", "Bia")]) == [(40, 310)])
+    ok("dois sentidos: o fato filtra o cadastro, e o cadastro sem venda sai da conta", roda([], [quantos]) == [(3,)] and roda([], [quantos], [em("Tipos", "tipo", "Troca")]) == [(1,)])
+    novo = {v[2] for v in vendas(None, "Novo")}
+    ok("dois sentidos: o filtro passa pelo fato e chega ao calendário", roda([], [dias, ultimo], [em("Tipos", "tipo", "Novo")]) == [(len(novo), max(novo))] and roda([], [dias]) == [(90,)])
+    ok("dois sentidos: dois filtros valem na mesma venda, e não cada um numa", roda([], [dias], [em("Tipos", "tipo", "Troca"), em("Vendas", "vend", "B2")]) == [(None,)])
+    ok("dois sentidos: pelo calendário, o filtro chega ao outro fato", roda([], [meta], [em("Tipos", "tipo", "Novo")]) == [(sum(v for d, v in METAS if d in novo),)] == [(3000,)] and roda([], [meta]) == [(7000,)])
+    ok("dois sentidos: o filtro de tabela sem relação não muda o número, como no Power BI", roda([], [valor], [em("Solta", "x", "p")]) == [(310,)])
+    esc = [{"campo": col("Vendedores", "area"), "parametro": "area"}]
+    ok("dois sentidos: o filtro da tela, em Todos e em cada valor", dict(roda([], [valor], escolhas=esc, modo="html")) == {X.TODOS: 310, "Sul": 30, "Norte": 40})
+    ok("lista sem medida: o filtro de outra tabela tira linhas, também nos dois sentidos", roda([col("Vendas", "vend")], [], [em("Tipos", "tipo", "Troca")]) == [("A1",), ("Z9",)] and roda([col("Vendedores", "nome")], [], [em("Tipos", "tipo", "Troca")]) == [("Ana",), ("Ana Lima",)])
+    lista = roda([col("Vendas", "vend")], [], escolhas=[{"campo": col("Tipos", "tipo"), "parametro": "tipo"}], modo="html")
+    ok("lista sem medida: o filtro da tela no HTML tira linhas", {b for a, b in lista if a == "Troca"} == {"A1", "Z9"} and {b for a, b in lista if a == X.TODOS} == {"A1", "B2", "Z9", None})
+    lista = roda([col("Vendas", "vend")], [], escolhas=[{"campo": col("Vendas", "tipo"), "parametro": "tipo"}], modo="html")
+    ok("lista sem medida: o filtro da tela sobre outra coluna da mesma tabela também tira linhas", {b for a, b in lista if a == "2"} == {"A1", "Z9"})
+    con.close()
 
 
 def testar() -> int:

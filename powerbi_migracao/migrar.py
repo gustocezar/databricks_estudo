@@ -45,6 +45,7 @@ from __future__ import annotations
 import collections
 import csv
 import datetime as dt
+import hashlib
 import json
 import os
 import pathlib
@@ -52,6 +53,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import zipfile
 
 import yaml
@@ -71,6 +73,7 @@ import padroes_pii  # noqa: E402
 SAIDA = RAIZ / "specs" / ".local" / "powerbi"
 EXEMPLO = AQUI / "exemplo"
 MAX_LINHAS = 50_000
+PRONTAS = "consultas_prontas.jsonl"
 VAZIOS = ("vazio", "em branco")            # o que a pessoa escreve quando o Power BI não mostra número
 DOCUMENTO = 10_000_000                     # inteiro a partir daqui, numa coluna de dado pessoal, é o documento e não uma contagem
 SO_LEITURA = re.compile(r"^\s*(SELECT|WITH)\b", re.I)
@@ -279,6 +282,35 @@ def html(pasta, plano, dados):
     grava(pasta / "html" / "relatorio.html", Q.html(plano, dados))
 
 
+class Prontas(dict):
+    """As consultas já feitas de uma busca interrompida, em disco: se o programa fecha, a próxima segue daí. Uma linha por
+    consulta, gravada na hora. Vale por 12 horas, só para o mesmo perfil e warehouse, e some quando a busca termina. Fica fora do Git, na
+    pasta da migração; resultado com dado pessoal não entra."""
+    VALE = 12 * 3600
+
+    def __init__(self, arquivo: pathlib.Path, conta: str, relogio=time.time):
+        super().__init__()
+        self.arquivo, self.conta, self.relogio, self.quando = arquivo, conta, relogio, {}
+        for ln in arquivo.read_text(encoding="utf-8").split("\n") if arquivo.exists() else []:
+            try:
+                x = json.loads(ln)
+                if x["conta"] == conta and 0 <= relogio() - x["quando"] < self.VALE:
+                    self[x["sql"]], self.quando[x["sql"]] = (x["linhas"], x["ms"]), x["quando"]
+            except (ValueError, KeyError, TypeError):
+                continue                   # a linha cortada quando o programa parou no meio da gravação
+        self.lidas = len(self)
+
+    def gravar(self, sql):
+        if sql in self.quando:
+            return
+        self.quando[sql] = self.relogio()
+        with self.arquivo.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"conta": self.conta, "quando": self.quando[sql], "sql": sql, "linhas": self[sql][0], "ms": self[sql][1]}, ensure_ascii=False) + "\n")
+
+    def terminou(self):
+        self.arquivo.unlink(missing_ok=True)
+
+
 def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardado: dict | None = None) -> dict:
     """Só leitura. Se a conexão cai no meio, para sem gravar nada: os números de antes continuam. guardado: o que já foi
     consultado nesta tentativa ({sql: (linhas, ms)}), para a próxima seguir de onde parou. Coluna com cara de dado pessoal não entra no HTML: o arquivo não tem controle de acesso."""
@@ -287,7 +319,6 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         if not SO_LEITURA.match(d["sql_html"]) or ";" in re.sub(r"'(?:[^']|'')*'", "", d["sql_html"]) or ESCRITA.search(re.sub(r"'(?:[^']|'')*'|`[^`]*`", "", d["sql_html"])):
             raise SystemExit(f"{n}: só rodo consulta de leitura (SELECT), uma por vez")
     ds, bloq, tempos = {}, {}, {}
-    import time
     tarefa, guardado = conexao.atual(), {} if guardado is None else guardado
     listas = [p for p, e in plano["escolhas"].items() if not e["periodo"] and not any(map(pessoal, (p, *e.get("campos", []))))]
 
@@ -300,6 +331,10 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         if estado == "SUCCEEDED":
             guardado[sql] = linhas, t
         return estado, erro, linhas, t
+
+    def fica(sql):                         # só depois de saber que não mostra dado pessoal
+        if isinstance(guardado, Prontas):
+            guardado.gravar(sql)
     for i, (n, d) in enumerate(plano["datasets"].items()):
         tarefa.passo(i, len(plano["datasets"]) + len(listas), "Consultando os números")
         tarefa.checar()
@@ -318,6 +353,7 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         if pess:                           # contagem de CPF inválido é número pequeno e passa; texto ou o próprio documento, não
             bloq[n] = f"mostra dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
+        fica(d["sql_html"])
         k, nums = [f"filtro_{i + 1}" for i in range(len(d["filtros"]))], d["chaves"]
         ds[n] = {"filtros": d["filtros"], "colunas": d["colunas"], "linhas": [[ln[c] for c in k] + [valor(ln[c], j < nums) for j, c in enumerate(d["colunas"])] for ln in linhas]}
     esc = {}
@@ -327,6 +363,9 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         estado, erro, linhas, _ = rodar(plano["escolhas"][p]["sql"])
         if estado == "SUCCEEDED":
             esc[p] = [ln["valor"] for ln in linhas]
+            fica(plano["escolhas"][p]["sql"])
+    if isinstance(guardado, Prontas) and guardado.quando and not agora:      # os números valem desde a consulta mais antiga
+        agora = dt.datetime.fromtimestamp(min(guardado.quando.values()))
     dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq, **({"ficticio": True} if ficticio else {})}
     esquecer_parecer(pasta)
     grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")
@@ -599,9 +638,54 @@ def _pedido_do_painel(pasta) -> str:
 
 
 def executor(perfil=None, warehouse=None):
+    """A mesma conexão da tela: tenta de novo se cair, e cancela no Databricks o que passou do prazo. Uma consulta que falha não para as outras."""
     import sql_util
     sql_util.PERFIL, sql_util.WAREHOUSE = perfil or sql_util.PERFIL, warehouse or sql_util.WAREHOUSE
-    return sql_util.executar
+
+    def rodar(sql):
+        try:
+            return conexao.executar(sql)
+        except conexao.Demorou as e:
+            return "FAILED", str(e), []
+        except conexao.Falha:
+            raise                          # sem conexão, login ou cota, as outras também falhariam
+        except RuntimeError as e:
+            return "FAILED", str(e), []
+    return rodar
+
+
+def buscar(pasta: pathlib.Path, perfil=None, warehouse=None, rodar=None) -> dict:
+    """`consultar` pela linha de comando, com o que já ficou pronto guardado em disco."""
+    import sql_util
+    rodar = rodar or executor(perfil, warehouse)
+    prontas = Prontas(pasta / PRONTAS, f"{sql_util.PERFIL}|{sql_util.WAREHOUSE}")
+    if prontas.lidas:
+        print(f"{prontas.lidas} consulta(s) já estavam prontas de uma busca interrompida: sigo daí. Para começar do zero, apague {PRONTAS} em {onde(pasta)}")
+    try:
+        d = consultar(pasta, rodar, guardado=prontas)
+    except (conexao.Falha, KeyboardInterrupt) as e:
+        raise SystemExit(f"{e or 'Interrompido.'} {len(prontas.quando)} consulta(s) pronta(s) guardada(s) por 12 horas: rode de novo, e a busca segue daí") from None
+    prontas.terminou()
+    return d
+
+
+def impressao(caminho) -> dict | None:
+    """Que arquivo foi lido: nome, tamanho, data e sha256. Dois arquivos com o mesmo nome e conteúdo diferente deixam de se confundir. Link não tem."""
+    p = pathlib.Path(str(caminho or "")).expanduser()
+    try:
+        if not caminho or not p.exists():
+            return None
+        h, tam, novo = hashlib.sha256(), 0, 0.0
+        for f in [p] if p.is_file() else sorted(x for x in p.rglob("*") if x.is_file() and ".pbi" not in x.parts and x.name != ".DS_Store"):
+            if p.is_dir():
+                h.update(f"\0{f.relative_to(p).as_posix()}\0{f.stat().st_size}\0".encode())
+            with f.open("rb") as a:
+                while b := a.read(1 << 20):
+                    h.update(b)
+            tam, novo = tam + f.stat().st_size, max(novo, f.stat().st_mtime)
+    except OSError:
+        return None
+    return {"nome": p.name, "bytes": tam, "modificado": dt.datetime.fromtimestamp(novo).strftime("%d/%m/%Y %H:%M") if novo else "", "sha256": h.hexdigest()}
 
 
 def catalogo_cli(perfil=None):
@@ -687,7 +771,7 @@ def reescopo(pasta: pathlib.Path, pagina=None) -> dict:
 def limpar_leitura(pasta: pathlib.Path):
     """Números e conferência de uma leitura ou escolha anterior não valem para esta."""
     esquecer_parecer(pasta)
-    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json", "recortes.json", "MAPA.md", "mapa.html"):
+    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json", "recortes.json", "MAPA.md", "mapa.html", PRONTAS):
         (pasta / f).unlink(missing_ok=True)
     for d in ("react", "sql", "ficticio"):
         shutil.rmtree(pasta / d, ignore_errors=True)
@@ -720,7 +804,8 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     dec = ler_decisoes(pasta)
     inv = leitor.ler(origem, modelo)
     inv["nome"] = titulo or inv["nome"]
-    grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo}, ensure_ascii=False) + "\n")     # para o `refazer`
+    inv["arquivos"] = {k: x for k, c in (("relatório", origem), ("modelo", modelo)) if (x := impressao(c))}
+    grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo, "arquivos": inv["arquivos"]}, ensure_ascii=False) + "\n")     # para o `refazer`
     limpar_leitura(pasta)
     grava(pasta / "inventario.json", json.dumps(inv, ensure_ascii=False, indent=1, default=str) + "\n")
     r = gerar(inv, pasta, dec)
@@ -894,7 +979,7 @@ def main(args=None) -> int:
                 if not o.get("origem"):
                     sys.exit("o arquivo foi enviado pela tela, que não guarda cópia: rode `tudo <arquivo> --nome " + alvo + "` uma vez e depois `refazer`")
                 tudo(o["origem"], alvo, o.get("modelo"), o.get("titulo"))
-                d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
+                d = buscar(pasta, op.get("perfil"), op.get("warehouse"))
                 import recortes as R
                 x = R.consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
                 print(f"releitura e consulta: {len(d['datasets'])} consultas, {len(d['bloqueados'])} fora · {x['consultas']} de recortes")
@@ -943,7 +1028,7 @@ def main(args=None) -> int:
             if not (pasta / "plano.json").exists():
                 sys.exit(f"não achei {alvo}: rode `tudo` antes")
             if cmd == "consultar":
-                d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
+                d = buscar(pasta, op.get("perfil"), op.get("warehouse"))
                 print(f"{len(d['datasets'])} consultas no HTML, {len(d['bloqueados'])} fora" + "".join(f"\n- {k}: {v}" for k, v in d["bloqueados"].items()))
                 return 1 if d["bloqueados"] else 0
             if cmd == "recortes":
@@ -969,7 +1054,7 @@ def main(args=None) -> int:
             print(f"databricks lakeview create --display-name {alvo} --warehouse-id {op.get('warehouse') or '<warehouse>'}" + (f" --dataset-catalog {l['catalogo']}" if l["catalogo"] else "") + (f" --dataset-schema {l['schema']}" if l["schema"] else "")
                   + f" --json \"@{_pedido_do_painel(pasta)}\" --profile {op.get('perfil') or '<perfil>'}")
             return 0
-    except (leitor.Erro, dax.NaoTraduz) as e:
+    except (leitor.Erro, dax.NaoTraduz, conexao.Falha) as e:
         sys.exit(str(e))
     print(__doc__)
     return 2

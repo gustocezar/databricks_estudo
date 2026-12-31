@@ -140,6 +140,10 @@ def tabela_vazia() -> dict:
             "incremental": False, "agregacao": False}
 
 
+def _um_para_um(e: bool) -> dict:
+    return {"um_para_um": True} if e else {}
+
+
 def ler_tmdl(arquivos: dict[str, str]) -> dict:
     m = modelo_vazio()
     m["ajustes"]["lidos"] = True
@@ -181,7 +185,7 @@ def ler_tmdl(arquivos: dict[str, str]) -> dict:
                     m["relacoes"].append({"de": _col_ref(de), "para": _col_ref(para), "ativa": _prop(no, "isActive") != "false",
                                           "dois_lados": _prop(no, "crossFilteringBehavior") == "bothDirections",
                                           "muitos_para_muitos": _prop(no, "toCardinality") == "many",
-                                          "integridade": _prop(no, "relyOnReferentialIntegrity") in (True, "true")})
+                                          "integridade": _prop(no, "relyOnReferentialIntegrity") in (True, "true"), **_um_para_um(_prop(no, "fromCardinality") == "one")})
             elif tipo == "model":
                 m["cultura"] = _prop(no, "culture")
                 m["ajustes"].update({v: _prop(no, k) for k, v in AJUSTES.items() if _prop(no, k) is not None})
@@ -230,7 +234,7 @@ def ler_tmsl(doc: dict) -> dict:
     for r in d.get("relationships", []):
         m["relacoes"].append({"de": [r["fromTable"], r["fromColumn"]], "para": [r["toTable"], r["toColumn"]], "ativa": r.get("isActive", True),
                               "dois_lados": r.get("crossFilteringBehavior") == "bothDirections", "muitos_para_muitos": r.get("toCardinality") == "many",
-                              "integridade": bool(r.get("relyOnReferentialIntegrity"))})
+                              "integridade": bool(r.get("relyOnReferentialIntegrity")), **_um_para_um(r.get("fromCardinality") == "one")})
     m["expressoes"] = {e["name"]: _junta(e.get("expression", "")) for e in d.get("expressions", [])}
     for p in d.get("roles", []):
         m["papeis"] += [{"papel": p["name"], "tabela": tp["name"], "dax": _junta(tp.get("filterExpression", ""))} for tp in p.get("tablePermissions", [])]
@@ -275,7 +279,7 @@ def ler_pbixray(px) -> dict:
         m["relacoes"].append({"de": [r["FromTableName"], r["FromColumnName"]], "para": [r["ToTableName"], r["ToColumnName"]],
                               "ativa": bool(r.get("IsActive", True)), "dois_lados": "both" in str(r.get("CrossFilteringBehavior") or "").lower(),
                               "muitos_para_muitos": card.upper().startswith("M:M"),
-                              "integridade": bool(r["RelyOnReferentialIntegrity"]) if r.get("RelyOnReferentialIntegrity") is not None else None})
+                              "integridade": bool(r["RelyOnReferentialIntegrity"]) if r.get("RelyOnReferentialIntegrity") is not None else None, **_um_para_um(card.startswith("1:1"))})
     for n in regs(px.m_parameters):
         m["expressoes"][n["ParameterName"]] = n.get("Expression") or ""
     for r in regs(px.rls):

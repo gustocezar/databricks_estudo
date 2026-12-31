@@ -342,6 +342,8 @@ def testar(exigir_contas=False) -> int:
     visoes.testes(ok)
     import testes_relacoes
     testes_relacoes.testes(ok)
+    import testes_busca
+    testes_busca.testes(ok)
     import testes_periodo
     for x in testes_periodo.testar():
         ok(x, False)
@@ -397,8 +399,8 @@ def testar(exigir_contas=False) -> int:
         m2["tabelas"]["Vendas"]["medidas"]["T"] = {"dax": f, "formato": None, "descricao": "", "oculta": False}
         ok(f"fórmula {f!r} é recusada", txt in erro(X.traduzir_visual, m2, [], [med("T")]))
     m2 = copy.deepcopy(m)
-    m2["relacoes"][0]["dois_lados"] = True
-    ok("filtro nos dois sentidos é recusado", "dois sentidos" in erro(X.traduzir_visual, m2, [col("Vendas", "Porte")], [{"t": "agg", "func": "COUNT", "tabela": "Lojas", "nome": "id"}]))
+    m2["relacoes"][0].update(dois_lados=True, um_para_um=True)
+    ok("filtro nos dois sentidos de um para um é recusado", "dois sentidos" in erro(X.traduzir_visual, m2, [col("Vendas", "Porte")], [{"t": "agg", "func": "COUNT", "tabela": "Lojas", "nome": "id"}]))
     ok("texto com aspas não quebra o SQL", X.lit("d'água") == "'d''água'" and "\\'" in X.lit("a\\'b"))
     if duck:
         n, dif = P.provar()

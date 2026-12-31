@@ -153,10 +153,11 @@ def cli(args: list, corpo=None, repetir=True, prazo=TEMPO_CHAMADA, folga=0) -> d
     repetir=False: para o que não pode acontecer duas vezes, como mandar a pergunta à Genie."""
     import sql_util
     t = atual()
-    cmd = ["databricks", *args, "--profile", str(sql_util.PERFIL), "-o", "json"] + (["--json", json.dumps(corpo)] if corpo is not None else [])
+    cmd = ["databricks", *args, "--profile", str(sql_util.PERFIL), "-o", "json"]
     for vez in range(len(ESPERAS) + 1):
         t.checar()
-        codigo, saida, erro = _rodar(cmd, prazo, folga)
+        with sql_util.corpo_json(corpo) if corpo is not None else contextlib.nullcontext([]) as extra:
+            codigo, saida, erro = _rodar(cmd + extra, prazo, folga)
         if codigo is None:              # o CLI já insistiu esse tempo todo: repetir só faria a pessoa esperar mais
             raise Falha()
         if codigo == 0:
@@ -192,7 +193,7 @@ def executar(sql: str):
             t.dormir(pausa)
             pausa = min(2, pausa * 2)
             r = cli(["api", "get", f"/api/2.0/sql/statements/{ident}"], prazo=TEMPO_RESULTADO)
-    except Falha:
+    except (Falha, KeyboardInterrupt):
         _parar_no_databricks(ident)
         raise
     st = r.get("status", {})
@@ -232,7 +233,13 @@ def casos(caso):
         fila = list(rs)
 
         def rodar(cmd, prazo=None, folga=0, **k):
-            feitas.append((cmd, prazo))
+            abertos = []
+            for x in cmd:                   # o corpo vai por arquivo: aqui, guarda o que estava nele
+                if x.startswith("@"):
+                    with open(x[1:], encoding="utf-8") as f:
+                        x = f.read()
+                abertos.append(x)
+            feitas.append((abertos, prazo))
             if "/cancel" in " ".join(cmd):
                 return 0, "{}", ""
             if no_envio and not no_envio[0].fim.is_set():

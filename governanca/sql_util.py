@@ -2,10 +2,12 @@
 
 Em outro workspace, aponte o seu antes de rodar: POS_VENDA_PERFIL (perfil do CLI) e POS_VENDA_WAREHOUSE (id do SQL warehouse).
 Com outro perfil e sem o warehouse, nada roda: o id do projeto não existe lá."""
+import contextlib
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -23,6 +25,19 @@ class CotaEsgotada(Exception):
     pass
 
 
+@contextlib.contextmanager
+def corpo_json(corpo):
+    """["--json", "@arquivo"] para o CLI. O Windows recusa linha de comando com mais de 32.767 letras (WinError 206), e um SQL gerado passa disso."""
+    fd, nome = tempfile.mkstemp(suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(corpo, f)
+        yield ["--json", "@" + nome]
+    finally:
+        with contextlib.suppress(OSError):
+            os.unlink(nome)
+
+
 def executar(sql, catalogo=None, schema=None, espera=600):
     """Retorna (estado, mensagem_de_erro, linhas: list[dict])."""
     if not WAREHOUSE:
@@ -31,8 +46,9 @@ def executar(sql, catalogo=None, schema=None, espera=600):
     if catalogo:
         corpo.update({"catalog": catalogo, "schema": schema})
     for tentativa in range(4):
-        out = subprocess.run(["databricks", "api", "post", "/api/2.0/sql/statements", "--profile", PERFIL, "--json", json.dumps(corpo)],
-                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+        with corpo_json(corpo) as extra:
+            out = subprocess.run(["databricks", "api", "post", "/api/2.0/sql/statements", "--profile", PERFIL, *extra],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
         if out.stdout.strip():
             break
         msg = (out.stderr or "").strip()
@@ -53,6 +69,8 @@ def executar(sql, catalogo=None, schema=None, espera=600):
     erro = r.get("status", {}).get("error", {}).get("message", "")
     manifesto = r.get("manifest", {}) or {}
     cols = [c["name"] for c in manifesto.get("schema", {}).get("columns", [])]
+    if estado in ("PENDING", "RUNNING"):
+        erro = f"ainda rodava depois de {espera} s (consulta {r['statement_id']}): veja no histórico do warehouse antes de repetir"
     if estado != "SUCCEEDED":
         return estado, erro, []
     dados, erro_pg = paginas(r.get("result", {}) or {})
@@ -112,13 +130,30 @@ def testar():
         casos.append(("resultado cortado pelo limite reprova", executar("x")[0] == "FAILED"))
     with patch.object(subprocess, "run", side_effect=resp(primeira([["A"], ["B"]], 2))) as m:
         casos.append(("1 página: uma chamada só", executar("x")[2] == [{"v": "A"}, {"v": "B"}] and m.call_count == 1))
+    vistos = []
+
+    def espia(cmd, **k):
+        arq = next((x[1:] for x in cmd if x.startswith("@")), None)
+        if arq is None:
+            vistos.append((sum(map(len, cmd)), "", ""))
+            return resp(primeira([["A"]], 1))[0]
+        with open(arq, encoding="utf-8") as f:
+            vistos.append((sum(map(len, cmd)), json.load(f)["statement"], arq))
+        return resp(primeira([["A"]], 1))[0]
+    longo = "SELECT 'ação' -- " + "x" * 40000
+    with patch.object(subprocess, "run", side_effect=espia):
+        ok = executar(longo)[0] == "SUCCEEDED"
+    casos.append(("SQL longo vai por arquivo, inteiro, e o arquivo some no fim", ok and vistos[0][0] < 1000 and vistos[0][1] == longo and not os.path.exists(vistos[0][2])))
+    with patch.object(subprocess, "run", side_effect=resp({"statement_id": "s1", "status": {"state": "RUNNING"}})):
+        e, erro, _ = executar("x", espera=0)
+        casos.append(("consulta que não terminou no prazo diz isso, com o número dela", e == "RUNNING" and "s1" in erro))
     casos.append(("sem variável, vale o workspace do projeto", ambiente({}) == ("dbx-workshop", "5f010b8396e591fb")))
     casos.append(("com variável, vale o da pessoa", ambiente({"POS_VENDA_PERFIL": "p", "POS_VENDA_WAREHOUSE": "w"}) == ("p", "w")))
     with patch.dict(globals(), dict(zip(("PERFIL", "WAREHOUSE"), ambiente({"POS_VENDA_PERFIL": "p"})))), patch.object(subprocess, "run") as m:
         e, erro, _ = executar("x")
         casos.append(("outro perfil sem warehouse: recusa sem chamar nada", e == "FAILED" and "POS_VENDA_WAREHOUSE" in erro and m.call_count == 0))
     for n, ok in casos:
-        print(f"{'ok  ' if ok else 'ERRO'}  {n}")
+        print(f"{'ok   ' if ok else 'FALHA'} {n}")
     falhas = sum(not ok for _, ok in casos)
     print("todos os testes passaram" if not falhas else f"{falhas} teste(s) falharam")
     return 1 if falhas else 0

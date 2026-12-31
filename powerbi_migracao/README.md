@@ -154,6 +154,16 @@ por relatório, como no `tudo`.
 interno, com a coluna removida depois) vira um `EXISTS`; a que traz coluna fica pendente. O seletor que troca o campo do gráfico (parâmetro de campo) não é migrado:
 o visual fica com o campo que estava escolhido, e o `FIDELIDADE.md` lista as opções. Quer ver outra opção? Peça um visual novo em `escopo.yml`.
 
+**Filtro nos dois sentidos:** é traduzido, também quando a relação é muitos para muitos: o filtro do fato chega ao cadastro e, por ele, a outro fato. Fica
+pendente quando há mais de um caminho para o filtro, quando ele atravessa duas relações assim em sequência e na relação de um para um. O filtro de
+uma tabela sem relação com o fato não muda o número, como no Power BI.
+
+**Busca interrompida:** no `consultar` e no `refazer`, cada consulta pronta é guardada na hora em `consultas_prontas.jsonl`, na pasta da migração. Se a conexão
+cair ou o programa fechar, rode de novo: a busca segue daí, por até 12 horas, e a data dos números é a da consulta mais antiga. Consulta que passa de dez minutos é
+cancelada no Databricks, fica de fora com o motivo, e as outras seguem.
+
+**Que arquivo foi lido:** o `ASSESSMENT.md` e o `origem.json` guardam o nome, a data e o sha256 do relatório e do modelo. Compare antes de juntar resultados de duas leituras.
+
 **Grupos e bookmarks:** a posição do visual soma a dos grupos em que ele está, e o que abre escondido não cobre o resto. O que só aparece quando a pessoa
 aperta um botão (bookmark) ganha uma página própria, como "Vendas · Por produto", e só as necessárias para nenhum visual com dado se perder. Não quer
 uma delas? Marque `nao` em `escopo.yml`. Filtro guardado no bookmark não é aplicado, e sai um aviso. O rótulo de referência do cartão
@@ -390,7 +400,7 @@ sem consulta nova; `--ficticio` faz o mesmo com o dado inventado. Depois, `apres
 ## O que ele não faz
 
 - **Não inventa.** Função que não conhece com certeza vira pendência, e não um número aproximado. `RANKX`,
-  `USERELATIONSHIP`, transição de contexto em iteradores, filtro Top N e filtro nos dois sentidos caem aqui.
+  `USERELATIONSHIP`, `TREATAS`, transição de contexto em iteradores e filtro Top N caem aqui.
 - Não migra segurança por linha, os botões de indicador (bookmarks), detalhamento, destaque cruzado, dicas personalizadas nem visuais
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
 - Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o

@@ -53,7 +53,7 @@ def assinatura(inv: dict) -> dict:
     m = inv["modelo"]
     mod = {"t": {n: {"c": sorted((c, x.get("tipo"), x.get("dax")) for c, x in t["colunas"].items()), "m": sorted((k, x["dax"]) for k, x in t["medidas"].items()),
                      "o": (t.get("origem") or {}).get("objeto")} for n, t in sorted(m["tabelas"].items())},
-           "r": sorted(json.dumps({k: v for k, v in r.items() if k != "integridade"}, sort_keys=True) for r in m["relacoes"])      # fora: mudaria toda baseline já gravada
+           "r": sorted(json.dumps({k: v for k, v in r.items() if k not in ("integridade", "um_para_um")}, sort_keys=True) for r in m["relacoes"])      # fora: mudaria toda baseline já gravada
           , "p": sorted(json.dumps(p, sort_keys=True) for p in m.get("papeis") or [])}
     rel = sorted((p["titulo"], sorted((v["tipo"], json.dumps(v.get("papeis"), sort_keys=True)) for v in p["visuais"])) for p in inv["relatorio"]["paginas"] if not p.get("visao"))
     h = lambda x: hashlib.sha256(json.dumps(x, sort_keys=True, default=str).encode()).hexdigest()[:16]      # noqa: E731
@@ -157,7 +157,7 @@ def gravar(pasta: pathlib.Path, inv: dict, plano: dict | None, nova_baseline=Fal
     sf = se_ficar(inv)
     lido = {"modelo": bool(inv["modelo"]["tabelas"]), "ajustes": sf is not None, "catalogo": bool(uc), "catalogo_completo": bool(uc) and C.completo(uc)}      # o que não foi lido não some da lista (L41)
     M.grava(pasta / "assessment.json", json.dumps({**b, "deriva": deriva, "riscos": riscos(b), "melhorias": ms, "se_ficar": sf, "lido": lido}, ensure_ascii=False, indent=1) + "\n")
-    M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms, C.resumo(uc) if uc else None, sf))
+    M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms, C.resumo(uc) if uc else None, sf, inv.get("arquivos")))
     return b, deriva
 
 
@@ -171,11 +171,14 @@ def big_numbers(b: dict) -> list[tuple[str, object, str]]:
             ("páginas", b["relatório"]["páginas"], f"{b['relatório']['visuais']} visuais")]
 
 
-def documento(nome, b, base, deriva, ms=(), uc=None, sf=None) -> str:
+def documento(nome, b, base, deriva, ms=(), uc=None, sf=None, arquivos=None) -> str:
     import migrar as M
     o = [f"# Assessment · {nome}", "", f"O que existe no Power BI lido. A baseline é de {base['criada_em']}: a homologação compara com ela.", "", "## Big numbers", "",
          "| | Total | Detalhe |", "|---|---:|---|"]
     o += [f"| {k} | {v} | {d} |" for k, v, d in big_numbers(b)]
+    if arquivos:
+        o += ["", "## Arquivos lidos", "", "O sha256 diz qual arquivo foi lido, mesmo que outro tenha o mesmo nome.", "", "| | Arquivo | Modificado em | Bytes | sha256 |", "|---|---|---|---:|---|"]
+        o += [f"| {k} | {M.limpa(x['nome'])} | {x['modificado']} | {x['bytes']} | `{x['sha256'][:16]}` |" for k, x in arquivos.items()]
     con = b["fontes no Databricks"]["conectores"]
     o += ["", "## Origem no Databricks", ""]
     if uc:

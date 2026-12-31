@@ -207,6 +207,9 @@ class Tradutor:
         for r in modelo["relacoes"]:
             if r["ativa"]:
                 self.liga.setdefault(r["de"][0], []).append(r)
+        # O filtro nos dois sentidos também vai do fato para o cadastro. Esse lado é lido como muitos para muitos: vale a lista das chaves que sobram.
+        self.volta = {t: rs for t in modelo["tabelas"] if (rs := [{**r, "de": r["para"], "para": r["de"], "muitos_para_muitos": True} for r in modelo["relacoes"]
+                                                                 if r["ativa"] and r["dois_lados"] and r["para"][0] == t])}
         self.alvo_data = {tuple(r["para"]) for r in modelo["relacoes"] if self._tipo(*r["para"]) == "data"}
 
     # --- modelo
@@ -232,6 +235,28 @@ class Tradutor:
         return TIPO.get((x or {}).get("tipo") or "", "?")
 
     def caminho(self, de: str, ate: str):
+        """Por onde o filtro de `ate` chega a `de`: primeiro pelas relações de sempre, como no Power BI; sem elas, pelas que filtram nos
+        dois sentidos. None: o filtro não chega, e o Power BI também o ignora."""
+        cam = self.ida(de, ate)
+        if cam is not None or not self.volta:
+            return cam
+        achados = []
+
+        def anda(t, feito, visto):
+            for r in self.liga.get(t, []) + self.volta.get(t, []):
+                p = r["para"][0]
+                if p == ate:
+                    achados.append(feito + [r])
+                elif p not in visto:
+                    anda(p, feito + [r], visto | {p})
+        anda(de, [], {de})
+        if len(achados) > 1:
+            raise NaoTraduz(f"filtro nos dois sentidos com mais de um caminho entre {ate} e {de}")
+        if achados and any(r.get("um_para_um") for r in achados[0]):
+            raise NaoTraduz(f"filtro nos dois sentidos numa relação de um para um, entre {ate} e {de}")
+        return achados[0] if achados else None
+
+    def ida(self, de: str, ate: str):
         """Relações ativas do lado muitos para o lado um, de `de` até `ate`. None se não chega."""
         if de == ate:
             return []
@@ -250,7 +275,7 @@ class Tradutor:
 
     def expandida(self, t):
         """A tabela e as que ela alcança sem passar por muitos para muitos: no Power BI, ALL(fato) não limpa o filtro de quem está depois dessa relação."""
-        return {x for x in self.m["tabelas"] if (c := self.caminho(t, x)) is not None and not any(r["muitos_para_muitos"] for r in c)}
+        return {x for x in self.m["tabelas"] if (c := self.ida(t, x)) is not None and not any(r["muitos_para_muitos"] for r in c)}
 
     def ponte(self, r, sqls) -> tuple[str, list[str]]:
         """Relação muitos para muitos: as chaves do cadastro que passam em todos os filtros dele, cada uma uma vez só, para o
@@ -266,7 +291,7 @@ class Tradutor:
                     p = x["para"][0]
                     if p not in tabs:
                         if x["muitos_para_muitos"]:
-                            raise NaoTraduz(f"duas relações muitos para muitos em sequência, até {p}")
+                            raise NaoTraduz(f"filtro que atravessa duas relações em sequência (muitos para muitos ou nos dois sentidos), até {p}")
                         tabs[p] = f"d{len(tabs)}"
                         juncoes.append(f"LEFT JOIN {self.cte(p)} {tabs[p]} ON {self._texto(x, self.fisica(x['de'][0], x['de'][1], tabs, resolve))} = {self._texto(x, self.fisica(p, x['para'][1], tabs, resolve))}")
                 if t not in tabs:
@@ -301,8 +326,6 @@ class Tradutor:
         for f in ctx:
             if self.caminho(tabela, f.tabela) is not None:
                 vale.append(f)
-            elif any(r["dois_lados"] and tabela in (r["de"][0], r["para"][0]) for r in self.m["relacoes"]):
-                raise NaoTraduz(f"filtro nos dois sentidos entre {f.tabela} e {tabela}")
         chave = (func, tabela, valor, tuple(sorted(set(f.sql for f in vale))))
         if chave in self.memo:
             return V(f"s.{self.memo[chave]}", tipo)
@@ -517,7 +540,7 @@ class Tradutor:
             return self.medida(*achada, ctx)
         if linha:
             t, c = self._certo(t or linha, c)
-            if t != linha and self.caminho(linha, t) is None:
+            if t != linha and self.ida(linha, t) is None:
                 raise NaoTraduz(f"{t}[{c}] não é alcançada a partir de {linha}")
             return V(ficha(t, c), self._tipo(t, c))
         raise NaoTraduz(f"{(t + '[' + c + ']') if t else '[' + c + ']'} sem agregação" if t else f"a medida [{c}] não existe no modelo")
@@ -1063,10 +1086,12 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
         saida.append({"nome": apelido_sql(rot, usados), "rotulo": rot, "sql": v.sql, "tipo": v.tipo, "papel": "medida", "formato": fm, "campo": [m.get("tabela"), m["nome"]]})
     if not medidas and len(por_tab) > 1:
         raise NaoTraduz("tabela só com colunas de tabelas diferentes, sem medida")
+    so_lista = next(iter(por_tab)) if por_tab and not medidas else None      # sem medida, nada tirava da lista o que o filtro de outra tabela exclui
+    tem = tr.agrega("COUNT", so_lista, "1", tuple(ctx)).sql if so_lista and (modo == "html" and feitos or any(f.tabela != so_lista and tr.caminho(so_lista, f.tabela) is not None for f in ctx)) else ""
     med = [c for c in saida if c["papel"] == "medida"]
     escolhidas = [{"nome": f"filtro_{i + 1}", "sql": f"s.{n}"} for i, (*_, n, _) in enumerate(feitos)] if modo == "html" else []
     sel = ", ".join(f"{c['sql']} AS {c['nome']}" for c in escolhidas + saida)
-    onde = " OR ".join(f"{c['sql']} IS NOT NULL" for c in med) if med and grupos else ""
+    onde = " OR ".join(f"{c['sql']} IS NOT NULL" for c in med) if med and grupos else f"{tem} IS NOT NULL" if tem else ""
     ords = [c["nome"] for c in escolhidas]
     chave = {tuple(c["campo"]) + (c["papel"],): c for c in saida}
     for o in ordem or []:

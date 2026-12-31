@@ -957,3 +957,10 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   num minuto 37, achava o texto sem o valor estar lá, e uma trava retirada passou como coberta. No mesmo dia, outro caso dava 0,4 s a um comando, menos do que
   uma máquina Windows ocupada leva para abri-lo. Procure um valor que não caiba em data, hora ou estilo, e dê folga ao prazo. Falha que some ao rodar de novo ainda
   tem causa: reproduza com o relógio parado ou com o comando lento antes de culpar a máquina.
+- **L171** Motivo de recusa errado manda a pessoa consertar o que está certo. Em 31/12, o tradutor culpava o filtro nos dois sentidos por qualquer tabela que não chegava ao
+  fato, bastando que o fato tivesse outra relação assim; quem lesse mudaria uma relação correta do modelo. No mesmo dia, uma tabela sem indicador ignorava, sem aviso, o
+  filtro que vinha de outra tabela. **Faça assim:** a recusa se decide pelo caminho que o filtro percorre, e não por um sinal de que algo parecido existe; e todo visual, também
+  o que só lista, tem um teste com filtro de outra tabela. (`powerbi_migracao/dax.py`)
+- **L172** Trabalho longo grava cada pedaço pronto, e o que é longo não vai na linha de comando. Em 31/12, a busca dos números guardava as consultas prontas só na memória: o
+  programa fechava e tudo recomeçava. E o SQL ia inteiro na linha de comando, que no Windows para em 32.767 letras (WinError 206); no Mac, passava. **Faça assim:** corpo de chamada vai por
+  arquivo temporário; o que ficou pronto vai para o disco com a hora, a conta e um prazo; e o teste usa um SQL maior que o limite. (`governanca/sql_util.py`, `powerbi_migracao/migrar.py`)

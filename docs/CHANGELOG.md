@@ -18,6 +18,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: filtro nos dois sentidos, SQL longo no Windows e busca que continua de onde parou
+- **O que mudou:**
+  - a relação que filtra nos dois sentidos passou a ser traduzida, também em muitos para muitos; com mais de um caminho, duas em sequência ou um para um, fica pendente com o motivo certo;
+  - a recusa deixou de culpar uma relação que não tinha culpa: filtro de tabela sem relação não muda o número, como no Power BI;
+  - a tabela sem indicador passou a obedecer ao filtro que vem de outra tabela e ao filtro da tela no HTML; antes, mostrava linhas a mais, sem aviso;
+  - o SQL vai para o CLI por arquivo temporário, e não na linha de comando, em `sql_util.py` e `conexao.py`;
+  - `consultar` e `refazer` guardam cada consulta pronta em disco por 12 horas e seguem daí; consulta de mais de dez minutos é cancelada, fica de fora com o motivo, e as outras seguem;
+  - o `ASSESSMENT.md` e o `origem.json` trazem o sha256 dos arquivos lidos.
+- **Por quê:** um teste externo relatou esses problemas. Cada um foi conferido no código antes do conserto.
+- **Onde:** `powerbi_migracao/` (`dax.py`, `leitor.py`, `migrar.py`, `assessment.py`, `testes_relacoes.py` e `testes_busca.py`, novo), `governanca/sql_util.py`, `governanca/conexao.py` e `governanca/mutantes.py`.
+- **Alcance:** o `sql_util.py` serve a quase todos os scripts do projeto: a chamada é a mesma, só o corpo vai por arquivo. Relatório já migrado com tabela sem indicador precisa ser lido e consultado de novo.
+- **Conferência:** contas refeitas em Python com dado fictício; 18 mutantes novos pegos; o CLI de verdade mandou um SQL de 60 mil letras, inteiro e com acento, a um servidor falso local.
+- **Não verificado:** o Windows com SQL longo; o Databricks de verdade com as mudanças; os números contra o Power BI; `TREATAS`, `USERELATIONSHIP` e o calendário com a data de hoje continuam pendentes.
+- **Docs atualizadas:** lições (L171 e L172) · README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Roteiro do teste externo: o que fazer se o shell do Copilot estiver bloqueado
 - **O que mudou:** a parte 2 do roteiro ganhou um plano B. A pessoa roda os comandos no PowerShell, e o Copilot lê a saída, orienta e edita os arquivos.
 - **Por quê:** num Windows sem a atualização que o isolamento de comandos exige, o shell do Copilot falha, e o roteiro não dizia como seguir.
