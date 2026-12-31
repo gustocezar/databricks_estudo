@@ -24,11 +24,14 @@ function useDados(nome: string, estado: Estado) {
   return { linhas: (data ?? null) as unknown as Linha[] | null, carregando: loading, erro: error as string | null };
 }
 
-function Desenho({ v, linhas, total }: { v: Visual; linhas: Linha[] | null; total: Linha[] | null }) {
+type Subs = (Linha[] | null)[];
+const NENHUM: Subs = [];
+
+function Desenho({ v, linhas, total, subs = NENHUM }: { v: Visual; linhas: Linha[] | null; total: Linha[] | null; subs?: Subs }) {
   const alvo = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (alvo.current) Motor.visual(alvo.current, v, linhas, total, PLANO.cores);
-  }, [v, linhas, total]);
+    if (alvo.current) Motor.visual(alvo.current, v, linhas, total, PLANO.cores, subs);
+  }, [v, linhas, total, subs]);
   return <div ref={alvo} style={{ height: '100%' }} />;
 }
 
@@ -40,12 +43,21 @@ function ComDados({ v, estado }: { v: Visual; estado: Estado }) {
   const r = useDados(v.dataset!, estado);
   if (r.erro) return <Aviso v={v} texto={`Erro na consulta: ${r.erro}`} />;
   if (r.carregando || !r.linhas) return <Aviso v={v} texto="Consultando…" />;
-  return v.total ? <ComTotal v={v} linhas={r.linhas} estado={estado} /> : <Desenho v={v} linhas={r.linhas} total={null} />;
+  if (v.total) return <ComTotal v={v} linhas={r.linhas} estado={estado} />;
+  return v.subtotais?.length ? <ComSubtotais v={v} linhas={r.linhas} total={null} estado={estado} feitos={NENHUM} /> : <Desenho v={v} linhas={r.linhas} total={null} />;
 }
 
 function ComTotal({ v, linhas, estado }: { v: Visual; linhas: Linha[]; estado: Estado }) {
   const t = useDados(v.total!, estado);
-  return <Desenho v={v} linhas={linhas} total={t.linhas} />;
+  return v.subtotais?.length ? <ComSubtotais v={v} linhas={linhas} total={t.linhas} estado={estado} feitos={NENHUM} /> : <Desenho v={v} linhas={linhas} total={t.linhas} />;
+}
+
+/** Uma consulta por nível da matriz, uma dentro da outra. Se alguma falha, a matriz sai sem subtotal. */
+function ComSubtotais({ v, linhas, total, estado, feitos }: { v: Visual; linhas: Linha[]; total: Linha[] | null; estado: Estado; feitos: Subs }) {
+  const r = useDados(v.subtotais![feitos.length].dataset, estado);
+  const subs = useMemo(() => [...feitos, r.linhas], [feitos, r.linhas]);
+  if (!r.linhas && !r.erro) return <Aviso v={v} texto="Consultando…" />;
+  return subs.length === v.subtotais!.length ? <Desenho v={v} linhas={linhas} total={total} subs={subs} /> : <ComSubtotais v={v} linhas={linhas} total={total} estado={estado} feitos={subs} />;
 }
 
 function Filtro({ p, estado, mudar }: { p: string; estado: Estado; mudar: (k: string, v: string) => void }) {

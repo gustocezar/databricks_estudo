@@ -818,6 +818,25 @@ PORTOES = {
         ("ate-sem-o-dia", "< s.f{i}_ate + INTERVAL 1 DAY))", "< s.f{i}_ate))", "o último dia do período fica de fora"),
         ("branco-da-combinacao", """ FROM pf s WHERE {' AND '.join(x for _, x in livres[t])}\"""", ' FROM pf s"', "a linha em branco aparece em toda combinação"),
     ], "powerbi_migracao/testes_tela.py"),
+    "matriz_no_plano": ("powerbi_migracao/desenho.py", [
+        ("sem-subtotal", "                feitas.append((k, com, r, sql, h))", "                pass", "a matriz perde o subtotal e ninguém percebe"),
+        ("nivel-calado", """if len(lin) > MAX_SUBTOTAIS + 1 else """, "if False else ", "níveis juntos na mesma linha saem como iguais ao original"),
+        ("ano-com-ponto", """ or inteiro and c["_p"] != "valor"):""", "):", "o ano sai 2.026"),
+        ("consulta-esquecida", """, *(s["dataset"] for s in v.get("subtotais") or [])) if n]""", ") if n]", "a homologação e a escolha das páginas perdem os subtotais"),
+    ], "powerbi_migracao/testes_matriz.py"),
+    "matriz_na_leitura": ("powerbi_migracao/leitor.py", [
+        ("tudo-fechado", """    return {"abertos": max(1, n), "subtotais": so}""", """    return {"abertos": 1, "subtotais": so}""", "a matriz abre diferente do original"),
+        ("subtotal-desligado", """_valor_obj(objs, "subTotals", q) is not False""", "True", "mostra um subtotal que o original esconde"),
+    ], "powerbi_migracao/testes_matriz.py"),
+    "matriz_na_tela": ("powerbi_migracao/motor.js", [
+        ("sem-trava", "subs && subs.length === v.subtotais.length && subs.every(Boolean)", "true", "com um subtotal faltando, o grupo sai sem número"),
+        ("subtotal-visivel", "ab && v.sem_subtotal ? undefined : valor(o, q)", "valor(o, q)", "mostra um subtotal que o original esconde"),
+        ("esquece-aberto", "if (!FECHADO.has(chave)) FECHADO", "FECHADO", "trocar o filtro fecha o que a pessoa abriu"),
+        ("corte-calado", "'Só os níveis de cima: o detalhe ' + v.cortada", "''", "a matriz sem o detalhe não diz por quê"),
+    ], "powerbi_migracao/testes_matriz.py"),
+    "matriz_cortada": ("powerbi_migracao/migrar.py", [
+        ("some-inteira", 'v["cortada" if tem else "pendente"]', 'v["pendente"]', "a matriz some inteira por causa do detalhe"),
+    ], "powerbi_migracao/testes_matriz.py"),
     "combinacoes_do_html": ("powerbi_migracao/tela.py", [
         ("sem-limite", "        if total + _tamanho(g, ops) <= maximo:", "        if True:", "a consulta cresce sem teto"),
         ("periodo-do-original-some", '(X.TODOS, x.get("de") or "1900-01-01", x.get("ate") or "2999-12-31")', "(X.TODOS, None, None)", "o filtro combinado perde o período em que o original abre"),

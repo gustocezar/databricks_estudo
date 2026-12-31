@@ -420,6 +420,18 @@ def _valor_obj(objs: dict, grupo: str, prop: str):
     return None
 
 
+def _matriz(cfg: dict, objs: dict) -> dict:
+    """Até que nível de linha a matriz abre (os campos marcados como ativos, até o primeiro nível que o arquivo diz fechado) e se ela
+    mostra subtotal. O grupo aberto ou fechado um a um não é lido."""
+    ps = ((((cfg.get("query") or {}).get("queryState") or {}).get("Rows") or {}).get("projections")) or (cfg.get("projections") or {}).get("Rows") or []
+    n = next((k for k, p in enumerate(ps) if not p.get("active")), len(ps))
+    for e in cfg.get("expansionStates") or []:
+        if "Rows" in (e.get("roles") or []):
+            n = next((k + 1 for k, x in enumerate((e.get("levels") or [])[:n]) if x.get("isCollapsed")), n)
+    so = {p: _valor_obj(objs, "subTotals", q) is not False for p, q in (("linha", "rowSubtotals"), ("coluna", "columnSubtotals"))}
+    return {"abertos": max(1, n), "subtotais": so}
+
+
 def _texto(objs: dict) -> list[str]:
     out = []
     for o in (objs or {}).get("general", []):
@@ -439,6 +451,7 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
             "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
             "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs),
             "estilo": aparencia.ler(cfg.get("visualType", "?"), objs, caixa, sum(len(x) for x in (papeis or {}).values())),
+            **(_matriz(cfg, objs) if cfg.get("visualType") in ("pivotTable", "matrix") else {}),
             **({"recurso": aparencia.recurso(objs)} if cfg.get("visualType") == "image" else {})}
 
 

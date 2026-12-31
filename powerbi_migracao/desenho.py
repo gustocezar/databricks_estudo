@@ -31,7 +31,7 @@ TIPOS = {
     "barChart": ("barra_h", {"empilhada": True}, None), "clusteredBarChart": ("barra_h", {}, None), "hundredPercentStackedBarChart": ("barra_h", {"empilhada": True, "pct100": True}, None),
     "lineClusteredColumnComboChart": ("barra", {}, None), "lineStackedColumnComboChart": ("barra", {"empilhada": True}, None),
     "pieChart": ("pizza", {}, None), "donutChart": ("pizza", {"rosca": True}, None), "scatterChart": ("dispersao", {}, None),
-    "tableEx": ("tabela", {}, None), "table": ("tabela", {}, None), "pivotTable": ("matriz", {}, "sem subtotais por nível e sem expandir ou recolher; a linha de total geral fica"), "matrix": ("matriz", {}, None),
+    "tableEx": ("tabela", {}, None), "table": ("tabela", {}, None), "pivotTable": ("matriz", {}, None), "matrix": ("matriz", {}, None),
     "treemap": ("barra_h", {}, "o mapa de árvore vira barras, com os mesmos valores"), "funnel": ("barra_h", {}, "o funil vira barras, com os mesmos valores"),
     "map": ("barra_h", {}, "o mapa vira barras por local"), "filledMap": ("barra_h", {}, "o mapa vira barras por local"), "azureMap": ("barra_h", {}, "o mapa vira barras por local"), "shapeMap": ("barra_h", {}, "o mapa vira barras por local"),
     "ribbonChart": ("barra", {"empilhada": True}, "o gráfico de faixas vira colunas empilhadas"), "waterfallChart": ("cascata", {}, None),
@@ -125,6 +125,9 @@ def _ref(c: dict) -> str:
 def _agg(c: dict) -> dict:
     """Coluna solta num cartão: o Power BI mostra o primeiro valor."""
     return {**c, "t": "agg", "func": "MIN"} if c["t"] == "col" else c
+
+
+MAX_SUBTOTAIS = 2          # níveis de linha da matriz que ganham subtotal: cada um é uma consulta a mais, e a do nível seguinte é bem maior
 
 
 class Plano:
@@ -445,12 +448,49 @@ class Plano:
             r, sql, h = self._traduz(a, ps)
             base["dataset"] = self._dataset(i, base, r, sql, h)
             self._papeis(base, r["colunas"], grupos + medidas)
+            nomes = {id(c): col["nome"] for c, col in zip(grupos + medidas, r["colunas"])}
             if base["tipo"] in ("tabela", "matriz") and medidas and grupos:
                 a.update(grupos=[g for g in grupos if g["_p"] == "coluna"], ordem=[], limite=None)
                 if not d.get("limite"):
                     r, sql, h = self._traduz(a, ps)
                     base["total"] = self._dataset(i, {**base, "titulo": (base["titulo"] or "tabela") + " total"}, r, sql, h)
+                if base["tipo"] == "matriz" and (falta := self._subtotais(i, base, v, {**a, "ordem": ordem}, grupos, nomes, ps, bool(d.get("limite")))):
+                    nota, estado = "; ".join(filter(None, [nota, falta])), TROCADO if estado == IGUAL else estado
         self._anota(pg, v, base["tipo"], estado, nota, base["titulo"])
+
+    def _subtotais(self, i, base, v, a, grupos, nomes, ps, cortada) -> str | None:
+        """Cada nível da matriz tem a sua consulta: percentual, média e contagem de distintos não se somam a partir das linhas de baixo.
+        Põe em base["subtotais"] [{linhas: quantos níveis, coluna: aberta por coluna ou não, dataset}]. Devolve o que ficou de fora."""
+        lin, col = ([g for g in grupos if (g["_p"] == "coluna") == c] for c in (False, True))
+        so = v.get("subtotais") or {"linha": True, "coluna": True}
+        com_sub = range(1, min(len(lin), MAX_SUBTOTAIS + 1))
+        pede = [(k, bool(col)) for k in com_sub]
+        if col and so["coluna"]:
+            pede += [(k, False) for k in (0, *com_sub, len(lin))]
+        if not so["linha"]:
+            base["sem_subtotal"] = True
+        falta = "; ".join(filter(None, ["sem subtotal entre os níveis de coluna" if len(col) > 1 and so["coluna"] else "",
+                                        f"subtotal até o {MAX_SUBTOTAIS}º nível; os de baixo aparecem juntos, na mesma linha" if len(lin) > MAX_SUBTOTAIS + 1 else ""])) or None
+        if not pede:
+            return falta
+        sem = "sem subtotais por nível e sem expandir ou recolher; a linha de total geral fica"
+        if cortada:
+            return sem
+        feitas = []
+        try:
+            for k, com in pede:
+                gs = lin[:k] + (col if com else [])
+                r, sql, h = self._traduz({**a, "grupos": gs}, ps)
+                if [c["nome"] for c in r["colunas"]] != [nomes[id(c)] for c in gs + a["medidas"]]:      # nome repetido muda de coluna sem os outros níveis
+                    return sem
+                feitas.append((k, com, r, sql, h))
+        except X.NaoTraduz:
+            return sem
+        base["subtotais"] = [{"linhas": k, "coluna": com, "dataset": self._dataset(i, {**base, "titulo": f"{base['titulo'] or 'tabela'} nivel {k}{' geral' if col and not com else ''}"}, r, sql, h)} for k, com, r, sql, h in feitas]
+        for s in base["subtotais"]:
+            self.datasets[s["dataset"]]["subtotal"] = True
+        base["abertos"] = v.get("abertos") or (len(lin) if v.get("novo") else 1)
+        return falta
 
     def _cols_sql(self, grupos, medidas):
         usados = set()
@@ -475,7 +515,8 @@ class Plano:
                 base["sub_coluna"] = col["nome"]
             else:
                 f = formato(col["formato"], col["tipo"])
-                if c.get("nivel") and f["t"] == "numero":
+                inteiro = c["t"] == "col" and not col["formato"] and (self.m["tabelas"].get(c["tabela"], {}).get("colunas", {}).get(c["nome"]) or {}).get("tipo") == "int64"
+                if f["t"] == "numero" and (c.get("nivel") or inteiro and c["_p"] != "valor"):      # ano ou código sem máscara: 2026, não 2.026
                     f = {"t": "ano"}
                 orig = {"t": c["t"], "tabela": c.get("tabela"), "nome": c["nome"]}
                 out.append({"nome": col["nome"], "rotulo": col["rotulo"], "papel": c["_p"], "f": f, "origem": orig, "descricao": self._desc(c)})
@@ -721,6 +762,11 @@ def dependencias(modelo: dict, medida: str, visto=None, trocado=False) -> dict:
 
 # ---------- HTML ----------
 
+def consultas_de(v: dict) -> list[str]:
+    """As consultas de um visual: a principal, a do total e as dos subtotais."""
+    return [n for n in (v.get("dataset"), v.get("total"), *(s["dataset"] for s in v.get("subtotais") or [])) if n]
+
+
 def _json(x) -> str:
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"), default=str).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
@@ -787,7 +833,7 @@ function desenhar() {
       const h = document.createElement('h3'), a = document.createElement('p'); h.textContent = typeof v.titulo === 'string' ? v.titulo : ''; a.className = 'pm-pendente';
       a.textContent = 'Este arquivo não traz esta combinação de filtros. Limpe um deles, ou use o React ou o AI/BI.'; d.append(h, a); continue;
     }
-    Motor.visual(d, v, linhas(v.dataset), linhas(v.total), P.cores);
+    Motor.visual(d, v, linhas(v.dataset), linhas(v.total), P.cores, (v.subtotais || []).map((s) => linhas(s.dataset)));
   }
 }
 paginas.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.titulo; b.setAttribute('role', 'tab'); b.onclick = () => { aba = i; desenhar(); }; $('abas').appendChild(b); });
@@ -964,6 +1010,8 @@ def aibi(plano: dict) -> tuple[dict, dict, list[str]]:
         tema["visualizationColors"] = plano["cores"]
         notas.append("cores das séries: as do tema do relatório original")
     ds = [d for d in ds if d["name"] in vistos or d["name"].startswith("opcoes_")]
+    if any(v.get("subtotais") for pg in plano["paginas"] for v in pg["visuais"]):
+        notas.append("a matriz do AI/BI sai sem subtotal por nível e com tudo aberto: o subtotal dele parte das linhas já prontas, e percentual ou média sairia errado. No HTML e no React, cada nível tem a sua consulta")
     if any(v.get("total") for pg in plano["paginas"] for v in pg["visuais"]):
         notas.append("a tabela do AI/BI não tem linha de total calculada pela medida: o total fica no HTML e no React")
     return {"datasets": ds, "pages": paginas, "uiSettings": {"theme": tema}}, {"catalogo": cat.pop() if so_cat else None, "schema": sch.pop() if so_sch else None}, list(dict.fromkeys(notas))

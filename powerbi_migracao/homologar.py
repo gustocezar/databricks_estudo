@@ -67,9 +67,9 @@ def mapa_colunas(plano: dict) -> dict:
     m = {}
     for pg in plano["paginas"]:
         for v in pg["visuais"]:
-            for ds in (v.get("dataset"), v.get("total")):
+            for ds in Q.consultas_de(v):
                 for c in v.get("colunas", []):
-                    if ds:
+                    if c["nome"] in plano["datasets"].get(ds, {}).get("colunas", [c["nome"]]):
                         m.setdefault((ds, c["nome"]), {**c, "pagina": pg["titulo"], "visual": v.get("titulo") or c["rotulo"]})
     return m
 

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 16:39. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:11. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -163,6 +163,7 @@
 | `powerbi_migracao` | `testes_formas.py` | As formas novas (cascata, mapa de calor, barra com meta, gráficos lado a lado, cartão com tendência), da escolha ao desenho. |
 | `powerbi_migracao` | `testes_formulas.py` | Testes das fórmulas que calculam valor a valor ou trocam a relação: TREATAS, USERELATIONSHIP, ADDCOLUMNS, FILTER com medida, |
 | `powerbi_migracao` | `testes_layout.py` | Casos fictícios da aparência e da conferência de layout, sem rede: python3 powerbi_migracao/conferir_layout.py |
+| `powerbi_migracao` | `testes_matriz.py` | Matriz do Power BI com subtotal por nível, que abre e fecha no HTML e no React. Tudo fictício, sem rede. |
 | `powerbi_migracao` | `testes_melhorias.py` | Casos sem rede das melhorias do assessment: python3 powerbi_migracao/testes_melhorias.py testar |
 | `powerbi_migracao` | `testes_mudar.py` | Casos sem rede do mudar.py: python3 powerbi_migracao/testes_mudar.py testar |
 | `powerbi_migracao` | `testes_periodo.py` | Período salvo no filtro de datas do original: a réplica abre nele e a homologação compara nele. Tudo fictício, sem rede. |

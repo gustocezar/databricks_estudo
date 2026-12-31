@@ -27,7 +27,7 @@
 .pm-cartao{display:flex;flex-direction:column}.pm-cartao .pm-corpo{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .pm-lugar{margin:0;align-items:stretch;align-content:center}.pm-lugar .pm-sub{white-space:normal;font-size:var(--pm-ft-tam,11.5px);line-height:1.3;align-self:center}.pm-lugar label{flex:1;font-size:var(--pm-ft-tam,11.5px);color:var(--pm-ft-cor,var(--pm-mudo))}.pm-lugar select,.pm-lugar input{width:100%;min-width:0;font-size:var(--pm-fi-tam,13px);color:var(--pm-fi-cor,var(--pm-texto))}
 .pm .pm-vestida th{color:var(--pm-th-cor,inherit);background:var(--pm-th-fundo,var(--pm-cartao));font-size:var(--pm-th-tam,12px);font-weight:var(--pm-th-peso,600);font-family:var(--pm-th-fonte,inherit)}.pm .pm-vestida tbody td{color:var(--pm-td-cor,inherit);background:var(--pm-td-fundo,transparent);font-size:var(--pm-td-tam,12px);font-weight:var(--pm-td-peso,400);font-family:var(--pm-td-fonte,inherit)}
-.pm .pm-vestida tbody tr:nth-child(even) td{background:var(--pm-td-fundo2,var(--pm-td-fundo,transparent))}.pm .pm-vestida tfoot td{color:var(--pm-tt-cor,inherit);background:var(--pm-tt-fundo,var(--pm-cartao));font-size:var(--pm-tt-tam,12px);font-weight:var(--pm-tt-peso,600)}
+.pm .pm-vestida tbody tr:nth-child(even) td{background:var(--pm-td-fundo2,var(--pm-td-fundo,transparent))}.pm tr.pm-grupo td,.pm .pm-vestida tbody tr.pm-grupo td{font-weight:600}.pm .pm-abre{background:none;border:0;color:inherit;font:inherit;line-height:1;padding:2px 5px 2px 0;min-width:18px;cursor:pointer}.pm .pm-vestida tfoot td{color:var(--pm-tt-cor,inherit);background:var(--pm-tt-fundo,var(--pm-cartao));font-size:var(--pm-tt-tam,12px);font-weight:var(--pm-tt-peso,600)}
 @media (max-width:800px){.pm-tela{zoom:1!important;width:auto!important;height:auto!important;display:grid;gap:10px}.pm-enfeite{display:none}.pm-v{position:static;width:auto!important;height:auto!important}.pm-sub,.pm-v h3{white-space:normal}}
 
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f13;overflow:hidden;font:20px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -466,6 +466,46 @@ const Motor = (() => {
     if (total && total.length) { const tt = {}; total.forEach((l) => { tt[ch(l, cc)] = l; }); const r = el('tr', {}, el('tfoot', {}, t)); lin.forEach((_, i) => el('td', {}, r, i ? '' : 'Total')); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, tt[k] ? fmt(tt[k][q.nome], q.f) : ''))); }
   }
 
+  /** A matriz com subtotal: abre e fecha cada grupo. O número de cada nível vem pronto da consulta dele; nada é somado aqui. */
+  const FECHADO = new WeakMap();      // o que a pessoa abriu ou fechou, enquanto a página está aberta
+  function arvore(corpo, v, linhas, total, subs, chave) {
+    const lin = v.colunas.filter((c) => c.papel === 'linha'), cc = v.colunas.filter((c) => c.papel === 'coluna'), val = v.colunas.filter((c) => c.papel === 'valor');
+    const N = lin.length, passos = [...new Set([...v.subtotais.map((s) => s.linhas).filter((k) => k > 0), ...(v.cortada ? [] : [N])])].sort((a, b) => a - b), F = passos.length, GERAL = '\u0001', ch = (l) => cc.map((c) => rot(l[c.nome], c.f)).join(' · '), id = (l, k) => JSON.stringify(lin.slice(0, k).map((c) => (l[c.nome] === undefined ? null : l[c.nome])));
+    const de = (k, com) => { if (k === N && com === !!cc.length) return linhas; if (k === 0 && com === !!cc.length) return total || []; const i = v.subtotais.findIndex((s) => s.linhas === k && s.coluna === com); return i < 0 ? [] : subs[i]; };
+    const cel = new Map(), filhos = new Map(), visto = new Set();
+    // k é o degrau da árvore; o último junta os níveis que não têm subtotal
+    const poe = (l, k) => { const n = passos[k - 1], m = k > 1 ? passos[k - 2] : 0, q = id(l, n); if (visto.has(q)) return; if (k > 1) poe(l, k - 1); visto.add(q); const p = id(l, m); if (!filhos.has(p)) filhos.set(p, []); filhos.get(p).push({ k, id: q, nome: lin.slice(m, n).map((c) => rot(l[c.nome], c.f)).join(' · ') }); };
+    for (let k = 0; k <= F; k++) { const n = k ? passos[k - 1] : 0; for (const com of cc.length ? [false, true] : [false]) for (const l of de(n, com)) { const q = id(l, n); if (!cel.has(q)) cel.set(q, {}); cel.get(q)[com ? ch(l) : GERAL] = l; if (k) poe(l, k); } }
+    const ks = cc.length ? [...new Map([...(v.cortada ? v.subtotais.flatMap((s, i) => (s.coluna ? subs[i] : [])) : linhas)].sort((a, b) => { for (const c of cc) { const x = a[c.nome], y = b[c.nome]; if (x !== y) return num(x) !== null && num(y) !== null ? num(x) - num(y) : String(x).localeCompare(String(y), 'pt-BR'); } return 0; }).map((l) => [ch(l), 1])).keys()] : [];
+    if (!cc.length || v.subtotais.some((s) => s.linhas && !s.coluna)) ks.push(GERAL);
+    const cols = ks.flatMap((k) => val.map((c) => ({ k, c, nome: k !== GERAL ? (val.length > 1 ? `${k} · ${c.rotulo}` : k) : !cc.length ? c.rotulo : val.length > 1 ? `Total · ${c.rotulo}` : 'Total' })));
+    if (!FECHADO.has(chave)) FECHADO.set(chave, new Map());
+    const mexidos = FECHADO.get(chave), aberto = (o) => (mexidos.has(o.id) ? mexidos.get(o.id) : o.k < (v.abertos || 1));
+    const wrap = el('div', { class: 'pm-rolagem', tabindex: '0' }, corpo), t = el('table', {}, wrap), h = el('tr', {}, el('thead', {}, t)), cor = el('tbody', {}, t);
+    let ordem = null;
+    const valor = (o, q) => { const l = (cel.get(o.id) || {})[q.k]; return l ? l[q.c.nome] : undefined; };
+    const irmaos = (p) => { const ls = filhos.get(p) || []; if (!ordem) return ls; return [...ls].sort((a, b) => { const x = ordem[0] ? valor(a, ordem[0]) : a.nome, y = ordem[0] ? valor(b, ordem[0]) : b.nome, vx = x === null || x === undefined, vy = y === null || y === undefined; if (vx || vy) return vx - vy; const m = num(x), n = num(y); return (m !== null && n !== null ? m - n : String(x).localeCompare(String(y), 'pt-BR')) * ordem[1]; }); };
+    const pinta = (foco) => {
+      cor.textContent = '';
+      (function desce(p) {
+        for (const o of irmaos(p)) {
+          const pai = o.k < F && filhos.has(o.id), ab = pai && aberto(o), r = el('tr', { class: pai ? 'pm-grupo' : '', 'data-nivel': o.k }, cor), c0 = el('td', { style: `padding-left:${8 + (o.k - 1) * 16 + (pai || F === 1 ? 0 : 18)}px` }, r);
+          if (pai) { const b = el('button', { class: 'pm-abre', type: 'button', 'aria-expanded': String(ab), 'aria-label': `${ab ? 'Fechar' : 'Abrir'} ${o.nome}` }, c0, ab ? '▾' : '▸'); b.onclick = () => { mexidos.set(o.id, !ab); pinta(o.id); }; if (foco === o.id && b.focus) b.focus(); }
+          el('span', {}, c0, o.nome);
+          cols.forEach((q) => { const y = ab && v.sem_subtotal ? undefined : valor(o, q); el('td', { class: 'n' }, r, y === undefined ? '' : fmt(y, q.c.f)); });
+          if (ab) desce(o.id);
+        }
+      })('[]');
+    };
+    const ir = (q) => { ordem = ordem && ordem[0] === q ? [q, -ordem[1]] : [q, q ? -1 : 1]; pinta(); };
+    const th0 = el('th', { scope: 'col' }, h);
+    if (F > 1) { const b = el('button', { class: 'pm-abre', type: 'button', 'aria-label': 'Abrir ou fechar todos os grupos', title: 'Abrir ou fechar tudo' }, th0, '±'); b.onclick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); const gs = [...filhos.values()].flat().filter((o) => o.k < F && filhos.has(o.id)), abrir = gs.some((o) => !aberto(o)); gs.forEach((o) => mexidos.set(o.id, abrir)); pinta(); }; }
+    el('span', {}, th0, lin.slice(0, passos[F - 1]).map((c) => c.rotulo).join(' › '));
+    [[th0, null], ...cols.map((q) => [el('th', { class: 'n', scope: 'col', ...(q.c.descricao ? { title: q.c.descricao } : {}) }, h, q.nome), q])].forEach(([th, q]) => { th.tabIndex = 0; th.onclick = () => ir(q); th.onkeydown = (e) => { if (e.key === 'Enter' && e.target === th) ir(q); }; });
+    pinta();
+    if (total && total.length && !v.sem_subtotal) { const r = el('tr', {}, el('tfoot', {}, t)); el('td', {}, r, 'Total'); cols.forEach((q) => { const y = valor({ id: '[]' }, q); el('td', { class: 'n' }, r, y === undefined ? '' : fmt(y, q.c.f)); }); }
+  }
+
   /** Cores e letras da tabela do original. A linha alternada entra por CSS, para seguir valendo ao reordenar. */
   function vestir(corpo, v) {
     const t = corpo.querySelector('table'); if (!t || !v.estilo) return;
@@ -476,7 +516,7 @@ const Motor = (() => {
 
   const FORMAS = { cascata, calor, meta: barraMeta, multiplos, tendencia };
 
-  function visual(alvo, v, linhas, total, cores) {
+  function visual(alvo, v, linhas, total, cores, subs) {
     alvo.textContent = '';
     const E = (g) => est(v, g), cx = E('caixa');
     moldura((alvo.closest && alvo.closest('.pm-v')) || alvo, cx);      // no React, a caixa é o elemento de fora
@@ -490,6 +530,11 @@ const Motor = (() => {
     if (sub && v.tipo !== 'kpi') letra(el('p', { class: 'pm-sub' }, topo, sub), E('sub'));
     if (v.pendente) { el('p', { class: 'pm-pendente' }, alvo, 'Não convertido: ' + v.pendente); return; }
     const corpo = el('div', { class: 'pm-corpo' }, alvo);
+    if (v.cortada) {      // o detalhe ficou fora do arquivo: valem os níveis que têm número
+      const ok = v.subtotais.map((s, i) => [s, (subs || [])[i]]).filter(([, l]) => l);
+      if (ok.some(([s, l]) => s.linhas && l.length)) { el('p', { class: 'pm-sub', title: v.cortada }, topo, 'Só os níveis de cima: o detalhe ' + v.cortada); arvore(corpo, { ...v, subtotais: ok.map(([s]) => s) }, [], total, ok.map(([, l]) => l), v); vestir(corpo, v); return; }
+      el('p', { class: 'pm-sub' }, corpo, 'Sem dado para este filtro.'); return;
+    }
     if (!linhas || !linhas.length) { el('p', { class: 'pm-sub' }, corpo, linhas ? 'Sem dado para este filtro.' : 'Ainda sem números: falta consultar o Databricks.'); return; }
     if (v.tipo === 'kpi') {
       const vs = v.colunas.filter((c) => c.papel === 'valor'), d = el('div', { class: 'pm-kpis' }, corpo), ev = E('valor'), en = E('nome');
@@ -513,7 +558,7 @@ const Motor = (() => {
     const largo = typeof innerWidth === 'number' && innerWidth <= 800 && alvo.clientWidth ? alvo.clientWidth : v.w;
     const m = cx.margem || [12, 14, 12, 14], b2 = 2 * (cx.larg || 0), alto = (s, pad) => (s.tam ? Math.round(s.tam * 1.35) + 2 : pad);
     const W = Math.max(160, largo - m[1] - m[3] - b2), H = Math.max(v.estilo ? 40 : 90, (largo === v.w ? v.h : Math.max(220, Math.min(v.h, 320))) - m[0] - m[2] - b2 - (tit ? alto(E('titulo'), 20) : 0) - (sub ? alto(E('sub'), 18) : 0));
-    if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; tabela(corpo, v, linhas, total); vestir(corpo, v); }
+    if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; const pronta = v.subtotais && subs && subs.length === v.subtotais.length && subs.every(Boolean); (pronta ? arvore : tabela)(corpo, v, linhas, total, subs, v); vestir(corpo, v); }
     else if (v.tipo === 'pizza') pizza(corpo, v, linhas, cores, W, H);
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
     else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);

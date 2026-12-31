@@ -280,7 +280,8 @@ def so_migrado(plano: dict) -> dict:
     if not any(v.get("novo") for p in plano["paginas"] for v in p["visuais"]) and not any(p.get("novo") for p in plano["paginas"]):
         return plano
     pags = [{**p, "visuais": [v for v in p["visuais"] if not v.get("novo")]} for p in plano["paginas"] if not p.get("novo")]
-    usa = {v.get(k) for p in pags for v in p["visuais"] for k in ("dataset", "total")}
+    import desenho as Q
+    usa = {n for p in pags for v in p["visuais"] for n in Q.consultas_de(v)}
     return {**plano, "paginas": pags, "datasets": {n: d for n, d in plano["datasets"].items() if n in usa}, "fidelidade": [f for f in plano["fidelidade"] if not f.get("novo")]}
 
 

@@ -280,7 +280,9 @@ def html(pasta, plano, dados):
     for pg in plano["paginas"]:
         for v in pg["visuais"]:
             if v.get("dataset") in dados.get("bloqueados", {}):
-                v["pendente"] = dados["bloqueados"][v["dataset"]]
+                # a matriz cujo detalhe não pode ir ao arquivo ainda mostra os níveis de cima, que têm consulta própria
+                tem = [s for s in v.get("subtotais") or [] if s["linhas"] and s["dataset"] in dados["datasets"]]
+                v["cortada" if tem else "pendente"] = dados["bloqueados"][v["dataset"]]
     grava(pasta / "html" / "relatorio.html", Q.html(plano, dados))
 
 

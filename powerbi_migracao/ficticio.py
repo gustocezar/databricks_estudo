@@ -436,9 +436,8 @@ def simular(motor, onde, plano, volumes, vezes=3) -> dict:
     usa = {}
     for pg in plano["paginas"]:
         for v in pg["visuais"]:
-            for d in (v.get("dataset"), v.get("total")):
-                if d:
-                    usa.setdefault(d, f"{pg['titulo']} / {v.get('titulo') or v['tipo']}")
+            for d in Q.consultas_de(v):
+                usa.setdefault(d, f"{pg['titulo']} / {v.get('titulo') or v['tipo']}")
     tempos, agregadas = {}, []
     for n in volumes:
         con = banco(ctas(motor, onde, n))

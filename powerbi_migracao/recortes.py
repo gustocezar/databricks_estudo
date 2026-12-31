@@ -90,8 +90,9 @@ def com_consulta(plano, dados, executar) -> list[dict]:
 
 
 def usa(d: dict, r: dict) -> bool:
-    """A consulta recebe todos os filtros do recorte? Se falta um, ela é outra pergunta."""
-    return all(p in d["filtros"] for p in r["filtros"]) and all(p in d["periodos"] for p in r["periodos"])
+    """A consulta recebe todos os filtros do recorte? Se falta um, ela é outra pergunta. O subtotal fica fora: sem recorte ele já é
+    conferido, e aqui gastaria o limite de perguntas dos outros visuais."""
+    return not d.get("subtotal") and all(p in d["filtros"] for p in r["filtros"]) and all(p in d["periodos"] for p in r["periodos"])
 
 
 # ---------- os dois lados ----------

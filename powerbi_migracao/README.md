@@ -247,6 +247,16 @@ combinações de filtros e de período que couberem em 800 por consulta. Um grup
 - **Filtro por dado pessoal:** fica só em Todos, e os valores dele não entram no arquivo.
 - **Gastar menos:** `consultar <apelido> --combinacoes 200` reduz o limite, e `0` desliga. A consulta maior usa mais warehouse.
 
+## Matriz com subtotal no HTML e no React
+
+A matriz abre no nível que o original mostra. A seta abre ou fecha um grupo, e o `±` do cabeçalho, todos.
+
+- **Cada nível tem a sua consulta.** A tela não soma nada, porque percentual e média não se somam. São até 2 consultas a mais por matriz, ou 6 com campo em colunas.
+- **Mais de 3 níveis:** o subtotal vai até o 2º; os de baixo aparecem juntos, na mesma linha.
+- **Detalhe fora do arquivo** (dado pessoal ou linhas demais): o HTML mostra os níveis de cima e o motivo.
+- **AI/BI:** sai sem subtotal por nível, com tudo aberto.
+- **Ainda não faz:** subtotal entre níveis de coluna e grupo aberto um a um no original.
+
 ## Desempenho: o tempo de cada versão
 
 O `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada pergunta DAX ao Power BI. Pelo

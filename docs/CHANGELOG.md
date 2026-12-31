@@ -18,6 +18,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: matriz com subtotal que abre e fecha
+- **O que mudou:**
+  - no HTML e no React, a matriz com mais de um nível de linha mostra o subtotal de cada grupo e abre e fecha com um clique; o botão `±` abre ou fecha tudo, e trocar o filtro não desfaz o que a pessoa abriu;
+  - ela abre até o nível que o original mostra, e respeita o subtotal desligado no original;
+  - cada nível é calculado por uma consulta própria, nunca somado na tela: percentual, média e contagem de distintos saem certos;
+  - o subtotal vai até o 2º nível; do 3º em diante, os níveis aparecem juntos na mesma linha, e a fidelidade diz isso;
+  - com campo em colunas, a matriz ganhou a coluna de total;
+  - quando o detalhe não pode ir ao HTML (dado pessoal, por exemplo), a matriz mostra os níveis de cima e diz por quê; antes, sumia inteira;
+  - **correção:** ano ou código inteiro sem máscara no modelo saía como 2.026; agora sai 2026;
+  - **correção:** os tipos do app React não conheciam campos que o plano grava, e o `tsc` reprovava.
+- **Por quê:** era a principal diferença entre a matriz migrada e a do Power BI. Os dois defeitos corrigidos são antigos.
+- **Onde:** `powerbi_migracao/` (`testes_matriz.py`, novo; `leitor.py`, `desenho.py`, `migrar.py`, `escopo.py`, `ficticio.py`, `homologar.py`, `recortes.py`, `motor.js`, `motor.css`, `react_modelo/`), `governanca/mutantes.py` e os exemplos que embutem o `motor.js` (relatório migrado e apresentações).
+- **Alcance:** relatório já migrado precisa ser lido e consultado de novo. Cada matriz faz até 2 consultas a mais, ou até 6 com campo em colunas: gasta mais cota. A conferência por recorte não repete os subtotais; eles são conferidos com os filtros em Todos.
+- **Conferência:** `testes_matriz.py` 23/23, com o subtotal refeito em Python sobre dado fictício e a tela rodada no Node; 11 mutantes novos pegos; página aberta no navegador; `tsc` sem erro, na máquina local.
+- **Não verificado:** as consultas novas no Databricks de verdade (rodaram no DuckDB), o tempo e a cota delas; a matriz do React num navegador; os números contra o Power BI. O AI/BI continua sem subtotal por nível.
+- **Docs atualizadas:** README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: filtros combinados e período escolhido no HTML
 - **O que mudou:**
   - o HTML aplica vários filtros ao mesmo tempo, e o filtro de datas virou uma lista com o período do original, os anos e os 24 últimos meses com dado; antes, valia um filtro por vez e o período era fixo;

@@ -129,7 +129,7 @@ def testar() -> list[str]:
         ok("a recusa diz a planilha e a linha", "CONFERENCIA.csv, Vendas/" in T.erro(M.comparar, pasta))
 
         # ---- recortes, à mão
-        com_filtro = next(n for n, d in plano["datasets"].items() if d["filtros"] and not d["chaves"])
+        com_filtro = next(n for n, d in plano["datasets"].items() if d["filtros"] and not d["chaves"] and not d.get("subtotal"))
         x = dados(lambda ds: ds[com_filtro]["linhas"].append(["SP" if i == 0 else X.TODOS for i in range(len(plano["datasets"][com_filtro]["filtros"]))] + [77.0] * len(plano["datasets"][com_filtro]["colunas"])))
         x["escolhas"] = {plano["datasets"][com_filtro]["filtros"][0]: [X.TODOS, "SP"]}
         (pasta / "dados.json").write_text(json.dumps(x), encoding="utf-8")
