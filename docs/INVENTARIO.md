@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:24. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 17:39. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -158,6 +158,7 @@
 | `powerbi_migracao` | `regressao.py` | Regressão de um projeto do Power BI (.pbip): os números de antes e de depois de uma mudança, com o mesmo dado fictício. |
 | `powerbi_migracao` | `tela.py` | Filtros combinados e período escolhido no HTML. O arquivo não consulta na hora: aqui se decide que combinações ele leva prontas. |
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
+| `powerbi_migracao` | `testes_botoes.py` | Os botões que trocam o que a página mostra (bookmarks), dentro da própria página, no HTML e no React. Tudo fictício, sem rede. |
 | `powerbi_migracao` | `testes_busca.py` | Testes da busca dos números pela linha de comando: o que ficou pronto sobrevive ao fim do programa, uma consulta ruim não para |
 | `powerbi_migracao` | `testes_converter.py` | Casos sem rede do converter.py, com um relatório fictício: python3 powerbi_migracao/testes_converter.py testar |
 | `powerbi_migracao` | `testes_dicas.py` | Os campos extras da dica ao passar o mouse (Tooltips do Power BI), no HTML e no React. Tudo fictício, sem rede. |

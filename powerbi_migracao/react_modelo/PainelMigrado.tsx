@@ -1,9 +1,9 @@
 // O relatório do Power BI como página do AppKit. Cada consulta é um arquivo config/queries/<nome>.obo.sql e roda como a
 // pessoa que abriu o app: o Unity Catalog aplica as permissões dela. Nenhum número está escrito neste código.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sql } from '@databricks/appkit-ui/js';
 import { useAnalyticsQuery } from '@databricks/appkit-ui/react';
-import Motor, { type Linha, type LugarDoFiltro, type Pagina, type Visual } from './motor';
+import Motor, { type Linha, type LugarDoFiltro, type Pagina, type Visual, type Vista } from './motor';
 import { PLANO } from './plano';
 import './motor.css';
 
@@ -82,9 +82,9 @@ function Lista({ p, estado, mudar }: { p: string; estado: Estado; mudar: (k: str
 }
 
 /** Fundo, formas e imagens do original. */
-function Fundo({ pg }: { pg: Pagina }) {
+function Fundo({ pg, apertar }: { pg: Pagina; apertar: (id: string | null, dono?: string) => void }) {
   const alvo = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (alvo.current) { alvo.current.textContent = ''; Motor.pagina(alvo.current, pg); } }, [pg]);
+  useEffect(() => { if (alvo.current) { alvo.current.textContent = ''; Motor.pagina(alvo.current, pg, apertar); } }, [pg, apertar]);
   return <div ref={alvo} style={{ position: 'absolute', inset: 0 }} />;
 }
 
@@ -95,12 +95,31 @@ function Lugar({ g, children }: { g: LugarDoFiltro; children: ReactNode }) {
   return <section ref={alvo} className="pm-v pm-lugar pm-filtros">{children}</section>;
 }
 
+/** Os botões que trocam o que a página mostra e que não têm lugar nela. */
+function Botoes({ pg, vista, apertar, ligados }: { pg: Pagina; vista?: Vista; ligados: string; apertar: (id: string | null, dono?: string) => void }) {
+  const alvo = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (alvo.current) Motor.botoes(alvo.current, pg, vista, apertar, ligados ? [ligados] : []); }, [pg, vista, apertar, ligados]);
+  return <div ref={alvo} className="pm-botoes" />;
+}
+
+const INICIO: Estado = Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, e.de ?? '1900-01-01'], [`${k}_ate`, e.ate ?? '2999-12-31']] : [[k, e.padrao]])));
+const chaves = (p: string) => (PLANO.escolhas[p].periodo ? [`${p}_de`, `${p}_ate`] : [p]);
+const PAGINAS = Motor.juntar(PLANO.paginas);
+
 export function PainelMigrado() {
   const [aba, setAba] = useState(0);
-  const [estado, setEstado] = useState<Estado>(() => Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, e.de ?? '1900-01-01'], [`${k}_ate`, e.ate ?? '2999-12-31']] : [[k, e.padrao]]))));
+  const [estado, setEstado] = useState<Estado>(INICIO);
   const area = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const pg = PLANO.paginas[aba], t = PLANO.tema;
+  const [vistas, setVistas] = useState<Record<string, Vista | undefined>>({});
+  const toda = PAGINAS[aba], vista = vistas[toda.id], t = PLANO.tema;
+  const pg = useMemo(() => Motor.vista(toda, vista), [toda, vista]);
+  const apertar = useCallback((id: string | null, dono?: string) => {
+    setVistas((s) => ({ ...s, [toda.id]: id === null ? undefined : Motor.apertar(toda, s[toda.id], id, dono) }));
+    const novos = toda.botoes?.find((b) => b.id === id)?.filtros;
+    if (novos) setEstado((s) => ({ ...s, ...novos }));
+    if (id === null) setEstado((s) => ({ ...s, ...Object.fromEntries(toda.filtros.flatMap(chaves).map((k) => [k, INICIO[k]])) }));
+  }, [toda]);
   useEffect(() => {
     const medir = () => area.current && setZoom(Math.max(0.6, Math.min(1.4, area.current.clientWidth / pg.largura)));
     medir();
@@ -112,15 +131,16 @@ export function PainelMigrado() {
     <div className="pm" style={cores}>
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>{PLANO.nome}</h1>
       <nav role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 2, margin: '8px 0 12px' }}>
-        {PLANO.paginas.map((p, i) => (
+        {PAGINAS.map((p, i) => (
           <button key={p.id} role="tab" aria-selected={i === aba} onClick={() => setAba(i)}
             style={{ padding: '8px 12px', borderBottom: `2px solid ${i === aba ? t.selecao : 'transparent'}`, fontWeight: i === aba ? 600 : 400 }}>{p.titulo}</button>
         ))}
       </nav>
+      <Botoes ligados={toda.filtros.filter((p) => !pg.filtros.includes(p) && chaves(p).some((k) => estado[k] !== INICIO[k])).map((p) => `${PLANO.escolhas[p].rotulo} = ${chaves(p).map((k) => estado[k]).join(' a ')}`).join('; ')} pg={toda} vista={vista} apertar={apertar} />
       <div className="pm-filtros">{pg.filtros.filter((p) => !pg.lugares?.[p]).map((p) => <Filtro key={p} p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} />)}</div>
       <div ref={area} style={{ overflowX: 'auto' }}>
         <div className="pm-tela" style={{ width: pg.largura, height: pg.altura, zoom } as CSSProperties}>
-          <Fundo pg={pg} />
+          <Fundo pg={pg} apertar={apertar} />
           {pg.filtros.filter((p) => pg.lugares?.[p]).map((p) => (
             <Lugar key={p} g={pg.lugares![p]}><Filtro p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} /></Lugar>
           ))}

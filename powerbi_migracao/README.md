@@ -173,8 +173,8 @@ cancelada no Databricks, fica de fora com o motivo, e as outras seguem.
 **Que arquivo foi lido:** o `ASSESSMENT.md` e o `origem.json` guardam o nome, a data e o sha256 do relatório e do modelo. Compare antes de juntar resultados de duas leituras.
 
 **Grupos e bookmarks:** a posição do visual soma a dos grupos em que ele está, e o que abre escondido não cobre o resto. O que só aparece quando a pessoa
-aperta um botão (bookmark) ganha uma página própria, como "Vendas · Por produto", e só as necessárias para nenhum visual com dado se perder. Não quer
-uma delas? Marque `nao` em `escopo.yml`. Filtro guardado no bookmark não é aplicado, e sai um aviso. O rótulo de referência do cartão
+aperta um botão (bookmark) ganha uma página própria no plano, como "Vendas · Por produto", e só as necessárias para nenhum visual com dado se perder. Não quer
+uma delas? Marque `nao` em `escopo.yml`. No HTML e no React, essas páginas voltam para dentro da de origem (veja "Botões"). O rótulo de referência do cartão
 vai para o HTML e o React, com o título dele; no AI/BI, fica de fora, com nota. Cor por regra e limite de eixo não são migrados: o visual sai como
 "trocado", com o nome do que falta.
 
@@ -256,6 +256,16 @@ A matriz abre no nível que o original mostra. A seta abre ou fecha um grupo, e 
 - **Detalhe fora do arquivo** (dado pessoal ou linhas demais): o HTML mostra os níveis de cima e o motivo.
 - **AI/BI:** sai sem subtotal por nível, com tudo aberto.
 - **Ainda não faz:** subtotal entre níveis de coluna e grupo aberto um a um no original.
+
+## Botões
+
+No HTML e no React, os botões do original (bookmarks) trocam o que a página mostra sem sair dela, no lugar deles: navegador de indicadores, forma ou
+imagem com o clique ligado a um bookmark. Cada clique muda só o que o bookmark guarda, e os efeitos se somam. O que nenhum botão da página alcança ganha
+um botão em cima dela, ao lado de "Como a página abre", que volta ao começo e limpa os filtros.
+
+O filtro guardado vale quando é um valor só, ou "Todos". Com vários valores, período ou filtro fora da segmentação, ele não é aplicado: o botão leva
+um `*` e a migração avisa. A segmentação que mora num painel escondido filtra a página toda, como no original; com o painel fechado e um valor
+escolhido, a tela diz qual. No AI/BI, cada botão que mostra algo novo continua sendo uma página.
 
 ## Dica ao passar o mouse
 
@@ -435,7 +445,7 @@ sem consulta nova; `--ficticio` faz o mesmo com o dado inventado. Depois, `apres
 
 - **Não inventa.** Função que não conhece com certeza vira pendência, e não um número aproximado. `RANKX`, `CROSSFILTER`, tabela
   resumida por colunas de tabelas diferentes e `ALLSELECTED` dentro de um cálculo valor a valor caem aqui.
-- Não migra segurança por linha, os botões de indicador (bookmarks), detalhamento, destaque cruzado, dicas personalizadas nem visuais
+- Não migra segurança por linha, detalhamento, destaque cruzado, dicas personalizadas nem visuais
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
 - Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o
   passo. Até lá, o `ficticio` mostra o relatório com dado inventado.

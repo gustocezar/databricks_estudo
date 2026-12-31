@@ -99,7 +99,7 @@ const Motor = (() => {
     for (const [n, x] of [['t', t], ['i', i]]) { if (x.cor) e.style.setProperty(`--pm-f${n}-cor`, x.cor); if (x.tam) e.style.setProperty(`--pm-f${n}-tam`, x.tam + 'px'); }
   }
   /** Fundo da página, formas e imagens: não têm dado, só desenho. */
-  function pagina(tela, p) {
+  function pagina(tela, p, apertar) {
     if (p.fundo) tela.style.background = p.fundo;
     if (p.imagem) { tela.style.backgroundImage = `url("${p.imagem}")`; tela.style.backgroundSize = 'cover'; }
     for (const g of p.enfeites || []) {
@@ -111,7 +111,42 @@ const Motor = (() => {
       if (g.linha) el('i', { class: 'pm-linha' }, d).style.borderTop = g.linha;
       if (g.imagem) { const m = el('img', { alt: '' }, d); m.src = g.imagem; }
       if (g.texto) letra(el('span', {}, d, g.texto), g.letra || {});
+      const b = apertar && g.marca && (p.botoes || []).find((x) => x.id === g.marca);
+      if (b) { d.className += ' pm-clica'; d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); d.setAttribute('aria-label', g.texto || b.nome); d.title = b.nome; d.onclick = () => apertar(b.id, g.o); d.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apertar(b.id, g.o); } }; }
     }
+    for (const n of (apertar && p.botoes && p.navegadores) || []) {
+      const d = el('div', { class: 'pm-botoes pm-navega', role: 'group' }, tela); posto(d, n);
+      n.botoes.forEach((id) => { const b = p.botoes.find((x) => x.id === id); if (b) botao(d, b, (p.ultimo[n.o] || n.aberto) === id, () => apertar(id, n.o)); });
+    }
+  }
+
+  // Botões que trocam o que a página mostra (bookmarks). O estado é {v: {visual: escondido}, g: {grupo: escondido}, u: {navegador: último botão}}
+  function botao(pai, b, ligado, clicar, classe = '') { const x = el('button', { type: 'button', class: classe, 'aria-pressed': String(!!ligado), ...(b.nao ? { title: 'No original, este botão também guarda um filtro que não é aplicado aqui' } : {}) }, pai, b.nome + (b.nao ? ' *' : '')); x.onclick = clicar; }
+  const PARADO = { v: {}, g: {}, u: {} };
+  /** As páginas criadas por um botão voltam para dentro da página de origem. */
+  function juntar(paginas) {
+    const um = (xs) => { const m = new Map(); xs.forEach((x) => { const k = x.o || x.id; if (!m.has(k)) m.set(k, x); }); return [...m.values()]; };
+    return paginas.filter((p) => !p.mae || !paginas.some((q) => q.id === p.mae && q.botoes)).map((p) => {
+      if (!p.botoes) return p;
+      const f = [p, ...paginas.filter((q) => q.mae === p.id)], de = (k) => um(f.flatMap((q) => q[k] || [])), postos = {};
+      for (const q of f) for (const [k, g] of Object.entries(q.lugares || {})) if (!(postos[k] = postos[k] || []).some((x) => x.o === g.o)) postos[k].push(g);
+      return { ...p, visuais: de('visuais'), enfeites: de('enfeites'), navegadores: de('navegadores'), postos, filtros: [...new Set(f.flatMap((q) => q.filtros))] };
+    });
+  }
+  /** A página como ela está depois dos cliques. */
+  function vista(p, est = PARADO) {
+    if (!p.botoes) return p;
+    const ve = (o) => { const e = p.esconde.v[o]; return !e || (!(est.v[o] ?? e[0]) && !e.slice(1).some((g) => est.g[g] ?? p.esconde.g[g])); }, so = (xs) => (xs || []).filter((x) => ve(x.o)), lugares = {};
+    for (const [k, gs] of Object.entries(p.postos || {})) { const g = gs.find((x) => ve(x.o)); if (g) lugares[k] = g; }
+    return { ...p, visuais: so(p.visuais), enfeites: so(p.enfeites), navegadores: so(p.navegadores), lugares, filtros: p.filtros.filter((k) => !(p.postos || {})[k] || lugares[k]), ultimo: est.u };
+  }
+  function apertar(p, est = PARADO, id, dono = 'barra') { const b = p.botoes.find((x) => x.id === id); return { v: { ...est.v, ...b.vis }, g: { ...est.g, ...b.gru }, u: { ...est.u, ...Object.fromEntries((p.navegadores || []).filter((n) => n.botoes.includes(id)).map((n) => [n.o, id])), [dono]: id } }; }
+  /** Os botões sem lugar na página ficam em cima dela, com o "Voltar"; no celular, onde as formas somem, todos ficam. */
+  function botoes(alvo, p, est, clicar, ligados = []) {
+    alvo.textContent = ''; if (!p.botoes) return;
+    for (const b of p.botoes) botao(alvo, b, est && est.u.barra === b.id, () => clicar(b.id), p.barra.includes(b.id) ? '' : 'pm-celular');
+    const v = el('button', { type: 'button', class: p.barra.length ? '' : 'pm-celular' }, alvo, 'Como a página abre'); v.onclick = () => clicar(null);
+    if (ligados.length) { v.className = ''; el('span', { class: 'pm-sub', role: 'status' }, alvo, 'Filtro valendo com o painel fechado: ' + ligados.join('; ')); }
   }
 
   /** Linhas → categorias no eixo e uma série por medida, ou por valor da coluna de legenda. */
@@ -495,5 +530,5 @@ const Motor = (() => {
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
     else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);
   }
-  return { visual, pagina, lugar, fmt, num, rot, escala };
+  return { visual, pagina, lugar, juntar, vista, apertar, botoes, fmt, num, rot, escala };
 })();

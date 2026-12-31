@@ -18,6 +18,7 @@ import dax as X
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent / "docs" / "marca"))
 import marca  # noqa: E402
+import visoes  # noqa: E402
 
 IGUAL, TROCADO, AGENTE, PENDENTE, FORA = "igual", "trocado", "pelo agente", "pendente", "sem dado"
 NOVO, ESCOLHA = "novo", "fora por escolha"          # de escopo.yml: nenhum dos dois conta como migrado
@@ -134,7 +135,7 @@ MAX_SUBTOTAIS = 2          # níveis de linha da matriz que ganham subtotal: cad
 class Plano:
     def __init__(self, inv: dict, decisoes: dict | None = None):
         self.inv, self.m, self.dec = inv, copy.deepcopy(inv["modelo"]), decisoes or {}
-        self.datasets, self.escolhas, self.fid, self.paginas, self.nomes = {}, {}, [], [], set()
+        self.datasets, self.escolhas, self.fid, self.paginas, self.nomes, self.marcas = {}, {}, [], [], set(), []
         self.fontes = {t: d["sql"] for t, d in (self.dec.get("fontes") or {}).items()}
         self.trocas = self.dec.get("medidas") or {}
         for n, d in self.trocas.items():
@@ -151,6 +152,7 @@ class Plano:
         self.ap, self.imgs = rel.get("aparencia") or {}, rel.get("imagens") or {}
         for i, pg in enumerate(x for x in rel["paginas"] if not x.get("dica")):
             self._pagina(i + 1, pg, rel["filtros"])
+        self._fecha_visoes()
         self.fid += [{"pagina": f["pagina"], "visual": f["visual"], "de": f["de"], "para": "—", "estado": ESCOLHA, "nota": f["nota"]} for f in inv.get("fora_por_escolha", [])]
         for pg in rel["paginas"]:
             if pg.get("dica"):
@@ -253,11 +255,12 @@ class Plano:
 
     def _pagina(self, i, pg, do_rel):
         self.visao = pg.get("visao")
+        self.marcas = pg.get("botoes") or (self.marcas if self.visao else [])                  # a página criada usa os botões da de origem
         ap, nossa = {} if pg.get("arrumada") else self.ap, pg.get("arrumada")
         rc, ra, rr = self._filtros(do_rel, "do relatório")
         pc, pa, pr = self._filtros(pg["filtros"], "da página")
         ps, vis, kpis = [], [], []
-        enfeites, lugares = [], {}
+        enfeites, lugares, filtra, navegadores = [], {}, {}, []
         donos, sem = {}, {tuple(x) for x in pg.get("sem_filtro") or []}
         com_data = {_chave(c) for v in pg["visuais"] if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and v.get("selecao") for cs in v["papeis"].values() for c in cs
                     if c["t"] == "col" and periodo_de(v["selecao"])}
@@ -270,7 +273,7 @@ class Plano:
             except X.NaoTraduz as e:
                 self._anota(pg, {"titulo": c["nome"], "tipo": "filtro"}, "filtro", PENDENTE, str(e))
         for v in pg["visuais"]:
-            if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and (not v["oculto"] or periodo_de(v.get("selecao"))):
+            if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and (not v["oculto"] or v.get("no_botao") or periodo_de(v.get("selecao"))):
                 for c in [c for cs in v["papeis"].values() for c in cs if c["t"] in ("col", "nivel")][:1]:
                     trocas = self._troca_campo(c)
                     if trocas:
@@ -286,8 +289,9 @@ class Plano:
                         p = self._param(c, v["titulo"] or None, None if data else pad, per)
                         if p not in ps:
                             ps.append(p)
+                        filtra[v["id"]] = p
                         if p not in lugares and not nossa and not v["oculto"] and v["w"] and v["h"]:
-                            lugares[p] = {**{k: round(v[k]) for k in "xywh"}, "z": v.get("z", 0), "estilo": aparencia.estilo(v["tipo"], v.get("estilo"), ap)}
+                            lugares[p] = {"o": v["id"], **{k: round(v[k]) for k in "xywh"}, "z": v.get("z", 0), "estilo": aparencia.estilo(v["tipo"], v.get("estilo"), ap)}
                         if donos.get(p, []) is not None:
                             donos.setdefault(p, []).append(v["id"])
                         if ruim:
@@ -301,6 +305,8 @@ class Plano:
                     except X.NaoTraduz as e:
                         self._anota(pg, v, "filtro", PENDENTE, str(e))
         ps = list(dict.fromkeys(ps))
+        if self.marcas:                                                      # a mesma ordem na página e nas visões dela: consulta igual não se repete
+            ps.sort(key=list(self.escolhas).index)
         comuns, ruins = rc + pc, rr + pr
         for j, v in enumerate(sorted(pg["visuais"], key=lambda v: (v["y"], v["x"]))):
             para, op, muda = TIPOS.get(v["tipo"], (None, {}, None))
@@ -309,10 +315,14 @@ class Plano:
             if v["oculto"]:
                 self._anota(pg, v, "—", FORA, f"abre escondido e aparece por um botão (bookmark): está na página {v['mostrado_em']}" if v.get("mostrado_em") else "está oculto no original")
                 continue
+            if v.get("navega") and not nossa and (bs := [b["id"] for b in self.marcas if not v["navega"]["grupo"] or b["grupo"] == v["navega"]["grupo"]]):
+                navegadores.append({"o": v["id"], **{k: round(v[k]) for k in "xywh"}, "z": v.get("z", 0), "botoes": bs, "aberto": v["navega"]["aberto"]})
+                self._anota(pg, v, "botões", IGUAL, "no HTML e no React; no AI/BI, cada botão que mostra algo novo é uma página")
+                continue
             if v["tipo"] in ENFEITE:
                 e, porque = (None, "a página foi reorganizada") if nossa else aparencia.enfeite(v, ap, self.imgs)
                 if e:
-                    enfeites.append(e)
+                    enfeites.append({**e, "o": v["id"], **({"marca": v["marca"]} if any(b["id"] == v.get("marca") for b in self.marcas) else {})})
                     self._anota(pg, v, ENFEITE[v["tipo"]], IGUAL, "no HTML e no React; o AI/BI não tem formas soltas")
                     continue
                 if v["tipo"] in ("image", "shape", "basicShape"):
@@ -320,7 +330,7 @@ class Plano:
                     continue
                 self._anota(pg, v, "—", FORA, f"{ENFEITE[v['tipo']]}: enfeite ou navegação, sem dado")
                 continue
-            base = {"id": f"p{i}_{j + 1}", "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op, **({"novo": True} if v.get("novo") else {})}
+            base = {"id": f"p{i}_{j + 1}", **({"o": v["id"]} if self.marcas and not nossa else {}), "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op, **({"novo": True} if v.get("novo") else {})}
             if not v.get("novo") and not nossa and (e := aparencia.estilo(v["tipo"], v.get("estilo"), ap)):
                 base["estilo"], base["z"] = e, v.get("z", 0)
             if para == "texto":
@@ -360,8 +370,42 @@ class Plano:
             if cs := (b.get("estilo") or {}).get("cores"):            # a cor vem pelo nome do campo; na tela a série aparece pelo rótulo
                 por = {c["origem"]["nome"]: c["rotulo"] for c in b.get("colunas") or [] if c.get("origem")}
                 b["estilo"]["cores"] = {("*" if k == "*" else por.get(k[6:], k[6:]) if k.startswith("campo:") else k[6:]): c for k, c in cs.items()}
-        extra = {"lugares": lugares, "enfeites": enfeites, **({} if nossa else aparencia.pagina(pg.get("objetos") or {}, ap, self.imgs))}
+        extra = {"lugares": lugares, "enfeites": enfeites, "navegadores": navegadores, **({} if nossa else aparencia.pagina(pg.get("objetos") or {}, ap, self.imgs))}
         self.paginas.append({"id": f"p{i}", "titulo": pg["titulo"], "largura": pg["largura"], "altura": pg["altura"], "oculta": pg["oculta"], "filtros": ps, "visuais": vis, **{k: x for k, x in extra.items() if x}, **({"novo": True} if pg.get("novo") else {})})
+        if not nossa and self.visao:
+            mae = next((p for p in self.paginas if p.get("_id") == pg["mae"]), None)
+            if mae:
+                self.paginas[-1].update(mae=mae["id"], marca=pg["marca"], visao=self.visao)
+        elif not nossa and self.marcas:
+            self.paginas[-1].update(_id=pg["id"], esconde=pg["esconde"], botoes=[{**{k: b[k] for k in ("id", "nome", "vis", "gru")}, **self._escolhe(b, filtra)} for b in self.marcas])
+
+    def _escolhe(self, b, filtra) -> dict:
+        """{filtro da tela: valor que o botão põe}. O que não cabe num valor só, ou é período, fica como está, e o botão diz."""
+        fs, nao = {}, b["sobra"]
+        for s, cond in b["escolhe"].items():
+            p = filtra.get(s)
+            if not p or self.escolhas[p]["periodo"]:
+                nao = nao or bool(cond)
+            elif not cond:
+                fs.setdefault(p, X.TODOS)
+            elif len(cond) == 1 and cond[0][0] == "in" and len(cond[0][2]) == 1:
+                fs[p] = str(cond[0][2][0])
+            else:
+                nao = True
+        return {**({"filtros": fs} if fs else {}), **({"nao": True} if nao else {})}
+
+    def _fecha_visoes(self):
+        """Depois de todas as páginas: que botões vão em cima da página, por não terem lugar nela. Página sem botão que se use volta a ser só página."""
+        for p in self.paginas:
+            if not p.pop("_id", None):
+                continue
+            filhas = [f for f in self.paginas if f.get("mae") == p["id"]]
+            p["barra"] = visoes.barra(p, filhas)
+            usa = {*p["barra"], *(e["marca"] for q in (p, *filhas) for e in q.get("enfeites") or [] if e.get("marca")), *(b for q in (p, *filhas) for n in q.get("navegadores") or [] for b in n["botoes"])}
+            p["botoes"] = [b for b in p["botoes"] if b["id"] in usa]
+            if not p["botoes"]:
+                for k in ("botoes", "esconde", "barra"):
+                    p.pop(k)
 
     def _titulo_padrao(self, v) -> str:
         """O título automático do Power BI: medidas por categoria."""
@@ -793,9 +837,9 @@ def _esc(s) -> str:
 PAGINA_JS = r"""
 const P = JSON.parse(document.getElementById('plano').textContent), D = JSON.parse(document.getElementById('dados').textContent);
 const foto = /^#foto=(\d+)$/.exec(location.hash);      // só a página, no tamanho do original: é o que a conferência de layout fotografa
-let aba = foto ? +foto[1] : 0, filtros = {};           // {filtro: opção escolhida}; sem a chave, vale Todos (ou o período do original)
+let aba = foto ? +foto[1] : 0, filtros = {}, vistas = {};           // {filtro: opção escolhida}; sem a chave, vale Todos (ou o período do original)
 if (foto) document.body.classList.add('foto');
-const $ = (id) => document.getElementById(id), paginas = P.paginas.filter((p) => !p.oculta);
+const $ = (id) => document.getElementById(id), inteiras = P.paginas.filter((p) => !p.oculta), paginas = foto ? inteiras : Motor.juntar(inteiras);
 function acha(nome, fs = filtros) {      // de onde sai o número com estes filtros; null quando o arquivo não traz essa combinação
   const d = nome && D.datasets[nome]; if (!d) return null;
   const meus = [...d.filtros, ...(d.periodos || [])].filter((p) => fs[p] !== undefined);
@@ -815,10 +859,11 @@ function escolher(k, v) {
 const br = (d) => d.split('-').reverse().join('/');
 const periodo = (e) => (e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro');
 function desenhar() {
-  const p = paginas[aba], tela = $('tela');
+  const toda = paginas[aba], est = vistas[toda.id], p = foto ? toda : Motor.vista(toda, est), tela = $('tela');
+  const apertar = (id, dono) => { if (id === null) for (const k of toda.filtros) delete filtros[k]; vistas[toda.id] = id === null ? undefined : Motor.apertar(toda, est, id, dono); for (const [k, v] of Object.entries((toda.botoes.find((b) => b.id === id) || {}).filtros || {})) if (v === 'Todos') delete filtros[k]; else filtros[k] = v; desenhar(); };
   [...$('abas').children].forEach((b, i) => b.setAttribute('aria-selected', i === aba));
   tela.textContent = ''; tela.style.cssText = `width:${p.largura}px;height:${p.altura}px;zoom:${foto ? 1 : Math.max(0.6, Math.min(1.4, $('area').clientWidth / p.largura))}`;
-  Motor.pagina(tela, p);
+  Motor.pagina(tela, p, foto ? null : apertar); Motor.botoes($('visoes'), foto ? {} : toda, est, apertar, toda.filtros.filter((k) => !p.filtros.includes(k) && filtros[k] !== undefined).map((k) => P.escolhas[k].rotulo + ' = ' + filtros[k]));
   const barra = $('filtros'); barra.textContent = '';
   const onde = (k) => {      // o filtro fica onde estava no original; o que não tinha lugar na tela vai para a barra de cima
     const g = p.lugares && p.lugares[k]; if (!g) return barra;
@@ -879,10 +924,10 @@ header{{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}}h1{{font-
 #abas{{display:flex;gap:2px;flex-wrap:wrap;margin:10px 0 12px;border-bottom:1px solid var(--pm-linha)}}
 #abas button{{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer}}#abas button[aria-selected=true]{{border-color:var(--pm-sel);font-weight:600}}
 #area{{overflow-x:auto}}footer{{margin-top:20px;font-size:12px}}footer details{{margin:6px 0}}footer pre{{white-space:pre-wrap;font-size:11px}}.aviso{{font-weight:600;font-size:12px}}
-.foto header,.foto #abas,.foto #filtros,.foto footer{{display:none}}.foto .quadro{{padding:0;max-width:none;margin:0}}.foto #area{{overflow:hidden}}
+.foto header,.foto #abas,.foto #visoes,.foto #filtros,.foto footer{{display:none}}.foto .quadro{{padding:0;max-width:none;margin:0}}.foto #area{{overflow:hidden}}
 {css}</style></head><body><div class="pm quadro">
 <header><h1>{_esc(plano['nome'])}</h1><span class="pm-sub">Migrado do Power BI · {_esc('dados de ' + dados['gerado_em'] if dados.get('gerado_em') else 'ainda sem números')}</span>{'<span class="aviso">Dados fictícios</span>' if ficticio else ''}{POR_PESSOA if plano.get('por_pessoa') else ''}</header>
-<nav id="abas" role="tablist"></nav><div id="filtros" class="pm-filtros"></div><div id="area"><div id="tela" class="pm-tela"></div></div>
+<nav id="abas" role="tablist"></nav><div id="visoes" class="pm-botoes"></div><div id="filtros" class="pm-filtros"></div><div id="area"><div id="tela" class="pm-tela"></div></div>
 <footer><details><summary>O que mudou em relação ao original ({sum(f['estado'] != IGUAL for f in plano['fidelidade'])} de {len(plano['fidelidade'])} itens)</summary><div class="pm-rolagem"><table><thead><tr><th>Página</th><th>Visual</th><th>Situação</th><th>Nota</th></tr></thead><tbody>{fid}</tbody></table></div></details>
 <details><summary>De onde vem cada número: as consultas</summary>{fontes}</details></footer></div>
 <script type="application/json" id="plano">{_json(magro)}</script><script type="application/json" id="dados">{_json(dados)}</script>

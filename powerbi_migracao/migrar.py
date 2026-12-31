@@ -161,8 +161,8 @@ def doc_fidelidade(plano, notas, avisos) -> str:
     c = contagem(plano)
     o = [f"# Fidelidade · {plano['nome']}", "", f"De {c['total']} visuais com conteúdo: {c['igual']} iguais, {c['trocado']} com troca, {c['agente']} traduzidos pelo agente (a conferir) e {c['pendente']} pendentes."
          + (f" Novos, que não existem no Power BI: {c['novo']}." if c["novo"] else "") + (f" Fora por escolha em `escopo.yml`: {c['fora']}." if c["fora"] else ""), "",
-         "Vale para as três entregas: o destaque cruzado ao clicar num gráfico, os botões de indicador (bookmarks), o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. "
-         "Cores por regra dentro de tabela também não. O que só aparecia por um bookmark está numa página própria, com o nome dele.", ""]
+         "Vale para as três entregas: o destaque cruzado ao clicar num gráfico, o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. "
+         "Cores por regra dentro de tabela também não. Os botões (bookmarks) funcionam dentro da página no HTML e no React; no AI/BI, o que só aparecia por um deles está numa página própria, com o nome dele.", ""]
     if avisos:
         o += ["## Avisos da leitura", ""] + [f"- {a}" for a in avisos] + [""]
     o += ["## Visual por visual", "", "| Página | Visual | No Power BI | Aqui | Situação | Nota |", "|---|---|---|---|---|---|"]

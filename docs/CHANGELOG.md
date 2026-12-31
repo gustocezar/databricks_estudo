@@ -18,6 +18,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Migração do Power BI: botões do original dentro da página
+- **O que mudou:**
+  - no HTML e no React, os botões (bookmarks) trocam o que a página mostra sem sair dela, no lugar em que o original os põe; antes, cada um virava uma aba;
+  - o que nenhum botão da página alcança ganha um botão em cima dela, ao lado de "Como a página abre";
+  - o filtro guardado no botão é aplicado quando é um valor só ou "Todos"; com vários valores ou período, não é, e o botão leva um `*`;
+  - **correção:** a segmentação que mora num painel escondido filtra a página toda, com o painel aberto ou fechado. Antes, só filtrava a aba do painel;
+  - com o painel fechado e um filtro valendo, a tela diz qual é.
+- **Por quê:** abas repetidas não lembravam o original, e o filtro do painel não chegava aos outros gráficos.
+- **Onde:** `powerbi_migracao/` (`testes_botoes.py`, novo; `visoes.py`, `leitor.py`, `desenho.py`, `motor.js`, `react_modelo/`), `governanca/mutantes.py` e os exemplos que embutem o `motor.js`.
+- **Alcance:** relatório já migrado precisa ser lido e consultado de novo. No AI/BI, cada botão que mostra algo novo continua sendo uma página. O HTML pode ficar maior, porque há mais combinações de filtro guardadas.
+- **Conferência:** `testes_botoes.py` 17/17, com os cliques simulados no Node; 10 mutantes novos pegos; página usada no navegador, também em largura de celular; `tsc` do React sem erro; bateria sem rede sem falha.
+- **Não verificado:** os botões do React num navegador; as consultas no Databricks de verdade; o comportamento lado a lado com o Power BI.
+- **Docs atualizadas:** README da migração · quadro de testado e pendente · onde está · inventário
+
 ### Migração do Power BI: campos extras da dica ao passar o mouse
 - **O que mudou:**
   - no HTML e no React, a dica do gráfico mostra também as medidas que o original põe em "Dicas de ferramenta"; com legenda, uma por item;

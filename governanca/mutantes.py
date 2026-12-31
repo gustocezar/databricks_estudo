@@ -851,6 +851,22 @@ PORTOES = {
     "dica_no_slide": ("powerbi_migracao/ponte.py", [
         ("slide-recusa", '        if c["papel"] != "dica":', "        if True:", "o gráfico com dica extra some da apresentação"),
     ], "powerbi_migracao/testes_dicas.py"),
+    "botoes_na_leitura": ("powerbi_migracao/visoes.py", [
+        ("painel-nao-filtra", '            v["no_botao"] = True\n', "            pass\n", "o filtro do painel escondido só vale com o painel aberto, e o número muda sem aviso"),
+        ("barra-vazia", """if p.get("marca") not in feitos]""", "if False]", "o que nenhum botão alcança fica escondido para sempre"),
+        ("nao-alvo-vale", "        if alvo is not None and k not in alvo:\n            continue\n        sobra", "        sobra", "o botão mexe no filtro que não é alvo dele"),
+    ], "powerbi_migracao/testes_botoes.py"),
+    "botoes_no_plano": ("powerbi_migracao/desenho.py", [
+        ("varios-calados", "            else:\n                nao = True\n        return {**({", "        return {**({", "o botão que guarda dois valores não filtra e não avisa"),
+        ("limpar-nao-limpa", "                fs.setdefault(p, X.TODOS)", "                pass", "o botão de limpar não volta a Todos"),
+    ], "powerbi_migracao/testes_botoes.py"),
+    "botoes_na_tela": ("powerbi_migracao/motor.js", [
+        ("esquece-o-anterior", "v: { ...est.v, ...b.vis }", "v: { ...b.vis }", "abrir o painel desfaz a troca de gráfico"),
+        ("some-a-aba", "!p.mae || !paginas.some((q) => q.id === p.mae && q.botoes)", "!p.mae", "a página criada some quando a de origem não foi escolhida"),
+        ("navegador-parado", "(n) => n.botoes.includes(id)", "(n) => false", "o navegador marca um botão e a página mostra outro"),
+        ("filtro-calado", "    if (ligados.length) {", "    if (false) {", "o filtro do painel fechado muda o número sem ninguém ver"),
+        ("filtro-invisivel", "filtros: p.filtros.filter((k) => !(p.postos || {})[k] || lugares[k])", "filtros: p.filtros", "o filtro do painel fechado aparece em cima da página"),
+    ], "powerbi_migracao/testes_botoes.py"),
     "combinacoes_do_html": ("powerbi_migracao/tela.py", [
         ("sem-limite", "        if total + _tamanho(g, ops) <= maximo:", "        if True:", "a consulta cresce sem teto"),
         ("periodo-do-original-some", '(X.TODOS, x.get("de") or "1900-01-01", x.get("ate") or "2999-12-31")', "(X.TODOS, None, None)", "o filtro combinado perde o período em que o original abre"),
@@ -912,7 +928,7 @@ PORTOES = {
         ("alvo-ignorado", "if alvo is None or k in alvo}", "if True}", "a página criada mostra o que o bookmark não muda"),
         ("pagina-para-cada-bookmark", "        if not mostra & falta:\n            break\n", "        if not mostra & falta and len(saida) > 2:\n            break\n", "cada bookmark vira página, mesmo sem nada novo"),
         ("tapado-aparece", "return w > 0 and h > 0 and", "return False and", "dois visuais um por cima do outro"),
-        ("filtro-calado", '"visao_filtra"] = True', '"visao_filtra"] = False', "o bookmark filtrava o dado e ninguém avisa"),
+        ("filtro-calado", 'for b in p.get("botoes") or [] if b["sobra"]]', 'for b in []]', "o botão que guarda filtro não é avisado"),
     ]),
     "visoes_no_desenho": ("powerbi_migracao/desenho.py", [
         ("repetido-conta-dobrado", '        if v.get("repetido"):', "        if False:", "a conta de visuais migrados infla"),

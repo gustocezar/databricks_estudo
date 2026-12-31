@@ -1,8 +1,9 @@
 """Grupos e indicadores (bookmarks) do Power BI: onde cada visual fica de verdade, o que abre escondido e o que só um botão mostra.
 
 Dentro de um grupo, a posição do visual é contada a partir do grupo, e grupo escondido esconde tudo o que está nele. O relatório troca de conteúdo no
-mesmo lugar com botões que aplicam um bookmark; aqui, o que só aparece assim ganha uma página própria ("Vendas · Por produto"), uma por bookmark,
-e só as necessárias para nenhum visual com dado ficar de fora."""
+mesmo lugar com botões que aplicam um bookmark. No plano, o que só aparece assim ganha uma página própria ("Vendas · Por produto"), uma por bookmark,
+e só as necessárias para nenhum visual com dado ficar de fora: é ela que o AI/BI mostra e a homologação confere. O HTML e o React juntam essas páginas
+na de origem, com os botões no lugar deles (`botoes`, `esconde`, `barra`): cada clique muda só o que o bookmark guarda, como no Power BI."""
 from __future__ import annotations
 
 
@@ -33,6 +34,65 @@ def _estado(bookmark: dict, pid: str) -> tuple[dict, dict] | None:
     return fica(vis), fica(gru)
 
 
+def _escolhas(bookmark: dict, pid: str, slicers: list[str]) -> tuple[dict, bool]:
+    """({segmentação: condição, ou None para nenhuma escolha}, há filtro que não se aplica aqui). Vazio quando o bookmark não guarda dados."""
+    op = bookmark.get("options") or {}
+    ex = bookmark.get("explorationState") or {}
+    sec = (ex.get("sections") or {}).get(pid)
+    if op.get("suppressData") or not sec:
+        return {}, False
+    from leitor import _selecao, _tem_selecao
+    alvo = set(op.get("targetVisualNames") or []) if op.get("applyOnlyToTargetVisuals") else None
+    out, sobra = {}, any((f or {}).get("filter") for x in (ex, sec) for f in ((x.get("filters") or {}).get("byExpr") or []))
+    for k, v in (sec.get("visualContainers") or {}).items():
+        if alvo is not None and k not in alvo:
+            continue
+        sobra = sobra or any((f or {}).get("filter") for f in ((v or {}).get("filters") or {}).get("byExpr") or [])
+        if k in slicers:
+            o = ((v or {}).get("singleVisual") or {}).get("objects") or {}
+            o = {"general": (o.get("general") or []) + ((o.get("merge") or {}).get("general") or [])}
+            out[k] = _selecao(o)
+            sobra = sobra or _tem_selecao(o) and not out[k]
+    return out, sobra
+
+
+def _botoes(pagina, vs, pais, grupos, bookmarks, proprio) -> dict:
+    """O que cada bookmark muda nesta página, para o clique no HTML e no React."""
+    ids, slicers, out = {v["id"] for v in vs}, [v["id"] for v in vs if v["tipo"] in FILTROS], []
+    for b in bookmarks:
+        vis, gru = _estado(b, pagina["id"]) or ({}, {})
+        vis, gru = {k: x for k, x in vis.items() if k in ids}, {k: x for k, x in gru.items() if k in grupos}
+        escolhe, sobra = _escolhas(b, pagina["id"], slicers)
+        if vis or gru or escolhe:
+            out.append({"id": b.get("name"), "nome": b.get("displayName") or "outra visão", "grupo": b.get("_grupo"), "vis": vis, "gru": gru, "escolhe": escolhe, "sobra": sobra})
+    if not out:
+        return {}
+    return {"botoes": out, "esconde": {"v": {v["id"]: [proprio[v["id"]], *(g for g, _ in _ancestrais(pais.get(v["id"]), grupos))] for v in vs}, "g": {g: bool(d["oculto"]) for g, d in grupos.items()}}}
+
+
+def aparece_com(esconde: dict, estado: dict, vid: str) -> bool:
+    e = esconde["v"].get(vid)
+    return not e or not estado["v"].get(vid, e[0]) and not any(estado["g"].get(g, esconde["g"].get(g)) for g in e[1:])
+
+
+def barra(pg: dict, filhas: list[dict]) -> list[str]:
+    """Os bookmarks que mostram algo novo e a que nenhum botão da página leva: ganham um botão em cima dela."""
+    lugar = [(e["o"], [e["marca"]]) for p in (pg, *filhas) for e in p.get("enfeites") or [] if e.get("marca")] + [(n["o"], n["botoes"]) for p in (pg, *filhas) for n in p.get("navegadores") or []]
+    por, feitos, vistos, fila = {b["id"]: b for b in pg["botoes"]}, set(), set(), [{"v": {}, "g": {}}]
+    while fila and len(vistos) < 200:
+        e = fila.pop(0)
+        for o, bs in lugar:
+            for b in bs if aparece_com(pg["esconde"], e, o) else []:
+                if b in por:
+                    feitos.add(b)
+                    novo = {"v": {**e["v"], **por[b]["vis"]}, "g": {**e["g"], **por[b]["gru"]}}
+                    k = repr((sorted(novo["v"].items()), sorted(novo["g"].items())))
+                    if k not in vistos:
+                        vistos.add(k)
+                        fila.append(novo)
+    return [p["marca"] for p in filhas if p.get("marca") not in feitos]
+
+
 def _com_dado(v) -> bool:
     return any(v["papeis"].values())
 
@@ -58,6 +118,8 @@ def montar(pagina: dict, pais: dict, grupos: dict, bookmarks: list[dict]) -> lis
         for _, g in _ancestrais(pais.get(v["id"]), grupos):
             v["x"], v["y"] = v["x"] + g["x"], v["y"] + g["y"]
         v["oculto"] = not aparece(v["id"], {}, {})
+    if not pagina.get("dica"):
+        pagina.update(_botoes(pagina, vs, pais, grupos, bookmarks, proprio))
     falta = {v["id"] for v in vs if v["oculto"] and _com_dado(v)}
     if not falta or pagina.get("dica"):
         return [pagina]
@@ -66,6 +128,9 @@ def montar(pagina: dict, pais: dict, grupos: dict, bookmarks: list[dict]) -> lis
         e = _estado(b, pagina["id"])
         if e:
             opcoes.append((b, {v["id"] for v in vs if aparece(v["id"], *e)}))
+    for v in vs:                           # a segmentação que mora num painel escondido filtra a página toda, com o painel aberto ou não
+        if v["tipo"] in FILTROS and v["oculto"] and any(v["id"] in m for _, m in opcoes):
+            v["no_botao"] = True
     saida, ja, nomes = [pagina], {v["id"] for v in vs if not v["oculto"]}, set()
     while falta and opcoes:
         b, mostra = max(opcoes, key=lambda o: len(o[1] & falta))
@@ -78,10 +143,8 @@ def montar(pagina: dict, pais: dict, grupos: dict, bookmarks: list[dict]) -> lis
         nomes.add(nome)
         novos = [v for v in vs if v["id"] in mostra - ja]
         mostra = {v["id"] for v in vs if v["id"] in mostra and (v["id"] not in ja or v["tipo"] in FILTROS or not any(_cobre(n, v) for n in novos))}
-        nova = {**pagina, "id": f"{pagina['id']}~{len(saida)}", "titulo": f"{pagina['titulo']} · {nome}", "visao": nome, "visuais": [{**v, "oculto": False, "repetido": v["id"] in ja} for v in vs if v["id"] in mostra]}
-        nova["visuais"] += [{**v, "oculto": True, "repetido": True} for v in vs if v["id"] not in mostra and v["tipo"] in FILTROS and v.get("selecao")]      # escondido, mas filtra
-        if not (b.get("options") or {}).get("suppressData"):
-            nova["visao_filtra"] = True
+        nova = {**{k: x for k, x in pagina.items() if k not in ("botoes", "esconde")}, "mae": pagina["id"], "marca": b.get("name"), "id": f"{pagina['id']}~{len(saida)}", "titulo": f"{pagina['titulo']} · {nome}", "visao": nome, "visuais": [{**v, "oculto": False, "repetido": v["id"] in ja or v["tipo"] in FILTROS} for v in vs if v["id"] in mostra]}
+        nova["visuais"] += [{**v, "oculto": True, "repetido": True} for v in vs if v["id"] not in mostra and v["tipo"] in FILTROS and (v.get("selecao") or v.get("no_botao") or not v["oculto"])]      # escondido, mas filtra
         for v in vs:
             if v["id"] in mostra & falta:
                 v["mostrado_em"] = nova["titulo"]
@@ -94,8 +157,10 @@ def montar(pagina: dict, pais: dict, grupos: dict, bookmarks: list[dict]) -> lis
 def avisos(paginas: list[dict]) -> list[str]:
     vs = [p for p in paginas if p.get("visao")]
     out = [f"{len(vs)} página(s) criada(s) para o que só aparece por um botão (bookmark): {', '.join(p['titulo'] for p in vs[:6])}{' e outras' if len(vs) > 6 else ''}."] if vs else []
-    f = [p["titulo"] for p in vs if p.get("visao_filtra")]
-    return out + ([f"O bookmark também pode guardar filtros, que não são aplicados: confira {', '.join(f[:6])}."] if f else [])
+    if vs:
+        out[0] += " No HTML e no React, elas ficam dentro da página de origem, com os botões."
+    f = [f"{b['nome']} ({p['titulo']})" for p in paginas for b in p.get("botoes") or [] if b["sobra"]]
+    return out + ([f"O botão guarda filtros que não são aplicados aqui: confira {', '.join(f[:6])}."] if f else [])
 
 
 def testes(ok) -> None:
@@ -138,7 +203,7 @@ def testes(ok) -> None:
     sem_alvo = marca("Produto", {"C": False, "B": False}, {"g2": {}}, alvo=["g2"])
     ok("visões: o estado de quem não é alvo do bookmark não vale", {v["id"] for v in ler(base, [sem_alvo])[1]["visuais"]} == {"B", "D"})
     ok("visões: bookmark que não mexe no que aparece não vira página", len(ler(base, [{**troca, "options": {**troca["options"], "suppressDisplay": True}}])) == 1)
-    ok("visões: bookmark que guarda filtro é avisado", any("filtros" in a for a in avisos(ler(base, [{**troca, "options": {"suppressData": False}}]))) and not any("filtros" in a for a in avisos(pg)))
+    ok("visões: bookmark que guarda filtro é avisado", any("filtros" in a for a in avisos(ler(base, [{**troca, "options": {"suppressData": False}, "explorationState": {**troca["explorationState"], "filters": {"byExpr": [{"filter": {"Where": []}}]}}}]))) and not any("filtros" in a for a in avisos(pg)))
     modelo = T.lido(T.arquivo(T.layout([]), T.tmsl()))["modelo"]
     inv = {"nome": "r", "modelo": modelo, "relatorio": {"paginas": pg, "filtros": []}, "avisos": []}
     plano = Q.Plano(inv).dic()

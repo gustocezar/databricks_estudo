@@ -449,10 +449,20 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
             "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
             "selecao_nao_lida": _tem_selecao(objs) and not _selecao(objs),
             "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
+            **_clique(cfg.get("visualType"), objs, caixa),
             "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs),
             "estilo": aparencia.ler(cfg.get("visualType", "?"), objs, caixa, sum(len(x) for x in (papeis or {}).values())),
             **(_matriz(cfg, objs) if cfg.get("visualType") in ("pivotTable", "matrix") else {}),
             **({"recurso": aparencia.recurso(objs)} if cfg.get("visualType") == "image" else {})}
+
+
+def _clique(tipo, objs, caixa) -> dict:
+    """O bookmark que o clique aplica (forma, imagem ou botão) ou a lista de bookmarks do navegador."""
+    if tipo == "bookmarkNavigator":
+        return {"navega": {"grupo": _valor_obj(objs, "bookmarks", "bookmarkGroup") or None, "aberto": _valor_obj(objs, "bookmarks", "selectedBookmark") or None}}
+    if _valor_obj(caixa, "visualLink", "type") == "Bookmark" and _valor_obj(caixa, "visualLink", "show") is not False and isinstance(b := _valor_obj(caixa, "visualLink", "bookmark"), str) and b:
+        return {"marca": b}
+    return {}
 
 
 def _rotulos(objs) -> list[dict]:
@@ -519,6 +529,10 @@ def ler_pbir(arq: dict[str, str]) -> dict:
     rel = js.get("report.json", {})
     ordem = js.get("pages/pages.json", {}).get("pageOrder") or sorted({k.split("/")[1] for k in js if k.startswith("pages/") and k.count("/") > 1})
     marcas, paginas = [js[k] for k in sorted(js) if k.startswith("bookmarks/") and k.endswith(".bookmark.json")], []
+    itens = js.get("bookmarks/bookmarks.json", {}).get("items") or []
+    pasta = {f: g.get("name") for g in itens for f in g.get("children") or []}
+    posto = {n: i for i, n in enumerate(n for g in itens for n in g.get("children") or [g.get("name")])}
+    marcas = [{**b, "_grupo": pasta.get(b.get("name"))} for b in sorted(marcas, key=lambda b: posto.get(b.get("name"), len(posto)))]
     for pid in ordem:
         p = js.get(f"pages/{pid}/page.json")
         if not p:
@@ -555,9 +569,9 @@ def _js(x, vazio):
     return x if x is not None else vazio
 
 
-def _marcas(lista) -> list[dict]:
+def _marcas(lista, pasta=None) -> list[dict]:
     """Os bookmarks do formato antigo, também os que estão em pastas."""
-    return [x for b in lista or [] for x in (_marcas(b["children"]) if b.get("children") else [b])]
+    return [x for b in lista or [] for x in (_marcas(b["children"], b.get("name")) if b.get("children") else [{**b, "_grupo": pasta}])]
 
 
 def ler_layout(doc: dict) -> dict:

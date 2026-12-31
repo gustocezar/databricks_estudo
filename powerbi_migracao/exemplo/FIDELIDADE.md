@@ -2,7 +2,7 @@
 
 De 36 visuais com conteúdo: 36 iguais, 0 com troca, 0 traduzidos pelo agente (a conferir) e 0 pendentes.
 
-Vale para as três entregas: o destaque cruzado ao clicar num gráfico, os botões de indicador (bookmarks), o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. Cores por regra dentro de tabela também não. O que só aparecia por um bookmark está numa página própria, com o nome dele.
+Vale para as três entregas: o destaque cruzado ao clicar num gráfico, o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. Cores por regra dentro de tabela também não. Os botões (bookmarks) funcionam dentro da página no HTML e no React; no AI/BI, o que só aparecia por um deles está numa página própria, com o nome dele.
 
 ## Visual por visual
 
