@@ -23,6 +23,47 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.20.0 · 01/01/2027 · a migração do Power BI que se parece com o original
+
+Versão menor sobre a v1.19.1. É a versão do [teste externo](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.
+
+### O que entrou
+
+- **Relatório migrado mais fiel ao Power BI:** mais fórmulas traduzidas, filtro nos dois sentidos, filtros combinados, período escolhido na tela, matriz com subtotal que
+  abre e fecha, campos extras na dica, botões do original e clique num item que filtra os outros visuais.
+- **Visual novo:** estilo moderno e modo escuro no relatório migrado, e uma galeria de modelos de relatório animados para os painéis.
+- **Mapa do modelo:** `migrar.py mapa` desenha as tabelas e relações do Power BI e diz quais existem no Unity Catalog.
+- **Vários relatórios:** `migrar.py proximo` diz onde cada um está, e há um [guia para o Copilot](../powerbi_migracao/FLUXO_COPILOT.md).
+- **Teste externo:** o roteiro diz o que fazer com o shell do Copilot bloqueado e como rodar com e sem hooks.
+- **Documentação:** README com fluxos animados e índice, uma apresentação única do projeto e a licença MIT.
+
+### O que foi corrigido
+
+- SQL longo no Windows, e busca de dados que continua de onde parou.
+- Painéis: nome do banco tratado como texto, mês em ordem e total só do que se soma.
+- Dois testes que falhavam de vez em quando no GitHub (L170).
+
+### Atenção ao atualizar
+
+- Relatório já lido volta para a etapa de leitura, porque o programa da migração mudou. O `migrar.py proximo` avisa.
+- Painel HTML já gerado continua com os defeitos até ser desenhado de novo.
+
+### O que mudou no workspace
+
+- Nenhum deploy faz parte desta versão. O app `painel-carteira` no ar segue com o código anterior.
+
+### Como foi conferida
+
+- Sem rede, em 01/01: 73 de 73 testes e 818 de 818 mutantes pegos, no Mac.
+- A tag só é criada depois do CI verde no commit dela, no Linux e no Windows.
+
+### Limitações conhecidas
+
+- Nenhum número foi comparado com um Power BI real nesta versão. As consultas novas rodaram no DuckDB, com dado fictício, e não no Databricks.
+- As telas novas do React não foram vistas num navegador.
+- O Copilot não foi provado seguindo o fluxo do começo ao fim, nem os modos com e sem hooks no Windows.
+- Continuam valendo as da v1.19.0.
+
 ## v1.19.1 · 27/12/2026 · o slide diz com que filtro o número foi calculado
 
 Correção sobre a v1.19.0. É a versão do [teste externo](../specs/harness/ROTEIRO_TRABALHO.md), que decide se a `v2.0.0` pode sair.

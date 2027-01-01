@@ -13,8 +13,8 @@ Um framework para Databricks e Power BI: lê uma base ou um relatório, mostra o
 - **O caso de referência:** o **pós-venda de seguro de vida** (parcelas pendentes de pagamento), de ponta a ponta no **Databricks Free Edition**, com dados
   **sintéticos** gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen).
 
-**Situação em 01/01/2027:** última versão publicada, a [v1.19.1](docs/VERSOES.md). Depois dela entraram a galeria de modelos animados e, no relatório migrado,
-filtros, subtotais, dicas e cliques entre os gráficos. Falta o teste com um relatório real em outro ambiente; a v2.0.0 sai depois dele. O que está provado e o que
+**Situação em 01/01/2027:** última versão publicada, a [v1.20.0](docs/VERSOES.md), com a galeria de modelos animados e, no relatório migrado, filtros, subtotais,
+dicas e cliques entre os gráficos. Falta o teste com um relatório real em outro ambiente; a v2.0.0 sai depois dele. O que está provado e o que
 falta está no [quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
 
 ## Índice
@@ -171,7 +171,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
 | [Apresentações](docs/apresentacoes/README.md) | para explicar o projeto: uma que reúne tudo, com índice central, e as duas que a formam, a animada e sem código, para quem decide, e a dos módulos, comandos e resultado esperado |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
-| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.19.1, de 27/12) |
+| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.20.0, de 01/01/2027) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |
 
 <details>

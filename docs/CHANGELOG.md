@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### v1.20.0: a migração do Power BI que se parece com o original
+- **O que mudou:** versão nova, que reúne o que entrou desde a v1.19.1; a página do repositório no GitHub ganha descrição e tópicos.
+- **Por quê:** pedido do dono; o teste externo passa a ter uma versão exata para citar.
+- **Onde:** `docs/VERSOES.md`, `README.md`, `docs/README.md`; tag, release, descrição e tópicos no GitHub.
+- **Conferência:** 73 de 73 testes sem rede e 818 de 818 mutantes pegos, no Mac; painéis do workspace conferidos pela API. A tag só sai com o CI verde no Linux e no Windows.
+- **Não verificado:** nenhum número contra um Power BI real; as consultas novas no Databricks; o inventário de tags do workspace, que não foi rodado de novo; as capas das apresentações, que ainda citam a v1.19.1.
+- **Docs atualizadas:** versões, README e situação · trilha, playbook e lições: nenhuma
+
 ### O Copilot pode ler nomes e fórmulas no teste externo
 - **O que mudou:** a D-109 registra que o Copilot pode ler nomes de tabelas, de colunas e fórmulas no ambiente do teste externo; o teste segue com ele.
 - **Por quê:** resposta do dono em 01/01, à pergunta 3 da parte 0 do roteiro.
