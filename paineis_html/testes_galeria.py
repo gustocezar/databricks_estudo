@@ -98,6 +98,36 @@ def rodar() -> int:
         return True
     a = sete["atraso"]["dados"]
     ok("faixa sem valor: a parte do mês não é calculada, e a tela diz", a["composicao"]["somas"][-1] is None and all(l[-1] is None for l in a["composicao"]["partes"]) and "Falta o valor" in a["frases"][0], a["frases"])
+    d = muda()
+    for ds in d["datasets"].values():
+        ds["linhas"].reverse()
+    mi = {k: m["dados"] for k, m in G.montar(spec, d)["modelos"].items()}
+    ok("com o ORDER BY invertido, tendência, cartões e frases são os mesmos", mi["executivo"]["tendencia"] == ms["executivo"]["tendencia"] and mi["executivo"]["cartoes"] == ms["executivo"]["cartoes"] and all(mi[k]["frases"] == ms[k]["frases"] for k in ms if ms[k]), mi["executivo"]["frases"])
+    s5 = copy.deepcopy(spec)
+    for _, w in P.widgets(s5):
+        if w["tipo"] == "tabela":
+            w["colunas"] = [x for x in w["colunas"] if x["coluna"] != "saldo_em_aberto"]
+    f5 = G.montar(s5, dados)["modelos"]["fila"]["dados"]
+    ok("média não vira total nem ordem: a fila usa a quantidade, que se soma", f5["grupos"]["nome"] == "Pendências" and f5["grupos"]["formato"] == "quantidade", f5["grupos"]["nome"])
+    s6, d6 = copy.deepcopy(spec), muda()
+    for _, w in P.widgets(s6):
+        if w.get("serie"):
+            w["y"] = "ticket_medio_pendencia"
+        if w.get("coluna") == "valor_recuperado":
+            w["coluna"] = "ticket_medio_pendencia"
+    for nd in ("ds_faixa", "ds_recuperacao"):
+        d6["datasets"][nd]["colunas"][2] = "ticket_medio_pendencia"
+    m6 = G.montar(s6, d6)["modelos"]
+    ok("média por faixa não vira parte do total em nenhum modelo", not any(m6[k]["dados"] for k in ("atraso", "variacao", "corrida")) and m6["executivo"]["dados"]["composicao"] is None, [k for k in m6 if m6[k]["dados"]])
+    s7 = copy.deepcopy(s5)
+    for _, w in P.widgets(s7):
+        if w["tipo"] == "tabela":
+            for x in w["colunas"]:
+                if x["coluna"] == "pendencias_em_aberto":
+                    x["coluna"] = "clientes_com_pendencia"
+    d7 = muda()
+    d7["datasets"]["ds_produto"]["colunas"][2] = "clientes_com_pendencia"
+    ok("contagem distinta também fica fora da fila", G.montar(s7, d7)["modelos"]["fila"]["dados"] is None)
     r = ms["fila"]["grupos"]["linhas"]
     ok("mês com buraco não vira variação", sete["variacao"]["dados"] is None or not sete["variacao"]["dados"]["faixas"], sete["variacao"]["dados"] and sete["variacao"]["dados"]["titulo"])
     v = ms["variacao"]
@@ -200,6 +230,7 @@ def rodar() -> int:
         ok("na tela estreita, a cascata deita", est.get("variacao", {}).get("ops", [{}])[0].get("yAxis", {}).get("type") == "category" and t["variacao"]["ops"][0]["xAxis"]["type"] == "category", est.get("erro"))
         tm = tela_meta(gm)
         ok("a tela da meta mostra as frases, a barra, o traço e os desvios", all(f in tm["texto"] for f in me["frases"]) and tm["ops"][0]["series"][0]["data"] == me["real"] and tm["ops"][0]["series"][1]["data"] == me["meta"] and [x["value"] for x in tm["ops"][1]["series"][0]["data"]] == me["desvio"] and len(tm["ops"]) == 3 and tm["ops"][2]["series"][0]["data"] == me["somado"] and abs(me["somado"][-1] - sum(me["desvio"])) < 0.01, tm)
+    ok("nas dicas, nome do banco com marcação entra como texto", not (dx := dicas(g, gm)), dx)
     sg = copy.deepcopy(g)
     sg["modelos"]["atraso"].update(dados=None, falta=["dois meses"])
     u = subprocess_sem(sg)
@@ -219,6 +250,24 @@ def subprocess_sem(g) -> bool:
         return False
     cs, vitrine = json.loads(r.stdout)
     return vitrine and ["atraso", True, True] in cs and [x[0] for x in cs if x[1]] == ["atraso", "meta"]
+
+
+def dicas(g, gm) -> list[str]:
+    """As dicas que escrevem HTML, com nome malicioso em todo item, mês e título. Devolve as que deixam a marcação passar."""
+    mau = "<img src=x onerror=alert(1)>"
+
+    def suja(o):
+        return {k: (v if k in ("formato", "frases", "textos", "contra") else suja(v)) for k, v in o.items()} if isinstance(o, dict) else [suja(x) for x in o] if isinstance(o, list) else mau if isinstance(o, str) else o
+    ruim = copy.deepcopy(g)
+    for k, m in ruim["modelos"].items():
+        m["dados"] = suja(copy.deepcopy((gm if k == "meta" else g)["modelos"][k]["dados"]))
+    casos = {"json": {"galeria": ruim, "cores": G.cores()}}
+    fim = """const r = []; let n = 0; for (const h of ['executivo', 'atraso', 'fila', 'variacao', 'meta', 'safra', 'corrida']) { feitos = []; location.hash = '#' + h; ouve.hashchange(); const M = '<img src=x onerror=alert(1)>';
+      for (const g of feitos) for (const o of [g.op, ...g.mais]) { const f = o.tooltip && o.tooltip.formatter; if (!f) continue; n++; const t = f({ name: M, dataIndex: 1, marker: '', value: [0, 0, 1] }); if (t.includes('<img') || !t.includes('&#60;img')) r.push(h + ': ' + t); } }
+      if (n < 5) r.push('só ' + n + ' dicas conferidas'); console.log(JSON.stringify(r));"""
+    js = f"const casos = {json.dumps(casos, ensure_ascii=False)};\n{TELA}\n{(G.WEB / 'galeria.js').read_text(encoding='utf-8')}\n{fim}"
+    r = subprocess.run([shutil.which("node"), "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+    return json.loads(r.stdout) if r.returncode == 0 else [r.stderr[-400:]]
 
 
 def tela_meta(g) -> dict:

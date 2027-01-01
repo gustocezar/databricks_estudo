@@ -234,3 +234,5 @@ simples:
   L172: {parecidas: [L168], trava: {tipo: teste, arquivo: governanca/sql_util.py, trecho: "SQL longo vai por arquivo, inteiro, e o arquivo some no fim"}}
   L173: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_formulas.py, trecho: "USERELATIONSHIP com acumulado: soma as baixas até o fim do mês"}}
   L174: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_tela.py, trecho: "cada combinação é igual à consulta do React"}}
+  L175: {parecidas: [], trava: {tipo: teste, arquivo: paineis_html/testes_desenho.py, trecho: "nome do banco com marcação entra como texto, na tela de"}}
+  L176: {parecidas: [L158], trava: {tipo: teste, arquivo: paineis_html/testes_desenho.py, trecho: "ORDER BY do mais novo para o mais antigo dá o mesmo cartão"}}

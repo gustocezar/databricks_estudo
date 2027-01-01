@@ -102,7 +102,7 @@ def datas(valores):
 
 def _grafico(w: dict, ds: dict) -> list[dict]:
     """O primeiro gráfico do painel, nativo do Teams. Quem não mostra gráfico recebe os valores em texto (fallback)."""
-    ls, pct = P.linhas_dict(ds), w["formato"] == "percentual"
+    ls, pct = P.linhas_dict(ds) if w["tipo"] == "barra_h" else P.no_tempo(P.linhas_dict(ds)), w["formato"] == "percentual"
     eixo, y = w.get("x") or w.get("categoria"), w["y"]
     num = lambda v: round(v * 100, 2) if pct else v
     _mes = datas([l[eixo] for l in ls])

@@ -970,3 +970,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L174** Filtro em "Todos" não é filtro. Em 31/12, a comparação do HTML com o React mostrou que, no React e no AI/BI, a venda sem cadastro sumia do gráfico só porque
   havia um filtro na tela, mesmo aberto: o código olhava se existia uma condição, e não se ela estava valendo. **Faça assim:** toda condição que a pessoa liga e desliga traz junto
   a forma de saber que está desligada; e duas saídas que respondem à mesma pergunta são comparadas entre si, combinação por combinação. (`powerbi_migracao/dax.py`)
+- **L175** Nome que vem do banco é texto, nunca HTML. Em 31/12, uma revisão independente achou a dica da galeria escrevendo o nome direto na página; ao conferir,
+  a tabela e a legenda do painel HTML faziam o mesmo, e um nome com código rodava ao abrir. Todo nome passa por `seguro` antes de virar HTML, e achado de revisão
+  se procura também nos vizinhos.
+- **L176** Tela nova pergunta à ficha o que se soma e põe o tempo em ordem antes da conta. Em 31/12, a galeria somou ticket médio entre produtos, e o cartão tomou a
+  última linha do SQL como o mês atual: com `ORDER BY mes DESC`, mostrava o mais antigo. Nenhuma regra avisava, porque os exemplos usavam saldo, em ordem.

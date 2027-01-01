@@ -224,6 +224,7 @@ class Baralho:
 
     def widget(self, w, alto=316):
         ls = P.linhas_dict(self.dados["datasets"][w["dataset"]])
+        ls = ls if w["tipo"] in ("tabela", "barra_h") else P.no_tempo(ls)
         fm = lambda f: {"t": "texto"} if f == "texto" else P.FORMATO_MOTOR.get(f, {"t": "numero"})      # noqa: E731
         nota = ""
         if w["tipo"] == "tabela":
@@ -301,7 +302,7 @@ def eixo(ys) -> str:
 
 def cartao_incompleto(b, w) -> str:
     """O que falta para o número do cartão valer: na soma, qualquer valor; no último, ele e o anterior com que se compara."""
-    ls, c = P.linhas_dict(b.dados["datasets"][w["dataset"]]), w["coluna"]
+    ls, c = P.no_tempo(P.linhas_dict(b.dados["datasets"][w["dataset"]])), w["coluna"]
     ag = w.get("agregacao", "ultimo")
     if ag == "soma":
         tot = next((i for i in b.inds if i["dataset"] == w["dataset"] and i["coluna"] == c and i["total"] and i["falta"]), None)

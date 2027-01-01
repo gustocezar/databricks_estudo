@@ -59,7 +59,7 @@ def cartoes(spec, dados) -> list[dict]:
             continue
         ds, f = dados["datasets"][w["dataset"]], w.get("formato", "numero")
         v, ant = P.valor_kpi(w, ds)
-        hist = [x[w["coluna"]] for x in P.linhas_dict(ds)] if w.get("agregacao", "ultimo") == "ultimo" else []
+        hist = [x[w["coluna"]] for x in P.no_tempo(P.linhas_dict(ds))] if w.get("agregacao", "ultimo") == "ultimo" else []
         d = None if v is None or ant is None else v - ant
         out.append({"titulo": w.get("titulo") or fic.get(w.get("kpi"), {}).get("nome", w["coluna"]), "valor": v, "formato": f, "texto": "Incompleto" if v is None else P.fmt(v, f), "aviso": P.aviso_kpi(w, ds), "historia": hist,
                     "delta": None if d is None else {"valor": d, "texto": P.fmt_delta(abs(d), f), "frente": w.get("rotulo_comparacao", "frente ao período anterior")}})
@@ -70,18 +70,18 @@ def tendencia(spec, dados):
     for _, w in P.widgets(spec):
         y = _y(w)
         if w["tipo"] in ("linha", "tendencia") and y and not w.get("serie"):
-            ls = P.linhas_dict(dados["datasets"][w["dataset"]])
+            ls = P.no_tempo(P.linhas_dict(dados["datasets"][w["dataset"]]))
             if sum(x[y] is not None for x in ls) >= 3:
                 return {"titulo": w.get("titulo") or _rotulo(w, y), "nome": _rotulo(w, y), "formato": w.get("formato", "numero"), "x": [periodo(x[w["x"]]) for x in ls], "y": [x[y] for x in ls]}
     return None
 
 
 def composicoes(spec, dados) -> list[dict]:
-    """Um valor que se soma, aberto por item em cada período. Percentual fica de fora: partes de percentual não se somam."""
-    out = []
+    """Um valor que se soma, aberto por item em cada período. Fica de fora o que a ficha diz que não se soma (média, percentual, contagem distinta)."""
+    out, fic = [], P.fichas()
     for _, w in P.widgets(spec):
         y = _y(w)
-        if w["tipo"] not in ("barra", "linha", "multiplos", "calor") or not y or not w.get("serie") or w.get("formato") in ("percentual", None):
+        if w["tipo"] not in ("barra", "linha", "multiplos", "calor") or not y or not w.get("serie") or w.get("formato") in ("percentual", None) or not P.soma_itens(w, y, fic, w.get("somavel")):
             continue
         ls = P.linhas_dict(dados["datasets"][w["dataset"]])
         if not ls or not all(MES.match(str(x[w["x"]])) for x in ls):
@@ -101,11 +101,12 @@ def composicoes(spec, dados) -> list[dict]:
 
 
 def grupos(spec, dados):
-    """A tabela que diz onde está o valor: um nome, um valor que se soma e, se houver, uma quantidade."""
+    """A tabela que diz onde está o valor: um nome, um valor que se soma e, se houver, uma quantidade. A ficha diz o que se soma."""
+    fic = P.fichas()
     for _, w in P.widgets(spec):
         if w["tipo"] == "tabela":
             cs = [c for c in w.get("colunas", []) if isinstance(c, dict)]
-            de = lambda f: [c for c in cs if c.get("formato") == f]      # noqa: E731
+            de = lambda f: [c for c in cs if c.get("formato") == f and (f == "texto" or P.soma_itens({}, c["coluna"], fic, c.get("somavel")))]      # noqa: E731
             nome, soma, qtd = de("texto"), de("moeda"), de("quantidade")
             if len(nome) != 1 or not (soma or qtd):
                 continue
@@ -127,7 +128,7 @@ def nao_fecha(spec, dados, c) -> list[str]:
     """O mesmo valor, no mesmo mês, tem de ser igual no cartão e na soma das partes. Diferença acima de meio por cento vira aviso na tela."""
     for _, w in P.widgets(spec):
         if c and w["tipo"] == "kpi" and w["coluna"] == c["coluna"] and w.get("agregacao", "ultimo") == "ultimo" and c["somas"][-1]:
-            ls = P.linhas_dict(dados["datasets"][w["dataset"]])
+            ls = P.no_tempo(P.linhas_dict(dados["datasets"][w["dataset"]]))
             v = ls[-1][w["coluna"]]
             if v is not None and any(str(x) == c["fim"] for x in ls[-1].values()) and abs(v - c["somas"][-1]) > abs(v) * 0.005:
                 return [f"⚠ Os números não fecham em {c['x'][-1]}: o cartão diz {P.fmt(v, c['formato'])}, e “{c['titulo']}” soma {P.fmt(c['somas'][-1], c['formato'])}."]
@@ -222,7 +223,7 @@ def m_meta(spec, dados):
         frases = [f"Em {xs[k]}, {nomes[0].lower()}: {P.fmt(real[k], f)}; {nomes[1].lower()}: {P.fmt(meta[k], f)}. " + (f"Ficou {P.fmt_delta(abs(desvio[k]), f)} {lado(desvio[k])}." if desvio[k] else "Ficou igual.")]
         frases.append(f"Ficou igual ou acima em {sum(d >= 0 for d in ok)} de {len(ok)} meses.")
         acum = None
-        if fic.get(w.get("kpi"), {}).get("aditividade") == "aditivo" and len(ok) == len(ls):      # só o que se soma entre meses tem acumulado
+        if fic.get(w.get("kpi"), {}).get("aditividade") == "aditivo" and fic.get(y, fic[w["kpi"]])["aditividade"] == "aditivo" and len(ok) == len(ls):      # só o que se soma entre meses tem acumulado
             acum = [[sum(v[:i + 1]) for i in range(len(v))] for v in (real, meta)]
             d = acum[0][-1] - acum[1][-1]
             frases.append(f"Somando de {xs[0]} a {xs[-1]}, " + (f"está {P.fmt(abs(d), f)} {lado(d)}." if d else "está igual."))

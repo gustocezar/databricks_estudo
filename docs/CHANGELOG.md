@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Painéis HTML: nome do banco como texto, mês em ordem e só o que se soma
+- **O que mudou:**
+  - nome vindo do banco entra como texto nas dicas da galeria e na dica, na legenda e na tabela do painel HTML; antes, um nome com código rodava no navegador;
+  - cartão, linha do tempo e frases vão do mês mais antigo ao mais novo, qualquer que seja o `ORDER BY`, no HTML, na galeria, nas apresentações, no cartão do Teams e no app React;
+  - a galeria pergunta à ficha o que se soma: média, percentual e contagem distinta não viram total, parte nem ordem; coluna sem ficha só entra com `somavel: true`;
+  - a H05 recusa também a barra empilhada de indicador que não se soma;
+  - `tela.py` passou a contar na versão do programa da migração: os relatórios já lidos voltam para a primeira etapa.
+- **Por quê:** uma revisão independente do commit `1c4d2f8` achou quatro pontos, todos confirmados; a tabela, a legenda e a dica do painel apareceram ao conferir.
+- **Onde:** `paineis_html/` (`painel_html.py`, `galeria.py`, `galeria_web/`, `apresentacao.py`, `estudio_teams.py`, `appkit_modelo/`, `testes_desenho.py`, novo), `powerbi_migracao/proximo.py` e `governanca/mutantes.py`.
+- **Conferência:** `painel_html.py testar` 91/91, `galeria.py testar` 55/55, `proximo.py` 17/17; 17 mutantes novos pegos; no navegador, o nome malicioso rodou na página sem a trava e não rodou com ela; bateria sem rede sem falha.
+- **Não verificado:** o `tsc` e a tela do app React depois da mudança (a conta foi conferida no Node); o `painel-carteira` no ar, que segue com o código antigo até um deploy. Painel HTML já gerado continua com o defeito até ser desenhado de novo.
+- **Docs atualizadas:** README de `paineis_html`, quadro 09 · lições (L175, L176) · trilha e playbook: nenhuma
+
 ### Galeria de relatórios: mais quatro modelos
 - **O que mudou:**
   - entraram na galeria: de onde veio a variação, realizado e meta (serve para previsto × recebido), recuperação por safra e corrida do mês a mês; agora são sete;

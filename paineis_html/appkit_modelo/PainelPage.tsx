@@ -13,7 +13,7 @@ import {
   useAnalyticsQuery,
 } from '@databricks/appkit-ui/react';
 import { Forma } from './Forma';
-import { colunas, fmt, fmtDelta, opcoesDeitada, opcoesVertical, pivotar, rot, valorKpi, type Linha } from './formato';
+import { colunas, fmt, fmtDelta, noTempo, opcoesDeitada, opcoesVertical, pivotar, rot, valorKpi, type Linha } from './formato';
 import { CORES, PAINEL, type Widget } from './spec';
 
 type Resultado = { linhas: Linha[]; carregando: boolean; erro: string | null };
@@ -95,7 +95,8 @@ function Grafico({ w }: { w: Widget }) {
       options={opcoesDeitada(r.linhas, w.categoria!, w.y as string, w.rotulo ?? (w.y as string), CORES[0], w)} />;
   } else {
     const ys = Array.isArray(w.y) ? w.y : [w.y as string];
-    const { dados, series } = w.serie ? pivotar(r.linhas, w.x!, w.serie, ys[0]) : colunas(r.linhas, w.x!, ys, w.rotulos);
+    const ls = noTempo(r.linhas);
+    const { dados, series } = w.serie ? pivotar(ls, w.x!, w.serie, ys[0]) : colunas(ls, w.x!, ys, w.rotulos);
     const linha = w.tipo === 'linha';
     const props = { data: dados, xKey: w.x, yKey: series, colors: CORES, valueFormatter: fmtValor,
       height: w.altura ?? 300, showLegend: series.length > 1, ariaLabel: w.titulo,

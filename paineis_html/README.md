@@ -70,6 +70,8 @@ modelo que mais combina vem primeiro, com a prévia feita com os dados dela. Tro
 | Fila de prioridade | Operacional | uma tabela com um nome e um valor que se soma, em três linhas ou mais | a ordem por valor, com o acumulado, e o destaque ao clicar |
 
 - Modelo sem o dado de que precisa aparece apagado e diz o que falta.
+- O que se soma vem da ficha do indicador (`governanca/kpis/`): média, percentual e contagem distinta não viram total, parte nem ordem.
+  Coluna sem ficha só entra com `somavel: true`, no widget ou na coluna da tabela, escrito por quem sabe que ela se soma.
 - As frases e as contas saem do `galeria.py`, por regra, sem IA. A página só desenha. A sugestão também é por palavras do pedido.
 - Se o cartão e a soma das faixas discordam no mesmo mês, a página avisa.
 - A fila é por grupo (no exemplo, por produto), sem caso a caso e sem dado pessoal.
@@ -269,7 +271,7 @@ python3 paineis_html/painel_html.py consultar specs/.local/paineis/<nome>
 | H02 | erro | dataset sem linhas |
 | H03 | erro | widget usa coluna que o dataset não devolve |
 | H04 | erro | KPI sem ficha e sem motivo em `fora_das_fichas` |
-| H05 | erro | agregação proibida pela aditividade (saldo é semiaditivo; razão e contagem distinta não somam) |
+| H05 | erro | agregação proibida pela aditividade (saldo é semiaditivo; razão e contagem distinta não somam), também na barra empilhada |
 | H06 | erro | identificador pessoal no dataset ou no SQL |
 | H07 | erro | número escrito em texto livre da especificação |
 | H08 | aviso | mais de 8 categorias na cor |

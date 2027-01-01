@@ -124,6 +124,11 @@ function fmt(v, f) {
   return Number.isInteger(v) ? br(v, 0) : br(v, 2);
 }
 function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+// do período mais antigo para o mais novo, qualquer que seja o ORDER BY (a mesma conta de no_tempo)
+function noTempo(ls) { const t = ls.length &amp;&amp; Object.keys(ls[0]).find(c =&gt; ls.every(l =&gt; /^(?:19|20)\d{2}(?:-\d{2}.*)?$/.test(String(l[c]))));
+  return t ? [...ls].sort((a, b) =&gt; String(a[t]) &lt; String(b[t]) ? -1 : String(a[t]) &gt; String(b[t]) ? 1 : 0) : ls; }
+// nome que vem do banco é texto: nunca vira HTML
+const seguro = x =&gt; String(x).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; &#x27;&amp;#&#x27; + c.charCodeAt(0) + &#x27;;&#x27;);
 function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
 // a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
 function series(w, ls) {
@@ -141,14 +146,14 @@ function escala(max, min = 0) {
 }
 const dica = document.querySelector(&#x27;.dica&#x27;);
 function mostrarDica(ev, titulo, itens, f) {
-  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + seguro(rot(titulo)) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
   dica.style.display = &#x27;block&#x27;;
   const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
   dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
 }
 const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
 function legenda(alvo, ss) {
-  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
 }
 function eixos(svg, W, H, m, esc, xs, f, xPos) {
   const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
@@ -220,12 +225,12 @@ function grafBarraH(alvo, w, ls) {
 function tabela(w, ls, colsW) {
   const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
   const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
-  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
-    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(c.rotulo || c.coluna)}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;)))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
 }
 function desenhar() {
   document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
-    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    const w = S.widgets[box.dataset.widget], bruto = linhas(w.dataset), ls = w.tipo === &#x27;tabela&#x27; || w.tipo === &#x27;barra_h&#x27; ? bruto : noTempo(bruto), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
     if (w.motor) {
@@ -365,6 +370,11 @@ function fmt(v, f) {
   return Number.isInteger(v) ? br(v, 0) : br(v, 2);
 }
 function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+// do período mais antigo para o mais novo, qualquer que seja o ORDER BY (a mesma conta de no_tempo)
+function noTempo(ls) { const t = ls.length &amp;&amp; Object.keys(ls[0]).find(c =&gt; ls.every(l =&gt; /^(?:19|20)\d{2}(?:-\d{2}.*)?$/.test(String(l[c]))));
+  return t ? [...ls].sort((a, b) =&gt; String(a[t]) &lt; String(b[t]) ? -1 : String(a[t]) &gt; String(b[t]) ? 1 : 0) : ls; }
+// nome que vem do banco é texto: nunca vira HTML
+const seguro = x =&gt; String(x).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; &#x27;&amp;#&#x27; + c.charCodeAt(0) + &#x27;;&#x27;);
 function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
 // a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
 function series(w, ls) {
@@ -382,14 +392,14 @@ function escala(max, min = 0) {
 }
 const dica = document.querySelector(&#x27;.dica&#x27;);
 function mostrarDica(ev, titulo, itens, f) {
-  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + seguro(rot(titulo)) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
   dica.style.display = &#x27;block&#x27;;
   const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
   dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
 }
 const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
 function legenda(alvo, ss) {
-  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
 }
 function eixos(svg, W, H, m, esc, xs, f, xPos) {
   const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
@@ -461,12 +471,12 @@ function grafBarraH(alvo, w, ls) {
 function tabela(w, ls, colsW) {
   const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
   const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
-  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
-    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(c.rotulo || c.coluna)}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;)))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
 }
 function desenhar() {
   document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
-    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    const w = S.widgets[box.dataset.widget], bruto = linhas(w.dataset), ls = w.tipo === &#x27;tabela&#x27; || w.tipo === &#x27;barra_h&#x27; ? bruto : noTempo(bruto), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
     if (w.motor) {
@@ -606,6 +616,11 @@ function fmt(v, f) {
   return Number.isInteger(v) ? br(v, 0) : br(v, 2);
 }
 function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+// do período mais antigo para o mais novo, qualquer que seja o ORDER BY (a mesma conta de no_tempo)
+function noTempo(ls) { const t = ls.length &amp;&amp; Object.keys(ls[0]).find(c =&gt; ls.every(l =&gt; /^(?:19|20)\d{2}(?:-\d{2}.*)?$/.test(String(l[c]))));
+  return t ? [...ls].sort((a, b) =&gt; String(a[t]) &lt; String(b[t]) ? -1 : String(a[t]) &gt; String(b[t]) ? 1 : 0) : ls; }
+// nome que vem do banco é texto: nunca vira HTML
+const seguro = x =&gt; String(x).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; &#x27;&amp;#&#x27; + c.charCodeAt(0) + &#x27;;&#x27;);
 function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
 // a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
 function series(w, ls) {
@@ -623,14 +638,14 @@ function escala(max, min = 0) {
 }
 const dica = document.querySelector(&#x27;.dica&#x27;);
 function mostrarDica(ev, titulo, itens, f) {
-  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + seguro(rot(titulo)) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
   dica.style.display = &#x27;block&#x27;;
   const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
   dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
 }
 const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
 function legenda(alvo, ss) {
-  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
 }
 function eixos(svg, W, H, m, esc, xs, f, xPos) {
   const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
@@ -702,12 +717,12 @@ function grafBarraH(alvo, w, ls) {
 function tabela(w, ls, colsW) {
   const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
   const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
-  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
-    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(c.rotulo || c.coluna)}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;)))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
 }
 function desenhar() {
   document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
-    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    const w = S.widgets[box.dataset.widget], bruto = linhas(w.dataset), ls = w.tipo === &#x27;tabela&#x27; || w.tipo === &#x27;barra_h&#x27; ? bruto : noTempo(bruto), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
     if (w.motor) {
@@ -847,6 +862,11 @@ function fmt(v, f) {
   return Number.isInteger(v) ? br(v, 0) : br(v, 2);
 }
 function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+// do período mais antigo para o mais novo, qualquer que seja o ORDER BY (a mesma conta de no_tempo)
+function noTempo(ls) { const t = ls.length &amp;&amp; Object.keys(ls[0]).find(c =&gt; ls.every(l =&gt; /^(?:19|20)\d{2}(?:-\d{2}.*)?$/.test(String(l[c]))));
+  return t ? [...ls].sort((a, b) =&gt; String(a[t]) &lt; String(b[t]) ? -1 : String(a[t]) &gt; String(b[t]) ? 1 : 0) : ls; }
+// nome que vem do banco é texto: nunca vira HTML
+const seguro = x =&gt; String(x).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; &#x27;&amp;#&#x27; + c.charCodeAt(0) + &#x27;;&#x27;);
 function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
 // a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
 function series(w, ls) {
@@ -864,14 +884,14 @@ function escala(max, min = 0) {
 }
 const dica = document.querySelector(&#x27;.dica&#x27;);
 function mostrarDica(ev, titulo, itens, f) {
-  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + seguro(rot(titulo)) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
   dica.style.display = &#x27;block&#x27;;
   const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
   dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
 }
 const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
 function legenda(alvo, ss) {
-  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + seguro(s.nome) + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
 }
 function eixos(svg, W, H, m, esc, xs, f, xPos) {
   const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
@@ -943,12 +963,12 @@ function grafBarraH(alvo, w, ls) {
 function tabela(w, ls, colsW) {
   const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
   const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
-  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
-    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(c.rotulo || c.coluna)}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${seguro(fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;)))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
 }
 function desenhar() {
   document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
-    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    const w = S.widgets[box.dataset.widget], bruto = linhas(w.dataset), ls = w.tipo === &#x27;tabela&#x27; || w.tipo === &#x27;barra_h&#x27; ? bruto : noTempo(bruto), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
     if (w.motor) {

@@ -115,6 +115,25 @@ def linhas_dict(ds: dict) -> list[dict]:
     return [dict(zip(ds["colunas"], l)) for l in ds["linhas"]]
 
 
+PERIODO = re.compile(r"^(?:19|20)\d{2}(?:-\d{2}.*)?$")
+
+
+def no_tempo(ls: list[dict]) -> list[dict]:
+    """As linhas do período mais antigo para o mais novo, qualquer que seja o ORDER BY. Sem coluna de período, a ordem do SQL fica.
+    O JS do painel e o formato.ts fazem a mesma conta."""
+    tempo = next((c for c in ls[0] if all(PERIODO.match(str(l[c])) for l in ls)), None) if ls else None
+    return sorted(ls, key=lambda l: str(l[tempo])) if tempo else ls
+
+
+SOMAVEIS = ("aditivo", "semiaditivo")      # o semiaditivo soma entre itens do mesmo dia, e nunca entre meses
+
+
+def soma_itens(w: dict, coluna: str, fic: dict, declarado=False) -> bool:
+    """Se o valor da coluna se soma entre itens. Vale a ficha do kpi do widget e a da coluna; sem nenhuma, só com `somavel: true`."""
+    ks = [fic[i] for i in {w.get("kpi"), coluna} if i in fic]
+    return all(k["aditividade"] in SOMAVEIS for k in ks) if ks else declarado is True
+
+
 def widgets(spec):
     for p in spec.get("paginas", []):
         for w in p.get("widgets", []):
@@ -216,6 +235,9 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
                 r.append(achado("H04", onde, f"a cascata soma os itens: diga o kpi ({w.get('kpi')})"))
             if k and k["aditividade"] != "aditivo":
                 r.append(achado("H05", onde, f"a cascata soma os itens, e {k['id']} é {k['aditividade']}"))
+        for c in [w.get("y")] if w.get("empilhada") and isinstance(w.get("y"), str) else []:      # a pilha mostra o total das partes
+            if c in fic and not soma_itens(w, c, fic):
+                r.append(achado("H05", onde, f"a pilha soma as partes, e {c} é {fic[c]['aditividade']}"))
         if w["tipo"] == "kpi":
             if w.get("agregacao", "ultimo") not in AGREGACOES:
                 r.append(achado("H10", onde, f"agregação {w.get('agregacao')}"))
@@ -303,7 +325,7 @@ def fmt_delta(d, formato):
 
 
 def valor_kpi(w: dict, ds: dict):
-    """(valor, anterior) do KPI. ultimo: a última linha pela ordem do dataset; soma: todas; unico: a única linha.
+    """(valor, anterior) do KPI. ultimo: a linha do período mais novo (sem período, a última do dataset); soma: todas; unico: a única linha.
 
     Valor nulo não vira zero nem some da soma: o KPI sai None (Incompleto na tela), e aviso_kpi diz o motivo.
     """
@@ -314,6 +336,7 @@ def valor_kpi(w: dict, ds: dict):
         return (None if any(l[c] is None for l in ls) else sum(l[c] for l in ls)), None
     if ag == "unico":
         return ls[0][c], None
+    ls = no_tempo(ls)
     return ls[-1][c], (ls[-2][c] if ls[-1][c] is not None and w.get("comparacao") == "anterior" and len(ls) > 1 else None)
 
 
@@ -327,6 +350,7 @@ def aviso_kpi(w: dict, ds: dict) -> str:
     if ag == "unico":
         return "A consulta veio sem valor." if ls[0][c] is None else ""
     if ag != "soma":
+        ls = no_tempo(ls)
         if ls[-1][c] is None:
             return "A última linha veio sem valor."
         return "Sem comparação: a linha anterior veio sem valor." if w.get("comparacao") == "anterior" and len(ls) > 1 and ls[-2][c] is None else ""
@@ -412,6 +436,11 @@ function fmt(v, f) {
   return Number.isInteger(v) ? br(v, 0) : br(v, 2);
 }
 function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l => Object.fromEntries(d.colunas.map((c, i) => [c, l[i]]))); }
+// do período mais antigo para o mais novo, qualquer que seja o ORDER BY (a mesma conta de no_tempo)
+function noTempo(ls) { const t = ls.length && Object.keys(ls[0]).find(c => ls.every(l => /^(?:19|20)\d{2}(?:-\d{2}.*)?$/.test(String(l[c]))));
+  return t ? [...ls].sort((a, b) => String(a[t]) < String(b[t]) ? -1 : String(a[t]) > String(b[t]) ? 1 : 0) : ls; }
+// nome que vem do banco é texto: nunca vira HTML
+const seguro = x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
 // a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
 function series(w, ls) {
@@ -429,14 +458,14 @@ function escala(max, min = 0) {
 }
 const dica = document.querySelector('.dica');
 function mostrarDica(ev, titulo, itens, f) {
-  dica.innerHTML = '<b>' + rot(titulo) + '</b>' + itens.map(s => '<div><span><i style="background:' + (s.cor < 0 ? 'transparent' : cores()[s.cor % cores().length]) + '"></i>' + s.nome + '</span><span>' + fmt(s.v, f) + '</span></div>').join('');
+  dica.innerHTML = '<b>' + seguro(rot(titulo)) + '</b>' + itens.map(s => '<div><span><i style="background:' + (s.cor < 0 ? 'transparent' : cores()[s.cor % cores().length]) + '"></i>' + seguro(s.nome) + '</span><span>' + fmt(s.v, f) + '</span></div>').join('');
   dica.style.display = 'block';
   const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
   dica.style.left = x + 'px'; dica.style.top = y + 'px';
 }
 const esconderDica = () => dica.style.display = 'none';
 function legenda(alvo, ss) {
-  alvo.innerHTML = ss.length < 2 ? '' : ss.map(s => '<span><i style="background:' + cores()[s.cor % cores().length] + '"></i>' + s.nome + '</span>').join('');
+  alvo.innerHTML = ss.length < 2 ? '' : ss.map(s => '<span><i style="background:' + cores()[s.cor % cores().length] + '"></i>' + seguro(s.nome) + '</span>').join('');
 }
 function eixos(svg, W, H, m, esc, xs, f, xPos) {
   const g = el('g', {}, svg), tinta = 'currentColor';
@@ -508,12 +537,12 @@ function grafBarraH(alvo, w, ls) {
 function tabela(w, ls, colsW) {
   const cols = (colsW || Object.keys(ls[0] || {}).map(c => ({coluna: c}))).map(c => typeof c === 'string' ? {coluna: c} : c);
   const num = c => ls.some(l => typeof l[c.coluna] === 'number');
-  return '<div class="tabela-scroll"><table><thead><tr>' + cols.map(c => `<th class="${num(c) ? 'n' : ''}">${c.rotulo || c.coluna}</th>`).join('') +
-    '</tr></thead><tbody>' + ls.map(l => '<tr>' + cols.map(c => `<td class="${num(c) ? 'n' : ''}">${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : 'texto'))}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+  return '<div class="tabela-scroll"><table><thead><tr>' + cols.map(c => `<th class="${num(c) ? 'n' : ''}">${seguro(c.rotulo || c.coluna)}</th>`).join('') +
+    '</tr></thead><tbody>' + ls.map(l => '<tr>' + cols.map(c => `<td class="${num(c) ? 'n' : ''}">${seguro(fmt(l[c.coluna], c.formato || (num(c) ? w.formato : 'texto')))}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
 }
 function desenhar() {
   document.querySelectorAll('[data-widget]').forEach(box => {
-    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector('.grafico'), leg = box.querySelector('.legenda');
+    const w = S.widgets[box.dataset.widget], bruto = linhas(w.dataset), ls = w.tipo === 'tabela' || w.tipo === 'barra_h' ? bruto : noTempo(bruto), alvo = box.querySelector('.grafico'), leg = box.querySelector('.legenda');
     if (w.tipo === 'tabela') { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === 'tabela') { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = ''; return; }
     if (w.motor) {
@@ -1084,6 +1113,7 @@ def casos_cartao(formato: str) -> list[tuple[str, bool]]:
         ("último valor nulo fica incompleto", comp, ["mes", "v"], serie[:2] + [["2026-12", None]], [None, None, "A última linha veio sem valor."]),
         ("anterior nulo tira a comparação, e diz", comp, ["mes", "v"], [serie[0], ["2026-11", None], serie[2]], [6, None, "Sem comparação: a linha anterior veio sem valor."]),
         ("último com anterior compara sem aviso", comp, ["mes", "v"], serie, [6, 9, ""]),
+        ("do mês mais novo para o mais antigo, o último ainda é o mais novo", comp, ["mes", "v"], serie[::-1], [6, 9, ""]),
         ("consulta de linha única sem valor", {"coluna": "v", "agregacao": "unico"}, ["v"], [[None]], [None, None, "A consulta veio sem valor."]),
     ]
     casos, pares = [], []
@@ -1285,6 +1315,9 @@ def testar() -> bool:
     casos.append(("appkit: o LEIA.md manda excluir node_modules do envio (L160)",
                   "`node_modules/**` em `sync.exclude`" in app["LEIA.md"]))
     casos += casos_formato_ts(app["client/src/pages/painel/formato.ts"], pag)
+    sys.modules.setdefault("painel_html", sys.modules[__name__])
+    import testes_desenho
+    casos += testes_desenho.casos(spec, dados)
     casos += casos_cartao(app["client/src/pages/painel/formato.ts"])
     casos.append(("appkit: o cartão mostra o aviso e troca o número por Incompleto", "{aviso && (" in pag and "valor === null ? 'Incompleto'" in pag))
     try:

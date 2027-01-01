@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 21:48. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 22:14. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -135,6 +135,7 @@
 | `paineis_html` | `galeria.py` | Galeria de modelos de relatório: o mesmo pedido e os mesmos números em modelos animados, para a pessoa escolher. |
 | `paineis_html` | `painel_html.py` | Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha. |
 | `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |
+| `paineis_html` | `testes_desenho.py` | O JS do painel HTML numa tela de mentira: nome que vem do banco é texto, e o tempo vai do mais antigo para o mais novo. Sem rede. |
 | `paineis_html` | `testes_galeria.py` | A galeria de modelos: contas, sugestão e página. Tudo fictício, sem rede. |
 | `powerbi_migracao` | `aparencia.py` | A aparência do relatório original: fonte, cor, rótulo, fundo, borda, eixo, legenda, forma e imagem de cada visual. |
 | `powerbi_migracao` | `assessment.py` | Assessment do Power BI na leitura: os big numbers do que existe (tabelas, colunas, joins, regras, indicadores, páginas e |

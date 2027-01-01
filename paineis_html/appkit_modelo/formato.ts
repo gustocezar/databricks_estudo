@@ -40,8 +40,15 @@ export function fmtDelta(d: number, formato: string): string {
   return formato === 'percentual' ? br(d * 100, 1) + ' p.p.' : fmt(d, formato);
 }
 
+/** As linhas do período mais antigo para o mais novo, qualquer que seja o ORDER BY. Mesma conta do painel_html.py (no_tempo). */
+export function noTempo(ls: Linha[]): Linha[] {
+  const t = ls.length ? Object.keys(ls[0]).find((c) => ls.every((l) => /^(?:19|20)\d{2}(?:-\d{2}.*)?$/.test(String(l[c])))) : undefined;
+  if (!t) return ls;
+  return [...ls].sort((a, b) => (String(a[t]) < String(b[t]) ? -1 : String(a[t]) > String(b[t]) ? 1 : 0));
+}
+
 /**
- * Valor do KPI: ultimo (a última linha, na ordem do SQL), soma (todas) ou unico (a única linha).
+ * Valor do KPI: ultimo (a linha do período mais novo; sem período, a última do SQL), soma (todas) ou unico (a única linha).
  * Valor nulo não vira zero nem some da soma: o valor sai null, e o aviso diz o que falta. Mesma conta do painel_html.py (aviso_kpi).
  */
 export function valorKpi(ls: Linha[], coluna: string, agregacao = 'ultimo', comparacao?: string) {
@@ -57,10 +64,11 @@ export function valorKpi(ls: Linha[], coluna: string, agregacao = 'ultimo', comp
     const v = num(ls[0][coluna]);
     return { valor: v, anterior: nada, aviso: v === null ? 'A consulta veio sem valor.' : '' };
   }
-  const valor = num(ls[ls.length - 1][coluna]);
+  const ord = noTempo(ls);
+  const valor = num(ord[ord.length - 1][coluna]);
   if (valor === null) return { valor, anterior: nada, aviso: 'A última linha veio sem valor.' };
   const compara = comparacao === 'anterior' && ls.length > 1;
-  const anterior = compara ? num(ls[ls.length - 2][coluna]) : null;
+  const anterior = compara ? num(ord[ord.length - 2][coluna]) : null;
   return { valor, anterior, aviso: compara && anterior === null ? 'Sem comparação: a linha anterior veio sem valor.' : '' };
 }
 

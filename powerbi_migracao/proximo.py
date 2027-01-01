@@ -9,12 +9,13 @@ import csv
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI), str(AQUI.parent / "governanca")]
 # o que muda o relatório lido: mudou um destes, a leitura antiga não tem o que a versão nova sabe fazer
-PROGRAMA = ("leitor.py", "visoes.py", "dax.py", "desenho.py", "aparencia.py", "escopo.py", "motor.js", "motor.css", "react_modelo/PainelMigrado.tsx")
+PROGRAMA = ("leitor.py", "visoes.py", "dax.py", "desenho.py", "aparencia.py", "escopo.py", "tela.py", "motor.js", "motor.css", "react_modelo/PainelMigrado.tsx")
 FEITO, FALTA, DEPOIS = "feito", "falta", "depois"
 AGENTE, DONO = "agente", "a pessoa"
 COTA = " (usa o warehouse: peça o sim antes)"
@@ -135,6 +136,8 @@ def testar() -> list[str]:
         poe("assessment.json", {"fontes no Databricks": {"conectores": {"Databricks": 2}}})
         poe("html/relatorio.html", "x")
         poe("origem.json", {"origem": "a.pbit"})
+        usa = {m for m in re.findall(r"^(?:import|from) (\w+)", (AQUI / "desenho.py").read_text(encoding="utf-8"), re.M) if (AQUI / f"{m}.py").exists()}
+        ok("o que desenha o relatório e monta os filtros conta na versão", usa and not {"tela.py", *(f"{m}.py" for m in usa)} - set(PROGRAMA))
         ok("leitura sem versão, ou de outra versão, volta para o começo", vez() == "leitura com a versão atual do projeto")
         poe("origem.json", {"origem": "a.pbit", "programa": versao()})
         poe("O_QUE_PEDIR.md", "x")
