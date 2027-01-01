@@ -265,7 +265,7 @@ olhe o rodapé: ele diz o período, se os números já foram homologados e se o 
 
 | Público | Apresentação |
 |---|---|
-| Qualquer público, com um índice para escolher a parte | ["Pós-venda: o projeto inteiro"](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF) (56 slides; começa pelo que o framework entrega; [cópia](apresentacoes/README.md)) |
+| Qualquer público, com um índice para escolher a parte | ["Pós-venda: o projeto inteiro"](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF) (57 slides; começa pelo que o framework entrega; [cópia](apresentacoes/README.md)) |
 | Cliente: o financeiro do pós-venda | "Pós-venda: seus produtos de dados" |
 | Diretoria do cliente | "Pós-venda: visão para a diretoria" |
 | Diretoria de dados | "Pós-venda: visão para o diretor de dados" (27/12: o estado na v1.19.1, com medições até 18/12, e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |

@@ -1,0 +1,19 @@
+<section id="instalacao" class="cmd" lang="pt-BR" data-transition="fade">
+<p class="eyebrow">Instalar</p>
+<h2 class="title">Dois modos na máquina, três níveis no Databricks</h2>
+<table class="tab" style="font-size:25px">
+<tr class="head"><th style="width:22%">Na máquina</th><th style="width:42%">Comando</th><th style="width:36%">Quando usar</th></tr>
+<tr><td class="k">Completo</td><td class="c">python3 bootstrap.py instalar</td><td>você pode instalar programas</td></tr>
+<tr><td class="k">Só bibliotecas</td><td class="c">python3 bootstrap.py instalar --bibliotecas</td><td>a instalação de programas é bloqueada</td></tr>
+</table>
+<table class="tab" style="font-size:25px">
+<tr class="head"><th style="width:22%">No Databricks</th><th style="width:42%">O que usa</th><th style="width:36%">O que precisa</th></tr>
+<tr><td class="k">N0 · só código</td><td>notebooks, jobs, SQL e painéis</td><td>ler a base e ter um schema seu</td></tr>
+<tr><td class="k">N1 · plataforma</td><td>mais tabelas de sistema, tags e conta de serviço</td><td>acesso a esses recursos</td></tr>
+<tr><td class="k">N2 · apps</td><td>mais aplicativos e o banco Lakebase</td><td>vaga de app e poder dar permissões no catálogo</td></tr>
+</table>
+<p class="sub" style="font-size:28px"><b>Só vai migrar um Power BI?</b> A máquina basta: não é preciso instalar nada no Databricks.</p>
+<div class="footer"><p class="fsrc">No Windows, py no lugar de python3 · instalação completa ainda não provada no Windows · fonte: bootstrap.py e governanca/cenario.py</p><p class="pagenum"></p></div>
+<p class="indice"><a href="https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF#slide-2">Índice</a></p>
+<aside>São duas escolhas separadas. Na máquina, rode antes python3 bootstrap.py sem nada: ele só mostra o que falta. O modo completo pergunta antes de cada programa. Git e Databricks CLI são necessários; VS Code, Copilot CLI, GitHub CLI e Node são opcionais. No Databricks, dá para começar no N0 e subir depois, sem refazer. O comando cenario.py detectar descobre o nível só com leitura, mas consulta o warehouse. Para migrar um relatório do Power BI, não é preciso instalar nada no Databricks.</aside>
+</section>

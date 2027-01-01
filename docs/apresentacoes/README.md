@@ -6,7 +6,7 @@ compartilha é o dono. As outras apresentações do projeto estão só no Claude
 
 | Pasta | Título | Para quem | Slides | Cópia de |
 |---|---|---|---|---|
-| [projeto_inteiro](projeto_inteiro/) | [Pós-venda: o projeto inteiro](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF) | qualquer público: a capa, um índice central com links, o que o framework entrega (oito entregas, com o estado de cada uma), o fluxo agêntico (skills, portões e onde entra cada perfil), as duas apresentações abaixo por inteiro, e no fim as versões por público e os documentos | 56 | 01/01/2027 |
+| [projeto_inteiro](projeto_inteiro/) | [Pós-venda: o projeto inteiro](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF) | qualquer público: a capa, um índice central com links, o que o framework entrega (oito entregas, com o estado de cada uma), o fluxo agêntico (skills, portões e onde entra cada perfil), os modelos de instalação, as duas apresentações abaixo por inteiro, e no fim as versões por público e os documentos | 57 | 01/01/2027 |
 | [do_dado_bruto_a_decisao](do_dado_bruto_a_decisao/) | Do dado bruto à decisão | quem decide e não é técnico: os 13 módulos em cinco etapas, com o objetivo, o porquê e o ganho de cada um, fluxos animados e sem código | 24 | 01/01/2027 |
 | [modulos_conexoes_e_comandos](modulos_conexoes_e_comandos/) | Pós-venda: módulos, conexões e comandos | quem vai usar ou manter: o que cada módulo recebe, entrega, evita e traz de ganho, os comandos e o resultado esperado | 20 | 01/01/2027 |
 

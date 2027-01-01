@@ -58,6 +58,7 @@
   "ganhos_c",
   "modulos_medido",
   "conversam",
+  "instalacao",
   "cmd_inicio",
   "cmd_nucleo",
   "cmd_dado",
@@ -85,8 +86,8 @@
    "start": "modulos_capa"
   },
   "s4": {
-   "description": "Os comandos e o resultado esperado",
-   "start": "cmd_inicio"
+   "description": "A instalação, os comandos e o resultado esperado",
+   "start": "instalacao"
   },
   "s5": {
    "description": "Os controles, a situação e por onde começar",

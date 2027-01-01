@@ -48,7 +48,7 @@
 | Testar em outra máquina, numa máquina com Windows: o que perguntar, rodar e trazer | [ROTEIRO_TRABALHO.md](../specs/harness/ROTEIRO_TRABALHO.md) |
 | O shell do Copilot está bloqueado (sandbox, `BaseContainer`) no Windows: como seguir pelo PowerShell | [ROTEIRO_TRABALHO.md](../specs/harness/ROTEIRO_TRABALHO.md), parte 2 |
 | O projeto funciona no Windows? Rodar todos os testes sem rede de uma vez | `python3 governanca/testes_sem_rede.py` (sem rede, em paralelo) e `.github/workflows/windows.yml`, a cada envio ao `main` |
-| Preparar a máquina: o que falta, instalar, conferir | `python3 bootstrap.py` (só mostra), `instalar` (com o sim da pessoa) e `conferir`; bibliotecas em `requirements.txt` |
+| Preparar a máquina: o que falta, instalar, conferir | `python3 bootstrap.py` (só mostra), `instalar` (com o sim da pessoa) e `conferir`; bibliotecas em `requirements.txt`; os modelos de instalação, na máquina e no Databricks, em [README](../README.md#formas-de-instalar) |
 | O que o Copilot é impedido de fazer, ou só faz com o sim (hooks) | `governanca/guarda.py`, ligada por `.github/hooks/harness.json`; casos em `python3 governanca/guarda.py testar`; comando novo num guia entra no `GASTA` ou no `LIVRES` |
 | Provar que uma tarefa está feita | `python3 governanca/fabrica.py evidencia --pasta specs/<apelido> --tarefa T#.#` grava `PASS`, `FAIL` ou `UNPROVEN` em `evidencias.json` |
 | Os módulos funcionam juntos? | `python3 governanca/integracao.py testar`, com uma base fictícia, sem rede |

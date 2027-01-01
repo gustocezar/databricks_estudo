@@ -25,6 +25,7 @@ falta está no [quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
 | [Como os agentes trabalham](#como-os-agentes-trabalham) | [Etapas e portões](docs/12_FLUXOS.md#as-etapas-e-os-portões) | [Fluxo agêntico, nos slides](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF#slide-7) |
 | [O que você quer fazer?](#o-que-você-quer-fazer) | [Onde está cada resposta](docs/ONDE_ESTA.md) | [Do dado bruto à decisão](https://claude.ai/artifact/42ETRwthehBBTmNjmju1X1), sem código ([cópia](docs/apresentacoes/do_dado_bruto_a_decisao/)) |
 | [Comece em 3 passos](#comece-em-3-passos) | [Playbook](docs/02_PLAYBOOK.md) | [Módulos, conexões e comandos](https://claude.ai/artifact/YbMS6bAyi4kxh2DJzjhGgo) ([cópia](docs/apresentacoes/modulos_conexoes_e_comandos/)) |
+| [Formas de instalar](#formas-de-instalar) | [Preparar a máquina](bootstrap.py) | [Instalação, nos slides](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF#slide-45) |
 | [O que protege você](#o-que-protege-você) | [Manual do cliente](docs/08_MANUAL_DO_CLIENTE.md) | [Apresentações por público](docs/08_MANUAL_DO_CLIENTE.md) |
 | [Limites conhecidos](#limites-conhecidos) | [Migrar um Power BI](powerbi_migracao/README.md) | [Relatório refeito em HTML](powerbi_migracao/exemplo/html/relatorio.html) |
 | [Documentação](#documentação) | [Sustentação](docs/07_SUSTENTACAO.md) | [Galeria de modelos](paineis_html/README.md) |
@@ -136,6 +137,31 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 
 2. **Veja um exemplo pronto, sem Databricks:** o [relatório do Power BI refeito em HTML](powerbi_migracao/exemplo/html/relatorio.html), com dados fictícios. Baixe e abra no navegador.
 3. **Use o seu.** Abra a pasta no VS Code, no Codex ou no Claude Code e chame a skill da tabela acima. O teste em outro ambiente tem [roteiro próprio](specs/harness/ROTEIRO_TRABALHO.md).
+
+## Formas de instalar
+
+São duas escolhas separadas: como preparar a máquina e quanto usar no Databricks.
+
+**Na máquina** (Windows, macOS ou Linux). No Windows, use `py` no lugar de `python3`.
+
+| Modo | Comando | Quando usar |
+|---|---|---|
+| Só olhar | `python3 bootstrap.py` | ver o que falta, sem mudar nada |
+| **Completo** | `python3 bootstrap.py instalar` | você pode instalar programas; ele pergunta antes de cada um. No Linux, as ferramentas ficam por sua conta |
+| Só bibliotecas | `python3 bootstrap.py instalar --bibliotecas` | a instalação de programas é bloqueada |
+
+Git e Databricks CLI são necessários. VS Code, Copilot CLI, GitHub CLI e Node são opcionais. No fim, `python3 bootstrap.py conferir` diz se está pronto.
+
+**No Databricks**, conforme o seu acesso. Dá para começar no N0 e subir depois, sem refazer.
+
+| Nível | O que usa | O que precisa |
+|---|---|---|
+| **N0 · só código** | notebooks, jobs, SQL e painéis | ler a base e ter um schema seu |
+| **N1 · plataforma** | mais tabelas de sistema, tags e conta de serviço | acesso a esses recursos |
+| **N2 · apps** | mais aplicativos e o banco Lakebase | vaga de app e poder dar permissões no catálogo |
+
+`python3 governanca/cenario.py detectar` descobre o nível só com leitura, mas consulta o warehouse. Você também não precisa de tudo: os
+[módulos](specs/aplicar-base-bruta/modulos.yml) são escolhidos depois do diagnóstico da base. Para migrar um relatório do Power BI, não é preciso instalar nada no Databricks.
 
 ## O que protege você
 

@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### Modelos de instalação no README e na apresentação
+- **O que mudou:** o README ganha a seção "Formas de instalar": os modos na máquina (só olhar, completo, só bibliotecas) e os três níveis no Databricks (N0, N1 e N2). A apresentação única ganha o slide 45 com o mesmo conteúdo, o índice aponta para ele e os números dos slides seguintes foram refeitos. Ela passa a 57 slides.
+- **Por quê:** pedido do dono, para a pessoa escolher pelo que pode instalar e pelo acesso que tem.
+- **Onde:** `README.md`, `docs/ONDE_ESTA.md`, `docs/apresentacoes/projeto_inteiro/`.
+- **Conferência:** textos tirados de `bootstrap.py` e `governanca/cenario.py`; slide e índice vistos numa prévia local, sem texto cortado; os nove links do índice conferidos com a ordem dos slides.
+- **Não verificado:** o slide e os links na tela do Claude; a instalação completa num Windows.
+- **Docs atualizadas:** README, onde está e apresentações · trilha, playbook e lições: nenhuma
+
 ### O loop noturno roda todos os testes do CI, e a contagem de cenários fica certa
 - **O que mudou:** o `checar` do loop lia o `ci.yml` com uma expressão própria e pulava 4 testes: `estudio.py testar`, `descricoes_views.py testar`, `eval_vigencia.py avaliar` e `regressao_ensaios.py rodar`. Agora usa a mesma lista do `testes_sem_rede.py`, 73 comandos. Os textos que falam de hoje dizem 42 cenários BDD; os resultados com data ficam como foram. O `validar_docs.py` conta os cenários dos `.feature` e reprova a frase errada em 7 documentos.
 - **Por quê:** a revisão independente de 01/01 sobre o commit `d05940c` achou os dois; o loop envia direto ao `main`, e um teste pulado só apareceria depois do envio.
