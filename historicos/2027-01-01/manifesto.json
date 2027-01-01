@@ -1,0 +1,127 @@
+{
+ "gerado_por": "governanca/exportar_historicos.py",
+ "execucao": "12387e5dec17429b839545a40b721b12",
+ "de": "2026-12-23",
+ "ate_exclusivo": "2027-01-01",
+ "regra": "dias completos de [de, ate_exclusivo) pela coluna de data; de = null na primeira exportação",
+ "tabelas": {
+  "pos_venda.conformidade.chaves_unicas": {
+   "arquivo": "chaves_unicas.csv",
+   "linhas": 1224,
+   "coluna_data": "verificado_em",
+   "colunas": [
+    "verificado_em",
+    "tabela",
+    "colunas",
+    "origem_chave",
+    "linhas",
+    "distintas",
+    "repetidas",
+    "unica",
+    "erro"
+   ],
+   "filtro": null,
+   "sha256": "e76acdd36202068fcceae1e30f8ef11fd82e794dc6d3d0729b266c7b75f059f3"
+  },
+  "pos_venda.conformidade.historico": {
+   "arquivo": "historico.csv",
+   "linhas": 216,
+   "coluna_data": "registrado_em",
+   "colunas": [
+    "registrado_em",
+    "regra_id",
+    "dimensao",
+    "regra",
+    "aplicavel",
+    "conformes",
+    "falhas",
+    "pct_conforme",
+    "meta_pct",
+    "situacao"
+   ],
+   "filtro": null,
+   "sha256": "6688a8073b4facf5af768ce5db0d188fc60807772bb20c404fb1b75104b6d062"
+  },
+  "pos_venda.conformidade.sonda_views": {
+   "arquivo": "sonda_views.csv",
+   "linhas": 2301,
+   "coluna_data": "sondado_em",
+   "colunas": [
+    "sondado_em",
+    "catalogo",
+    "esquema",
+    "ativo",
+    "tipo",
+    "responde",
+    "erro"
+   ],
+   "filtro": null,
+   "sha256": "b308777e709639f2866c87aa4e639d5cf8dd12fc20b635066ab7dd9a86294821"
+  },
+  "pos_venda.regras.triagem_regras": {
+   "arquivo": "triagem_regras.csv",
+   "linhas": 0,
+   "coluna_data": "registrado_em",
+   "colunas": [
+    "triagem_id",
+    "regra_id",
+    "versao",
+    "periodo_de",
+    "periodo_ate",
+    "classificacao",
+    "decisao",
+    "acao",
+    "dono",
+    "registrado_em"
+   ],
+   "filtro": null,
+   "sha256": "e9a37aa73a8ceec94d39c70635cc4c1d2824b94d09cb23c5d014dcfa9edea770"
+  },
+  "main.dqx_studio.dq_metrics": {
+   "arquivo": "dq_metrics.csv",
+   "linhas": 384,
+   "coluna_data": "run_time",
+   "colunas": [
+    "run_id",
+    "run_name",
+    "input_location",
+    "output_location",
+    "quarantine_location",
+    "checks_location",
+    "rule_set_fingerprint",
+    "metric_name",
+    "metric_value",
+    "run_time",
+    "error_column_name",
+    "warning_column_name",
+    "user_metadata"
+   ],
+   "filtro": "metric_name <> 'check_metrics'",
+   "sha256": "3d3fb684d1b58e2e58dde2271dab9aafed4fc3a1e0de9feee7957b9fee59c7de"
+  },
+  "main.dqx_studio.dq_validation_runs": {
+   "arquivo": "dq_validation_runs.csv",
+   "linhas": 192,
+   "coluna_data": "created_at",
+   "colunas": [
+    "run_id",
+    "source_table_fqn",
+    "view_fqn",
+    "sample_size",
+    "total_rows",
+    "valid_rows",
+    "invalid_rows",
+    "error_rows",
+    "warning_rows",
+    "status",
+    "updated_at",
+    "run_type",
+    "job_run_id",
+    "rule_set_fingerprint",
+    "created_at"
+   ],
+   "filtro": null,
+   "sha256": "9f632151e677fd2a3680676f908391495439dee5a8e34e75588d0610a1a91f87"
+  }
+ }
+}

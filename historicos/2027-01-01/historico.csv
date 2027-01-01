@@ -1,0 +1,217 @@
+registrado_em,regra_id,dimensao,regra,aplicavel,conformes,falhas,pct_conforme,meta_pct,situacao
+2026-12-23,DOC01,Documentação,Ativo com descrição,352,290,62,82.4,100.0,crítico
+2026-12-23,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-23,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-23,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-23,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-23,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-23,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-23,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-23,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-23,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-23,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-23,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-23,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-23,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-23,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-23,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-23,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-23,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,124,2,98.4,90.0,atende
+2026-12-23,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-23,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-23,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",16,9,7,56.3,100.0,atenção
+2026-12-23,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),282,260,22,92.2,100.0,crítico
+2026-12-23,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,34,25,57.6,90.0,atenção
+2026-12-23,PLT02,Plataforma,Job com descrição,16,16,0,100.0,100.0,atende
+2026-12-23,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-23,PLT03,Plataforma,Job com timeout definido,16,10,6,62.5,100.0,atenção
+2026-12-23,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-24,DOC01,Documentação,Ativo com descrição,357,295,62,82.6,100.0,crítico
+2026-12-24,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-24,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-24,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-24,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-24,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-24,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-24,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-24,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-24,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-24,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-24,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-24,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-24,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-24,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-24,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-24,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-24,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,124,2,98.4,90.0,atende
+2026-12-24,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-24,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-24,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",18,9,9,50.0,100.0,atenção
+2026-12-24,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),285,263,22,92.3,100.0,crítico
+2026-12-24,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,34,25,57.6,90.0,atenção
+2026-12-24,PLT02,Plataforma,Job com descrição,18,16,2,88.9,100.0,atenção
+2026-12-24,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-24,PLT03,Plataforma,Job com timeout definido,18,10,8,55.6,100.0,atenção
+2026-12-24,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-25,DOC01,Documentação,Ativo com descrição,357,295,62,82.6,100.0,crítico
+2026-12-25,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-25,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-25,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-25,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-25,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-25,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-25,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-25,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-25,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-25,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-25,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-25,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-25,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-25,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-25,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-25,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-25,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,123,3,97.6,90.0,atende
+2026-12-25,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-25,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-25,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",18,9,9,50.0,100.0,atenção
+2026-12-25,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),285,263,22,92.3,100.0,crítico
+2026-12-25,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,34,25,57.6,90.0,atenção
+2026-12-25,PLT02,Plataforma,Job com descrição,18,16,2,88.9,100.0,atenção
+2026-12-25,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-25,PLT03,Plataforma,Job com timeout definido,18,10,8,55.6,100.0,atenção
+2026-12-25,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-26,DOC01,Documentação,Ativo com descrição,358,296,62,82.7,100.0,crítico
+2026-12-26,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-26,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-26,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-26,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-26,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-26,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-26,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-26,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-26,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-26,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-26,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-26,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-26,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-26,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-26,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-26,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-26,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,123,3,97.6,90.0,atende
+2026-12-26,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-26,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-26,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",18,9,9,50.0,100.0,atenção
+2026-12-26,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),285,263,22,92.3,100.0,crítico
+2026-12-26,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,31,28,52.5,90.0,atenção
+2026-12-26,PLT02,Plataforma,Job com descrição,18,16,2,88.9,100.0,atenção
+2026-12-26,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-26,PLT03,Plataforma,Job com timeout definido,18,10,8,55.6,100.0,atenção
+2026-12-26,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-27,DOC01,Documentação,Ativo com descrição,369,298,71,80.8,100.0,crítico
+2026-12-27,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-27,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-27,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-27,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-27,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-27,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-27,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-27,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-27,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-27,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-27,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-27,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-27,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-27,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-27,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-27,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-27,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,122,4,96.8,90.0,atende
+2026-12-27,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-27,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-27,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",20,9,11,45.0,100.0,atenção
+2026-12-27,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),291,269,22,92.4,100.0,crítico
+2026-12-27,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,30,29,50.8,90.0,atenção
+2026-12-27,PLT02,Plataforma,Job com descrição,20,16,4,80.0,100.0,atenção
+2026-12-27,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-27,PLT03,Plataforma,Job com timeout definido,20,10,10,50.0,100.0,atenção
+2026-12-27,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-28,DOC01,Documentação,Ativo com descrição,369,298,71,80.8,100.0,crítico
+2026-12-28,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-28,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-28,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-28,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-28,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-28,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-28,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-28,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-28,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-28,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-28,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-28,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-28,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-28,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-28,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-28,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-28,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,122,4,96.8,90.0,atende
+2026-12-28,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-28,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-28,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",20,9,11,45.0,100.0,atenção
+2026-12-28,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),291,269,22,92.4,100.0,crítico
+2026-12-28,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,30,29,50.8,90.0,atenção
+2026-12-28,PLT02,Plataforma,Job com descrição,20,16,4,80.0,100.0,atenção
+2026-12-28,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-28,PLT03,Plataforma,Job com timeout definido,20,10,10,50.0,100.0,atenção
+2026-12-28,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-29,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-29,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-29,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-29,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-29,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-29,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-29,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-29,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-29,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,121,5,96.0,90.0,atende
+2026-12-29,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-29,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-29,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-29,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-29,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-29,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",20,9,11,45.0,100.0,atenção
+2026-12-29,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),291,269,22,92.4,100.0,crítico
+2026-12-29,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,30,29,50.8,90.0,atenção
+2026-12-29,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-29,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-29,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-29,PLT02,Plataforma,Job com descrição,20,16,4,80.0,100.0,atenção
+2026-12-29,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-29,PLT03,Plataforma,Job com timeout definido,20,10,10,50.0,100.0,atenção
+2026-12-29,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-29,DOC01,Documentação,Ativo com descrição,369,298,71,80.8,100.0,crítico
+2026-12-29,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-29,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
+2026-12-30,LGPD02,Dados pessoais (LGPD),Coluna com classificação automática (class.*) revisada com dado_pessoal,551,551,0,100.0,100.0,atende
+2026-12-30,LGPD04,Dados pessoais (LGPD),Ativo marcado com contem_dado_pessoal tem coluna marcada,38,38,0,100.0,100.0,atende
+2026-12-30,LGPD03,Dados pessoais (LGPD),Ativo com coluna dado_pessoal marcado com contem_dado_pessoal,31,31,0,100.0,100.0,atende
+2026-12-30,TAG03,Tags governadas,Valor de tag governada dentro dos valores da política,1197,1197,0,100.0,100.0,atende
+2026-12-30,LGPD01,Dados pessoais (LGPD),Coluna com nome de dado pessoal tem a tag dado_pessoal,387,387,0,100.0,100.0,atende
+2026-12-30,TAG02,Tags governadas,Ativo da camada principal com a tag atualizacao,126,126,0,100.0,100.0,atende
+2026-12-30,TAG04,Tags governadas,Schema da camada principal com as tags domain e camada,14,14,0,100.0,100.0,atende
+2026-12-30,USO01,Atualização e uso,Ativo com atualizacao=diaria escrito nos últimos 2 dias,29,29,0,100.0,100.0,atende
+2026-12-30,USO02,Atualização e uso,Ativo da camada principal lido nos últimos 30 dias,126,121,5,96.0,90.0,atende
+2026-12-30,EST04,Confiança e estrutura,Dono do ativo é grupo ou service principal,259,0,259,0.0,100.0,atenção
+2026-12-30,EST03,Confiança e estrutura,Ativo legado marcado como deprecated,32,32,0,100.0,100.0,atende
+2026-12-30,EST02,Confiança e estrutura,Ativo da gold e da ontologia certificado,66,52,14,78.8,100.0,atenção
+2026-12-30,LGPD05,Dados pessoais (LGPD),Ativo com coluna sensível marcado com contem_dado_sensivel,22,22,0,100.0,100.0,atende
+2026-12-30,EST01,Confiança e estrutura,"Dimensão, fato e ponte da gold com chave primária",21,21,0,100.0,100.0,atende
+2026-12-30,PLT01,Plataforma,"Job com as tags project, team, environment, cost_center",20,9,11,45.0,100.0,atenção
+2026-12-30,USO03,Atualização e uso,View responde (sonda diária com DESCRIBE QUERY),291,269,22,92.4,100.0,crítico
+2026-12-30,OTM01,Otimização,Tabela gerenciada com Predictive Optimization nos últimos 30 dias,59,30,29,50.8,90.0,atenção
+2026-12-30,DOC04,Documentação,Descrição da coluna com ao menos 15 caracteres,4896,4856,40,99.2,100.0,atenção
+2026-12-30,TAG01,Tags governadas,"Ativo da camada principal com domain, data_owner, subject_area",126,126,0,100.0,100.0,atende
+2026-12-30,DOC05,Documentação,Schema com descrição,27,27,0,100.0,100.0,atende
+2026-12-30,PLT02,Plataforma,Job com descrição,20,16,4,80.0,100.0,atenção
+2026-12-30,PLT04,Plataforma,Warehouse com auto-stop de até 30 minutos,1,1,0,100.0,100.0,atende
+2026-12-30,PLT03,Plataforma,Job com timeout definido,20,10,10,50.0,100.0,atenção
+2026-12-30,PLT06,Plataforma,Alerta SQL com até 4 disparos por dia,6,6,0,100.0,100.0,atende
+2026-12-30,DOC01,Documentação,Ativo com descrição,369,298,71,80.8,100.0,crítico
+2026-12-30,DOC03,Documentação,Coluna com descrição,4909,4896,13,99.7,100.0,crítico
+2026-12-30,DOC02,Documentação,Descrição do ativo com ao menos 30 caracteres,259,259,0,100.0,100.0,atende
