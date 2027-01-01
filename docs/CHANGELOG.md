@@ -18,6 +18,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### README com fluxo animado e índice, e uma apresentação só
+- **O que mudou:**
+  - o README abre com o fluxo animado do projeto, um resumo em cinco linhas, a situação de hoje e um índice para as seções, os documentos e as apresentações; o desenho antigo, com mais detalhe, fica recolhido em "Como funciona";
+  - o desenho é um SVG gerado (`docs/gerar_fluxo.py`), com as cores do projeto; quem pede menos movimento no sistema o vê parado;
+  - "Pós-venda: o projeto inteiro" junta as duas apresentações em 48 slides, com um índice central no slide 2, um link Índice nos demais e, no fim, as versões por público e os documentos. As duas originais continuam.
+- **Por quê:** pedido do dono em 01/01.
+- **Onde:** `README.md`, `docs/fluxo_macro.svg`, `docs/gerar_fluxo.py`, `docs/apresentacoes/projeto_inteiro/` e o CI, que confere se o desenho é o do gerador.
+- **Conferência:** numa prévia local, os 44 slides trazidos têm a mesma posição, tamanho e cor do original, e o link Índice não cobre nada; o fluxo foi visto no navegador.
+- **Não verificado:** os slides e os links do índice na tela do Claude; o fluxo no celular e no Safari.
+- **Docs atualizadas:** docs/README · manual 08 · fluxos 12 · ONDE_ESTA · README das apresentações · trilha, playbook e lições: nenhuma
+
 ### Apresentações em dia e a carga de 31/12 conferida
 - **O que mudou:**
   - as duas apresentações passaram a trazer a galeria de modelos, o relatório migrado com filtros e cliques, o comando `migrar.py proximo` e os totais de hoje (72 testes, 818 travas);

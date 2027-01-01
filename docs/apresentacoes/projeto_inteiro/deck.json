@@ -1,0 +1,107 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2027-01-01T16:39:04Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Pós-venda: o projeto inteiro",
+ "cover": "inicio",
+ "order": [
+  "inicio",
+  "indice",
+  "capa",
+  "problema",
+  "ideia",
+  "pecas",
+  "etapa1",
+  "etapa1_ganho",
+  "etapa2",
+  "etapa2_ganho",
+  "etapa3",
+  "etapa3_ganho",
+  "etapa4",
+  "etapa4_ganho",
+  "etapa5",
+  "etapa5_ganho",
+  "conexoes",
+  "pessoas",
+  "powerbi",
+  "powerbi_ganho",
+  "apoio",
+  "ganho",
+  "medido",
+  "publicos",
+  "situacao",
+  "fecho",
+  "modulos_capa",
+  "mapa",
+  "modulos_conexoes",
+  "modulos_a",
+  "modulos_b",
+  "ganhos_a",
+  "ganhos_b",
+  "ganhos_c",
+  "modulos_medido",
+  "conversam",
+  "cmd_inicio",
+  "cmd_nucleo",
+  "cmd_dado",
+  "cmd_consumo",
+  "cmd_migrar",
+  "cmd_mudar",
+  "cmd_painel",
+  "controle",
+  "estado",
+  "comecar",
+  "por_publico",
+  "documentos"
+ ],
+ "sections": {
+  "s1": {
+   "description": "A capa e o índice central",
+   "start": "inicio"
+  },
+  "s2": {
+   "description": "O conceito, sem código: problema, etapas, ganho e situação",
+   "start": "capa"
+  },
+  "s3": {
+   "description": "Os módulos: o que recebem, entregam e evitam",
+   "start": "modulos_capa"
+  },
+  "s4": {
+   "description": "Os comandos e o resultado esperado",
+   "start": "cmd_inicio"
+  },
+  "s5": {
+   "description": "Os controles, a situação e por onde começar",
+   "start": "controle"
+  },
+  "s6": {
+   "description": "As versões por público e os documentos",
+   "start": "por_publico"
+  }
+ },
+ "faces": {
+  "space-grotesk": {
+   "family": "Space Grotesk",
+   "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+  },
+  "jetbrains-mono": {
+   "family": "JetBrains Mono",
+   "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

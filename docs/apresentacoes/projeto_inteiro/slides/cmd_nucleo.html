@@ -1,0 +1,16 @@
+<section id="cmd_nucleo" class="cmd" lang="pt-BR">
+<p class="eyebrow">Comandos · núcleo e plano</p>
+<h2 class="title">Conhecer a base e escolher os módulos</h2>
+<table class="tab">
+<tr class="head"><th>Comando, depois de python3</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
+<tr><td class="c">governanca/linhagem_base.py verificar &lt;base&gt; --saida specs/&lt;apelido&gt;</td><td>LINHAGEM.md: o que já existe a partir da base</td><td class="q">não</td></tr>
+<tr><td class="c">governanca/cenario.py detectar --perfil &lt;perfil&gt; --destino &lt;catálogo&gt; --base &lt;base&gt; --saida specs/&lt;apelido&gt;</td><td>CENARIO.md: só código, plataforma ou apps</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">governanca/descobrir_base.py descobrir &lt;base&gt; --saida specs/&lt;apelido&gt;</td><td>DESCOBERTA.md: grão, chave e perguntas; nenhuma linha da base</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">governanca/apelidos.py aplicar specs/&lt;apelido&gt;/</td><td>o nome real da base some dos arquivos</td><td class="q">não</td></tr>
+<tr><td class="c">governanca/modulos.py avaliar --pasta specs/&lt;apelido&gt;</td><td>MODULOS.md: o estado de cada módulo, com a evidência</td><td class="q">não</td></tr>
+<tr><td class="c">governanca/modulos.py planejar --pasta specs/&lt;apelido&gt; --recomendados --gravar-tarefas</td><td>PLANO.md: os módulos, o motivo e o que ficou de fora</td><td class="q">não</td></tr>
+</table>
+<div class="footer"><p class="fsrc">Fonte: specs/aplicar-base-bruta/PASSO_A_PASSO.md</p><p class="pagenum"></p></div>
+<p class="indice"><a href="https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF#slide-2">Índice</a></p>
+<aside>Este é o caminho que vai ser testado em outro ambiente, e ele para no plano: até aqui nada é criado no Databricks. A descoberta só traz contagens, faixas e listas curtas de valores. O plano também aceita uma lista de módulos ou todos.</aside>
+</section>

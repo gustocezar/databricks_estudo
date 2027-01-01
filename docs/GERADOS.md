@@ -23,6 +23,7 @@ python3 governanca/gerados.py de <arquivo>
 | `referencias/databricks_solutions/OPCOES_PARA_LLM.md`, `opcoes.json` | `gerar_opcoes.py` (dados em `catalogo.py` e `labs.py`) |
 | `referencias/databricks_solutions/REPOSITORIOS.md` | `repositorios.py` (problemas em `PROBLEMAS`; o resto vem de `opcoes.json`) |
 | `referencias/databricks_solutions/labs.json` | `labs.py` (repositórios ativos da databrickslabs; lista da org em `repos_labs.json`) |
+| `docs/fluxo_macro.svg` (o fluxo animado do README) | `docs/gerar_fluxo.py` (cores de `docs/marca/marca.json`) |
 | `docs/INVENTARIO.md` | `docs/gerar_inventario.py` |
 | `dominios/piloto_credito/src/piloto_credito_qualidade.lvdash.json` e `resources/piloto_credito.painel.yml` | `dominios/piloto_credito/gerar_painel.py` (cores de `docs/marca/marca.json`) |
 | `dominios/piloto_credito/src/piloto_credito_credito.lvdash.json` e `resources/piloto_credito.painel_credito.yml` (painel de negócio do piloto, T6.3) | `dominios/piloto_credito/gerar_painel_credito.py` (widgets de `paineis_financeiros/gerar_paineis.py`, cores de `docs/marca/marca.json`, Genie de `specs/piloto_credito/genie/espacos.json`) |

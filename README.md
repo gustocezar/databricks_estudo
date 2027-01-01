@@ -1,16 +1,43 @@
 # pos_venda · do dado bruto ao painel conferido, com governança por código
 
 Um framework para Databricks e Power BI: lê uma base ou um relatório, mostra o que melhorar, constrói o que você aprovar e prova que os números batem.
-O caso de referência é o **pós-venda de seguro de vida** (parcelas pendentes de pagamento), feito de ponta a ponta no **Databricks Free Edition** com dados
-**sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen).
 
-**Situação em 27/12/2026:** pronto para o teste numa empresa, com a [v1.19.1](docs/VERSOES.md): a migração do Power BI compara
-período, filtros e desenho com o original, as brechas da revisão independente foram fechadas e os testes passam também no Windows. A v2.0.0 sai depois desse teste. O que está provado e o que falta está no
-[quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
+![Fluxo animado do projeto: uma base, um relatório do Power BI ou um pedido entra; o código entende; você decide; o código constrói, migra ou cria; confere com a origem; você aprova; as pessoas usam; e o projeto vigia todo dia](docs/fluxo_macro.svg)
+
+## Resumo
+
+- **O problema:** relatório e base crescem sem dono, sem regra escrita e sem prova de que o número está certo.
+- **O que o projeto faz:** entende o que existe, organiza o dado, refaz ou muda o relatório, e confere cada número com a origem.
+- **Quem decide:** você. Nada é publicado, rodado ou alterado sem o seu sim.
+- **O que ele entrega:** modelo de dados, regras de qualidade, painéis em HTML, React, AI/BI ou Power BI, Genie, apresentações e vigilância diária.
+- **O caso de referência:** o **pós-venda de seguro de vida** (parcelas pendentes de pagamento), de ponta a ponta no **Databricks Free Edition**, com dados
+  **sintéticos** gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen).
+
+**Situação em 01/01/2027:** última versão publicada, a [v1.19.1](docs/VERSOES.md). Depois dela entraram a galeria de modelos animados e, no relatório migrado,
+filtros, subtotais, dicas e cliques entre os gráficos. Falta o teste com um relatório real em outro ambiente; a v2.0.0 sai depois dele. O que está provado e o que
+falta está no [quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
+
+## Índice
+
+| Nesta página | Documentos principais | Apresentações e exemplos |
+|---|---|---|
+| [Como funciona](#como-funciona) | [Mapa da documentação](docs/README.md) | **[O projeto inteiro](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF)**, com índice central ([cópia](docs/apresentacoes/projeto_inteiro/)) |
+| [O que você quer fazer?](#o-que-você-quer-fazer) | [Onde está cada resposta](docs/ONDE_ESTA.md) | [Do dado bruto à decisão](https://claude.ai/artifact/42ETRwthehBBTmNjmju1X1), sem código ([cópia](docs/apresentacoes/do_dado_bruto_a_decisao/)) |
+| [Comece em 3 passos](#comece-em-3-passos) | [Playbook](docs/02_PLAYBOOK.md) | [Módulos, conexões e comandos](https://claude.ai/artifact/YbMS6bAyi4kxh2DJzjhGgo) ([cópia](docs/apresentacoes/modulos_conexoes_e_comandos/)) |
+| [O que protege você](#o-que-protege-você) | [Manual do cliente](docs/08_MANUAL_DO_CLIENTE.md) | [Apresentações por público](docs/08_MANUAL_DO_CLIENTE.md) |
+| [Limites conhecidos](#limites-conhecidos) | [Migrar um Power BI](powerbi_migracao/README.md) | [Relatório refeito em HTML](powerbi_migracao/exemplo/html/relatorio.html) |
+| [Documentação](#documentação) | [Sustentação](docs/07_SUSTENTACAO.md) | [Galeria de modelos](paineis_html/README.md) |
+| [Rodar no seu workspace](#rodar-no-seu-workspace) | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | [Mapa das funcionalidades](docs/funcionalidades/mapa.html) |
+| [Para LLMs e agentes](#para-llms-e-agentes) | [CHANGELOG](docs/CHANGELOG.md) | [Antes × depois do piloto](specs/piloto_credito/ANTES_DEPOIS.md) |
+
+Os links das apresentações no Claude são privados: só abrem para quem o dono liberou. A cópia dos slides está no repositório. Arquivo `.html` precisa ser baixado para abrir no navegador.
 
 ## Como funciona
 
-Tudo segue o mesmo caminho. **Nas caixas laranja, quem decide é você;** nas azuis, o código trabalha.
+No desenho do alto, **nas caixas laranja quem decide é você;** nas azuis, o código trabalha. Quando a conferência não bate, a etapa anterior é refeita.
+
+<details>
+<summary><b>O mesmo fluxo, parado e com mais detalhe</b></summary>
 
 ```mermaid
 flowchart TD
@@ -50,6 +77,8 @@ flowchart TD
     class O base
 ```
 
+</details>
+
 A ontologia já serve os painéis, a Genie e a conferência diária. Ao mudar o Power BI, indicador novo sem ficha pede justificativa. Na migração, por enquanto, ela só avisa
 quando já existe um indicador de mesmo nome. O caminho do dado e os 7 passos para uma base nova têm desenho próprio em [Fluxos](docs/12_FLUXOS.md).
 
@@ -82,7 +111,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
    ```
 
 2. **Veja um exemplo pronto, sem Databricks:** o [relatório do Power BI refeito em HTML](powerbi_migracao/exemplo/html/relatorio.html), com dados fictícios. Baixe e abra no navegador.
-3. **Use o seu.** Abra a pasta no VS Code, no Codex ou no Claude Code e chame a skill da tabela acima. O teste numa empresa tem [roteiro próprio](specs/harness/ROTEIRO_TRABALHO.md).
+3. **Use o seu.** Abra a pasta no VS Code, no Codex ou no Claude Code e chame a skill da tabela acima. O teste em outro ambiente tem [roteiro próprio](specs/harness/ROTEIRO_TRABALHO.md).
 
 ## O que protege você
 
@@ -94,7 +123,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 
 ## Limites conhecidos
 
-- No Windows, os testes passam numa máquina do GitHub, só com dado fictício. O Power BI Desktop, uma máquina de empresa e um relatório real, com a
+- No Windows, os testes passam numa máquina do GitHub, só com dado fictício. O Power BI Desktop, outra máquina e um relatório real, com a
   homologação completa, ainda não foram provados.
 - Mudar o Power BI por código não cria página, tabela, coluna nem relação, e não publica.
 - A regressão usa dado fictício: mostra até onde a mudança chega, não se o valor está certo.
@@ -116,7 +145,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 | [Funcionalidades](docs/11_FUNCIONALIDADES.md) | as 10 funcionalidades do projeto: o que cada uma faz, onde ver, o nível no quadro de maturidade, a demonstração sem cota e as lacunas em ordem de impacto; com o [mapa visual](docs/funcionalidades/mapa.html) |
 | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
-| [Apresentações](docs/apresentacoes/README.md) | para explicar o projeto: uma animada e sem código, para quem decide, e uma com os módulos, os comandos e o resultado esperado; as duas dizem o objetivo e o ganho de cada módulo |
+| [Apresentações](docs/apresentacoes/README.md) | para explicar o projeto: uma que reúne tudo, com índice central, e as duas que a formam, a animada e sem código, para quem decide, e a dos módulos, comandos e resultado esperado |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
 | [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.19.1, de 27/12) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |

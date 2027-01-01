@@ -27,7 +27,7 @@ views, Genie para o financeiro e painéis AI/BI.
 | [Sustentação](../sustentacao/README.md) | quem sustenta a carga em produção | tempo de execução por job, tarefa e pipeline, linha de base, desvios, SLA (meta 06:15), volume por execução, matriz por tarefa, painel e alerta |
 | [Modelo de dados](modelo_dados/README.md) | quem consulta, modela ou audita os dados | o modelo de entidade e relacionamento de cada base (diagrama, chaves, relacionamentos) e a linhagem do Unity Catalog (P42) |
 | [Marca](marca/README.md) | quem cria painel, relatório, apresentação ou usa a logo | onde fica a marca da empresa (paleta, regras, logo) e as paletas do projeto até ela chegar; procure aqui antes de qualquer coisa visual |
-| [Apresentações](apresentacoes/README.md) | quem vai explicar o projeto | a cópia, slide a slide, das duas apresentações: a executiva, sem código, e a de módulos e comandos, as duas com o objetivo e o ganho de cada módulo desde 28/12 |
+| [Apresentações](apresentacoes/README.md) | quem vai explicar o projeto | a cópia, slide a slide, da apresentação única, com índice central (01/01), e das duas que a formam: a executiva, sem código, e a de módulos e comandos |
 | [AGENTS.md](../AGENTS.md) | LLMs e agentes de código | segurança, como trabalhar, decisões já tomadas e o que registrar a cada mudança; a lista de perguntas está em [ONDE_ESTA.md](ONDE_ESTA.md), e a de arquivos gerados, em [GERADOS.md](GERADOS.md) |
 | [CHANGELOG](CHANGELOG.md) | todos | o que mudou, quando e como foi conferido |
 | [Versões](VERSOES.md) | todos, antes de usar ou reaplicar uma versão | o que cada versão promete, o que estava implantado e o que ficou sem verificar; como fechar uma versão |

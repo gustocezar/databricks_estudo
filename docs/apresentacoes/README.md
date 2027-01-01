@@ -6,6 +6,7 @@ compartilha é o dono. As outras apresentações do projeto estão só no Claude
 
 | Pasta | Título | Para quem | Slides | Cópia de |
 |---|---|---|---|---|
+| [projeto_inteiro](projeto_inteiro/) | [Pós-venda: o projeto inteiro](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF) | qualquer público: a capa, um índice central com links, as duas apresentações abaixo por inteiro, e no fim as versões por público e os documentos | 48 | 01/01/2027 |
 | [do_dado_bruto_a_decisao](do_dado_bruto_a_decisao/) | Do dado bruto à decisão | quem decide e não é técnico: os 13 módulos em cinco etapas, com o objetivo, o porquê e o ganho de cada um, fluxos animados e sem código | 24 | 01/01/2027 |
 | [modulos_conexoes_e_comandos](modulos_conexoes_e_comandos/) | Pós-venda: módulos, conexões e comandos | quem vai usar ou manter: o que cada módulo recebe, entrega, evita e traz de ganho, os comandos e o resultado esperado | 20 | 01/01/2027 |
 
@@ -16,6 +17,9 @@ slide em `slides/`, com a nota de quem apresenta no fim (`<aside>`).
 fictícia. Economia de tempo e de dinheiro ainda não foi medida: não prometa percentual.
 
 **Cores:** as de `docs/marca/marca.json`, que são do projeto, não da marca da empresa.
+
+**Duas vezes o mesmo slide:** os 44 slides das duas apresentações também estão em `projeto_inteiro`. Mudou num lugar, mude no outro. Lá, cada
+parte usa a sua classe (`vis` ou `cmd`) e os links vão pelo número do slide: ao incluir, tirar ou mudar a ordem, confira o índice.
 
 **Para mudar:** a cópia não se atualiza sozinha. Mudou no Claude, traga os arquivos para cá; mudou aqui, peça ao agente
 para enviar ao Claude. Confira a versão antes, para não apagar uma edição feita do outro lado.

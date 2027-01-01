@@ -1,6 +1,7 @@
 # 12 · Fluxos
 
-Os dois desenhos de detalhe. O fluxo geral, do pedido à entrega, está no [README](../README.md#como-funciona).
+Os dois desenhos de detalhe. O fluxo geral, do pedido à entrega, está animado no alto do [README](../README.md)
+(`docs/fluxo_macro.svg`, feito por `gerar_fluxo.py`) e, parado e com mais detalhe, em [Como funciona](../README.md#como-funciona).
 
 ## O caminho do dado
 

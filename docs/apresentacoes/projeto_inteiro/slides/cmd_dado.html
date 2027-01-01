@@ -1,0 +1,16 @@
+<section id="cmd_dado" class="cmd alt" lang="pt-BR">
+<p class="eyebrow">Comandos · dado e significado</p>
+<h2 class="title">Construir, medir e dar nome às coisas</h2>
+<table class="tab">
+<tr class="head"><th>Comando</th><th>Resultado esperado</th><th>Pede o sim?</th></tr>
+<tr><td class="c">databricks bundle deploy -t dev --profile &lt;perfil&gt;</td><td>o job criado, com a agenda pausada</td><td class="q sim">sim: cria job</td></tr>
+<tr><td class="c">databricks bundle run carga_diaria -t dev --profile &lt;perfil&gt;</td><td><b>SUCCESS</b>; aptos + quarentena = bronze</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">python3 regras/catalogo/gerar_catalogo.py conferir</td><td>sem falha; quarentena igual à da barreira</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">python3 governanca/modelo_dados.py conferir</td><td>toda chave única, toda relação no modelo</td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">python3 governanca/aplicar_semantica.py</td><td>tags aplicadas e <b>Wikis publicadas: N/N</b></td><td class="q sim">sim: cota</td></tr>
+<tr><td class="c">python3 governanca/kpis.py conferir</td><td>o mesmo KPI igual em todo consumidor: 38 de 38 pares</td><td class="q sim">sim: cota</td></tr>
+</table>
+<div class="footer"><p class="fsrc">Fonte: PASSO_A_PASSO.md e governanca/kpis/PARIDADE.md (16/12/2026)</p><p class="pagenum"></p></div>
+<p class="indice"><a href="https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF#slide-2">Índice</a></p>
+<aside>Aqui o workspace muda, então cada passo espera o sim do dono. Numa base nova, os comandos rodam na cópia da pasta de código, com o catálogo dela. O bundle nasce com a agenda pausada, e só o dono liga. A paridade de 38 pares foi medida em 16 de dezembro.</aside>
+</section>
