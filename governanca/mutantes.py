@@ -1114,6 +1114,13 @@ PORTOES = {
     "loop": ("noturno/noturno.py", [
         ("pasta-fora-do-loop", 'if (pathlib.Path(pasta) / "FORA_DO_LOOP.md").exists():', "if False:",
          "o loop pega tarefa de uma pasta que o dono tirou dele"),
+        ("teste-quebrado-passa", "    ok = (r.returncode == 0) if ok_se_zero else (r.returncode != 0)", "    ok = True",
+         "o checar libera o push com teste quebrado"),
+        ("fila-fora-de-ordem", "        return list(ex.map(fn, itens))",
+         "        return [f.result() for f in concurrent.futures.as_completed([ex.submit(fn, i) for i in itens])]",
+         "a página de um endereço fica com o conteúdo de outro"),
+        ("mutantes-esquecidos", "em_filas(um_passo, juntos) + em_filas(um_passo, sozinhos, 1)}", "em_filas(um_passo, juntos)}",
+         "o checar deixa de rodar os mutantes"),
     ]),
     "brief": ("noturno/brief.py", [
         ("bloco-aberto", "return resto.split(FECHA, 1)[0] if FECHA in resto else None", "return resto.split(FECHA, 1)[0]",

@@ -86,6 +86,20 @@
    ]
   },
   {
+   "id": "C45",
+   "titulo": "Segurar o sono do Mac durante a rodada noturna",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "decisão do dono: muda o comportamento do Mac durante a noite. O Mac dormiu no meio das rodadas de 24/12, 25/12 e 01/01, também na tomada, e a de 01/01 perdeu cerca de 30 minutos. Opção: o noturno.py segurar o sono com caffeinate só até o prazo da rodada, sem mudar configuração. Com a tampa fechada não resolve. A nuvem (C23) dispensa isto.",
+   "conferir": "a escolha registrada no noturno/README.md e uma noite sem sono no pmset -g log entre o início e o fim da rodada",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": []
+  },
+  {
    "id": "CF-DOC01-fora",
    "titulo": "Conformidade DOC01 (alta): 71 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
@@ -157,17 +171,19 @@
   },
   {
    "id": "C43",
-   "titulo": "Atualizar a Databricks CLI da v1.31.0 para a v1.33.0 (Mac, nuvem e CI)",
+   "titulo": "Atualizar a Databricks CLI da v1.31.0 para a v1.34.0 (Mac, nuvem e CI)",
    "origem": "achado durante a noite",
    "classe": "C",
    "prioridade": 3,
    "estado": "aberto",
    "como": "decisão do dono; o loop não instala. Na v1.33.0 o bundle deploy passa a revogar os grants que não estão no bloco grants, e pede aprovação ou --auto-approve. Nenhum bundle do projeto declara grants, então nada muda hoje. Ganhos: o bundle validate acusa referência a campo que não existe e ciclo entre recursos, e o deploy retoma painel cuja publicação falhou. Trocar também a versão no ci.yml e o CLI_NUVEM.",
-   "conferir": "databricks --version mostra v1.33.0, checar --bundles sem falha e as agendas resolvidas iguais às da v1.31.0",
+   "conferir": "databricks --version mostra v1.34.0, checar --bundles sem falha e as agendas resolvidas iguais às da v1.31.0",
    "tentativas": 0,
    "criado": "2026-12-23",
-   "atualizado": "2026-12-23",
-   "notas": []
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: saiu a v1.34.0. Somam-se: o bundle deploy interrompido não deixa mais estado velho, e o bundle run não dispara uma segunda execução quando a resposta se perde. Nas notas, nada que quebre os bundles do projeto."
+   ]
   },
   {
    "id": "CF-EST02-fora",
@@ -698,6 +714,22 @@
    ]
   },
   {
+   "id": "FT-02e78cdf",
+   "titulo": "Fonte mudou: org:databricks-solutions (9eaa0613da842b70 → 82653c7a96dff031)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: descartar: databricks-slm-accelerator faz ajuste fino de modelo em GPU; o projeto não treina modelo de linguagem"
+   ]
+  },
+  {
    "id": "FT-1e0d9fb6",
    "titulo": "Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z)",
    "origem": "noturno/fontes/mudancas.json",
@@ -839,6 +871,22 @@
    "atualizado": "2026-12-23",
    "notas": [
     "2026-12-23: veredito registrar: ontobricks v0.9.5 corrige app e Lakebase; sem instalar"
+   ]
+  },
+  {
+   "id": "FT-63e8cb34",
+   "titulo": "Fonte mudou: repo:technical-services-solutions (2026-12-23T21:37:14Z → 2026-12-30T13:38:44Z)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: descartar: nenhum commit na branch principal desde 23/12, só push numa branch de trabalho e PRs automáticos"
    ]
   },
   {
@@ -986,6 +1034,22 @@
    ]
   },
   {
+   "id": "FT-9027892c",
+   "titulo": "Fonte mudou: labs:ontobricks (v0.9.5 → v0.10.0)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: registrar: ideias de checagem da ontologia e de simulação; não se instala (app, Lakebase e LLM)"
+   ]
+  },
+  {
    "id": "FT-9ab40678",
    "titulo": "Fonte mudou: repo:genie-ontology-readiness (2026-12-11T15:57:08Z → 2026-12-21T09:53:15Z)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1130,6 +1194,22 @@
    ]
   },
   {
+   "id": "FT-da71016a",
+   "titulo": "Fonte mudou: cli:databricks (v1.33.0 → v1.34.0)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: dono: v1.34.0 entra no C43, que passa a propor direto essa versão"
+   ]
+  },
+  {
    "id": "FT-e43a904d",
    "titulo": "Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1226,6 +1306,22 @@
    ]
   },
   {
+   "id": "FT-f368dee3",
+   "titulo": "Fonte mudou: plugin:databricks (dc5054971d6629e6617a69f5b9451c7907b131e4 → 19aed08cae5e66dccb96082384ccd0ea3bf200c3)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: registrar: 0.2.80 a 0.2.82; os trechos das 4 skills usadas que mudaram não pedem mudança no código"
+   ]
+  },
+  {
    "id": "FT-f61fb53d",
    "titulo": "Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.180.0)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1255,6 +1351,22 @@
    "atualizado": "2026-12-25",
    "notas": [
     "2026-12-25: CI success no 0182f1e; paineis.py 60/60, migrar.py 326/326, 4 mutantes novos pegos"
+   ]
+  },
+  {
+   "id": "N-FONTES-FILAS",
+   "titulo": "fontes verificar e checar leem e testam um de cada vez",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Ler as páginas do framework e rodar os testes sem rede do checar em poucas filas, na mesma ordem e com o mesmo julgamento; os mutantes seguem sozinhos no fim, porque já usam várias filas. Não mexer nas constantes do topo.",
+   "conferir": "testar do noturno.py com caso de falha e de ordem, mutantes do portão loop pegos, mesmo marcador nas 69 páginas",
+   "tentativas": 1,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: mesmo marcador nas 69 páginas; 3 casos novos e 4 de 4 mutantes do portão loop pegos"
    ]
   },
   {
@@ -1928,6 +2040,22 @@
    "atualizado": "2026-12-23",
    "notas": [
     "2026-12-23: recomendação no item C43"
+   ]
+  },
+  {
+   "id": "CLI-v1.34.0",
+   "titulo": "Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.34.0",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Leia as notas das versões entre a local e a nova e diga o que muda para o projeto (bundles, aitools, auth). O loop não instala nada: a recomendação vira item C.",
+   "conferir": "a recomendação no relatório",
+   "tentativas": 0,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: notas da v1.34.0 lidas; recomendação no C43"
    ]
   },
   {
@@ -2643,6 +2771,22 @@
    "atualizado": "2026-12-23",
    "notas": [
     "2026-12-23: dois lotes, 08 a 14/12 (566 kB) e 15 a 22/12 (658,5 kB); conferir ok"
+   ]
+  },
+  {
+   "id": "HIST-2026-53",
+   "titulo": "Exportar os históricos da semana",
+   "origem": "historicos/",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
+   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
+   "tentativas": 1,
+   "criado": "2027-01-01",
+   "atualizado": "2027-01-01",
+   "notas": [
+    "2027-01-01: historicos/2027-01-01 com 662,8 kB e manifesto; conferir ok"
    ]
   },
   {

@@ -26,7 +26,7 @@ casos:
 - id: loop-noturno-nao-roda
   titulo: O loop noturno não trabalha
   licoes: [L117, L124]
-  voltou_em: ["17/12/2026: parou no preflight, com mudanças sem commit desde 15/12", "19/12/2026: o mesmo motivo"]
+  voltou_em: ["17/12/2026: parou no preflight, com mudanças sem commit desde 15/12", "19/12/2026: o mesmo motivo", "30 e 31/12/2026: Mac na bateria, dormindo na hora da rodada", "01/01/2027: na tomada, dormiu duas vezes no meio da rodada, cerca de 30 minutos parados"]
   descobrir:
     sintoma: não há relatório da noite, ou o relatório diz que a rodada parou no preflight
     sinais: ["Clamshell Sleep", "DarkWake", "noite sem relatório", "loop noturno parado", "preflight ok false", "mudanças sem commit"]
@@ -43,6 +43,9 @@ casos:
   - tentou: só escrever a regra de fechar o dia com commit
     resultado: o loop parou de novo em 17 e em 19/12
     descartada: regra que depende de lembrar não segura
+  - tentou: o agente rodar caffeinate quando percebe a lentidão
+    resultado: segurou o sono dali em diante, em 24/12, 25/12 e 01/01, mas só depois de perder de 15 a 30 minutos
+    descartada: começa tarde; segurar desde o preflight é decisão do dono (C45)
   entregar:
     solucao: tomada e tampa aberta, e nada sem commit antes das 00:30
     trava: {tipo: leitura, arquivo: noturno/README.md, trecho: ""}

@@ -2,7 +2,7 @@
 
 > Gerado por `governanca/licoes.py gerar` a partir de `casos.yml`. Não edite à mão.
 
-São 11 casos, que reúnem 26 das 176 lições e 20 repetições. 10 têm teste ou portão; 1 ainda depende de alguém lembrar.
+São 11 casos, que reúnem 26 das 176 lições e 22 repetições. 10 têm teste ou portão; 1 ainda depende de alguém lembrar.
 
 Antes de tentar um conserto, procure aqui:
 
@@ -12,7 +12,7 @@ python3 governanca/licoes.py buscar "<mensagem de erro ou sintoma>"
 
 | Caso | Voltou | Lições | O que impede de novo |
 |---|---:|---|---|
-| [O loop noturno não trabalha](#loop-noturno-nao-roda) | 3 | L117, L124 | só leitura; falta rodar o loop na nuvem, num clone próprio (C23, com o dono) |
+| [O loop noturno não trabalha](#loop-noturno-nao-roda) | 5 | L117, L124 | só leitura; falta rodar o loop na nuvem, num clone próprio (C23, com o dono) |
 | [O verificador acusa erro que não existe](#verificador-que-acusa-errado) | 3 | L41, L126, L131, L136 | portão em `governanca/paineis.py` |
 | [A cota diária acaba e ninguém avisa](#cota-esgotada) | 2 | L01, L113, L125 | portão em `governanca/sql_util.py` |
 | [O deploy envia arquivo a mais ou a menos](#envio-do-bundle) | 2 | L74, L150, L160 | teste em `paineis_html/painel_html.py` |
@@ -34,8 +34,9 @@ python3 governanca/licoes.py buscar "<mensagem de erro ou sintoma>"
   - o "manter acordado" do app: o Mac dormiu do mesmo jeito. Descartada: só segura a suspensão por inatividade, não a da tampa fechada.
   - agendar um despertar com pmset: com a tampa fechada, o Mac volta a dormir em segundos. Descartada: a rodada não cabe nesse intervalo.
   - só escrever a regra de fechar o dia com commit: o loop parou de novo em 17 e em 19/12. Descartada: regra que depende de lembrar não segura.
+  - o agente rodar caffeinate quando percebe a lentidão: segurou o sono dali em diante, em 24/12, 25/12 e 01/01, mas só depois de perder de 15 a 30 minutos. Descartada: começa tarde; segurar desde o preflight é decisão do dono (C45).
 - **Entregar:** tomada e tampa aberta, e nada sem commit antes das 00:30.
-- **Também voltou em:** 17/12/2026: parou no preflight, com mudanças sem commit desde 15/12; 19/12/2026: o mesmo motivo.
+- **Também voltou em:** 17/12/2026: parou no preflight, com mudanças sem commit desde 15/12; 19/12/2026: o mesmo motivo; 30 e 31/12/2026: Mac na bateria, dormindo na hora da rodada; 01/01/2027: na tomada, dormiu duas vezes no meio da rodada, cerca de 30 minutos parados.
 
 <a id="verificador-que-acusa-errado"></a>
 

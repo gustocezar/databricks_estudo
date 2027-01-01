@@ -16,6 +16,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 01/01/2027
+
+### Loop noturno de 01/01: leitura das fontes e testes em filas, e históricos da semana
+- **O que mudou:**
+  - `noturno.py fontes verificar` lê as páginas do framework em 4 filas, e o `checar` roda os testes sem rede também em 4; a ordem e o julgamento são os mesmos, e os mutantes seguem sozinhos, no fim;
+  - históricos de 23/12 a 31/12 exportados em `historicos/2027-01-01/`;
+  - as 5 fontes que mudaram têm veredito e foram aceitas; o item da CLI (C43) passa a propor a v1.34.0;
+  - o caso "o loop noturno não trabalha" ganhou as voltas de 30/12, 31/12 e 01/01 e a tentativa do `caffeinate`.
+- **Por quê:** as esperas de rede e os testes eram feitos um a um dentro de uma janela de menos de 4 horas. A lentidão grande desta noite teve outra causa: o Mac dormiu no meio da rodada, mesmo na tomada (C45).
+- **Onde:** `noturno/noturno.py`, `governanca/mutantes.py`, `governanca/licoes/casos.yml`, `historicos/2027-01-01/` e `noturno/`.
+- **Conferência:** as 69 páginas deram o mesmo marcador nas duas formas, com 45 s de leitura somada e 12 s em 4 filas; `noturno.py testar` sem falha, com 3 casos novos; 4 de 4 mutantes do portão `loop` pegos, 3 deles novos; `exportar_historicos.py` conferiu 662,8 kB, ok; `noturno.py checar` sem falha.
+- **Não verificado:** as filas na máquina da nuvem; a CLI v1.34.0, que não foi instalada; por que nenhum job do workspace começou em 31/12. Os históricos não têm registro desse dia na conformidade.
+- **Docs atualizadas:** quadro 09 · histórico de erros · backlog · relatório da noite · trilha, playbook e lições: nenhuma
+
 ## 31/12/2026
 
 ### Painéis HTML: nome do banco como texto, mês em ordem e só o que se soma
