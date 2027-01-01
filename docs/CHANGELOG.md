@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### Teste externo com e sem hooks e rastro
+- **O que mudou:** a parte 2 do roteiro traz os dois modos, o comando para desligar e religar os hooks na cópia do teste, e os cuidados que valem sempre.
+- **Por quê:** o dono ainda não sabe se hooks e rastro são permitidos (D-102, aberta) e pediu a opção com e sem.
+- **Onde:** `specs/harness/ROTEIRO_TRABALHO.md`.
+- **Conferência:** numa cópia temporária, com o arquivo dos hooks renomeado, 71 de 73 testes sem rede passaram, e os 2 que falham são os da própria trava; com ele no lugar, 73 de 73.
+- **Não verificado:** os dois modos no VS Code e no Windows; se o Copilot deixa de carregar os hooks logo ou só ao reabrir.
+- **Docs atualizadas:** roteiro do teste externo · trilha, playbook e lições: nenhuma
+
 ### Skills permitidas no teste externo, e a carga pedida pelo dono
 - **O que mudou:** a D-108 registra que as skills do repositório são permitidas no ambiente do teste externo; a D-102 fica aberta só para os hooks e o rastro em arquivo. A carga diária foi rodada a pedido do dono e avançou a simulação em um dia.
 - **Por quê:** resposta e pedido do dono em 01/01.

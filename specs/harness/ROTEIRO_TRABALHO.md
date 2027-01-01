@@ -58,6 +58,31 @@ Se o PowerShell não deixar ativar, não mude a política da máquina: escreva `
 
 ## 2 · Copilot no VS Code
 
+**Escolha o modo antes de abrir o VS Code.** As skills e os comandos funcionam nos dois. Sem resposta sobre hooks e rastro, use o modo sem.
+
+| | Com | Sem |
+|---|---|---|
+| **Hooks** (as travas) | já vêm ligados: não faça nada | rode o comando abaixo e pule o item 2, que testa as travas |
+| **Rastro em arquivo** | ligue pelo [roteiro das provas](../aplicar-base-bruta/PROVA_COPILOT.md), com `captureContent` em `false` | já vem desligado: não faça nada |
+
+Para ficar sem os hooks, só nesta cópia do projeto:
+
+```powershell
+Rename-Item .github\hooks\harness.json harness.json.desligado
+```
+
+Para voltar:
+
+```powershell
+Rename-Item .github\hooks\harness.json.desligado harness.json
+```
+
+Sem os hooks, o `guarda.py checar` e o `guarda.py testar` falham, porque procuram esse arquivo: é esperado (71 dos 73 testes passam). Nenhuma trava pergunta antes de commit, de desfazer
+trabalho ou de rodar algo no Databricks: **leia cada comando antes de aceitar**.
+
+**Nos dois modos:** trabalhe numa cópia do relatório, nunca no original, e deixe a pasta fora do OneDrive. O que o Copilot lê vai para o serviço dele, com ou sem
+hooks; por isso, a pergunta 3 da parte 0 vale sempre. As travas também não pegam tudo: não veem o que um script faz por dentro, e apagar um arquivo comum passa.
+
 Feche o VS Code e abra por esta janela, com `code .`, para ele usar o mesmo Python.
 
 1. Faça as 3 provas, 3 vezes cada, pelo [roteiro das provas](../aplicar-base-bruta/PROVA_COPILOT.md). Ligar o rastro é opcional: a leitura dele ficou
