@@ -288,6 +288,10 @@ gerados:
   - paineis_html/exemplos/*/variantes/**
   - paineis_html/exemplos/*/appkit/**
   - paineis_html/exemplos/*/dados.json
+- arquivos: '`paineis_html/exemplos/*/galeria.html` (exemplo fictício); `specs/.local/paineis/<nome>/galeria.html` (dado real, fora do Git)'
+  gerador: '`paineis_html/galeria.py` (`gerar` e `exemplo`; modelos em `MODELOS`; a página vem de `paineis_html/galeria_web/`; lê o `painel.yml` e o `dados.json` da pasta)'
+  padroes:
+  - paineis_html/exemplos/*/galeria.html
 - arquivos: '`paineis_html/exemplos/*/apresentacoes/**` (exemplo fictício); `specs/.local/paineis/<nome>/apresentacoes/**` (dado real, fora do Git)'
   gerador: '`paineis_html/apresentacao.py` (`gerar` e `exemplo`; modelos em `MODELOS`; regras em `REGRAS`; lê o `painel.yml` e o `dados.json` da pasta)'
   padroes:

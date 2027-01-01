@@ -86,6 +86,19 @@ python3 paineis_html/painel_html.py desenhar specs/.local/paineis/<nome>
 
 ## 7. Oferecer modelos para a pessoa escolher
 
+Se a pessoa quer algo animado, ou ainda não sabe que relatório quer, comece pela galeria. Ela usa o mesmo `dados.json`, sem consulta nova:
+
+```bash
+python3 paineis_html/galeria.py sugerir specs/.local/paineis/<nome> "<o pedido da pessoa>"
+```
+
+```bash
+python3 paineis_html/galeria.py gerar specs/.local/paineis/<nome>
+```
+
+Diga qual modelo combina e por quê (campo `por`), o que falta para os outros (`sem_dado`), e abra a `galeria.html`. Não ofereça um modelo
+que está em `sem_dado`. Para os quatro arranjos do painel comum, siga abaixo.
+
 Antes de entregar, mostre opções. Todas usam o mesmo `dados.json` e o mesmo SQL, então não gastam cota:
 
 ```bash

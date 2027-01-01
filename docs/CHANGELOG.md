@@ -18,6 +18,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Painel HTML: galeria de modelos de relatório animados
+- **O que mudou:**
+  - `galeria.py` monta, do mesmo `painel.yml` e `dados.json`, uma página com três modelos: resumo executivo, inadimplência por atraso (com filme mês a mês) e fila de prioridade; a pessoa escreve o que quer e o que mais combina vem primeiro;
+  - modelo sem o dado de que precisa aparece apagado e diz o que falta; se o cartão e a soma das faixas discordam no mês, a página avisa;
+  - os gráficos são do Apache ECharts 6.1.0 (Apache 2.0), guardado no projeto e embutido no arquivo, que abre sem internet;
+  - no exemplo fictício, o saldo por faixa e por produto passou a somar o saldo do cartão, e o percentual acima de 60 dias sai das faixas; antes, cada tabela tinha um número próprio.
+- **Por quê:** o dono pediu relatórios animados, de biblioteca consagrada, para escolher conforme a situação, com os próprios dados.
+- **Onde:** `paineis_html/` (`galeria.py`, `galeria_web/` e `testes_galeria.py`, novos; `painel_html.py`, só o gerador do exemplo; exemplos), skill `/painel-html`, `governanca/mutantes.py`, `gerados.yml`, `guarda.py` e o CI.
+- **Conferência:** `galeria.py testar` 31/31; 17 mutantes novos pegos; no navegador, claro, escuro e tela de celular, sem erro no console; bateria sem rede sem falha.
+- **Não verificado:** dado real; a sugestão numa conversa com um agente; o app React, que não tem estes modelos; Safari, Firefox e um celular de verdade. A sugestão é por palavras do pedido, não por IA.
+- **Docs atualizadas:** README de `paineis_html`, skill `/painel-html`, quadro 09, ONDE_ESTA, situação, funcionalidades · trilha, playbook e lições: nenhuma
+
 ### Migração do Power BI: clicar num item filtra os outros visuais
 - **O que mudou:**
   - no HTML e no React, clicar numa barra, fatia, ponto ou linha de tabela ou matriz filtra os outros visuais da página; clicar de novo, ou no aviso "Clique: …", tira o filtro;

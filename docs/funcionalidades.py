@@ -82,7 +82,7 @@ FUNCIONALIDADES = [
          onde=[("governanca/kpis/FICHAS.md", "fichas dos KPIs"), ("governanca/kpis/PARIDADE.md", "paridade")],
          demo=[("governanca/kpis.py", "testar")]),
     dict(id="consumo", nome="Ontologia, Genie, painéis e Power BI", pilares=["ontologia", "paineis", "genie_apps"],
-         blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido",
+         blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido", "Galeria de modelos animados",
                  "Apresentações com os números do painel", "Relatório migrado do Power BI vira apresentação", "Mapa do modelo do Power BI ligado ao Unity Catalog", "Migrar um relatório do Power BI", "Classe de cada diferença", "Mudar o Power BI por código",
                  "Próximo passo de cada relatório migrado", "Botões do original dentro da página", "Clique num item que filtra os outros visuais", "Estilo moderno e modo escuro no relatório migrado", "Campos extras da dica ao passar o mouse", "Matriz com subtotal que abre e fecha", "Filtros combinados e período no HTML migrado", "Fórmulas valor a valor e relação trocada", "Filtro nos dois sentidos e busca que continua", "Período do original na migração", "Recortes na homologação", "Layout do original na migração", "Cascata no AI/BI na versão 3", "Converter `.pbix` e `.pbit` em projeto"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
@@ -94,7 +94,7 @@ FUNCIONALIDADES = [
                ("powerbi_migracao/README.md", "migrar um relatório do Power BI"), ("powerbi_migracao/MUDAR.md", "mudar o Power BI por código")],
          demo=[("governanca/genie.py", "testar"), ("governanca/acesso_genie.py", "testar"),
                ("governanca/paineis.py", "testar"), ("governanca/paineis.py", "checar"),
-               ("paineis_html/painel_html.py", "testar"), ("paineis_html/apresentacao.py", "testar"),
+               ("paineis_html/painel_html.py", "testar"), ("paineis_html/galeria.py", "testar"), ("paineis_html/apresentacao.py", "testar"),
                ("powerbi_migracao/migrar.py", "testar"), ("powerbi_migracao/mudar.py", "testar")]),
     dict(id="catalogo", nome="Catálogo, metadados e acesso", pilares=["catalogo"],
          blocos=["Governança e metadados", "Tags obrigatórias"],

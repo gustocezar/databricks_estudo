@@ -54,6 +54,31 @@ sozinha, o caminho é a tela do estúdio, mais abaixo: ela tem os próprios mode
 Dois campos da especificação valem nos dois: `eixo_zero: false` aproxima o eixo de uma linha que fica perto do teto, e
 `ordenar: nao` mantém a ordem do SQL na barra deitada.
 
+## Galeria de modelos animados
+
+`galeria.py gerar <pasta>` escreve um arquivo só, `galeria.html`, que abre sem internet. A pessoa escreve o que quer ver, e o
+modelo que mais combina vem primeiro, com a prévia feita com os dados dela. Trocar de modelo não faz consulta nova.
+
+| Modelo | Prateleira | Do que precisa | O que mostra |
+|---|---|---|---|
+| Resumo executivo | Executiva | um cartão e uma linha com três períodos | indicadores, tendência e o que mudou no último mês |
+| Inadimplência por atraso | Seguros | um valor por faixa de atraso, em dias, em dois meses ou mais | filme mês a mês, peso de cada faixa e mapa de calor |
+| Fila de prioridade | Operacional | uma tabela com um nome e um valor que se soma, em três linhas ou mais | a ordem por valor, com o acumulado, e o destaque ao clicar |
+
+- Modelo sem o dado de que precisa aparece apagado e diz o que falta.
+- As frases e as contas saem do `galeria.py`, por regra, sem IA. A página só desenha. A sugestão também é por palavras do pedido.
+- Se o cartão e a soma das faixas discordam no mesmo mês, a página avisa.
+- A fila é por grupo (no exemplo, por produto), sem caso a caso e sem dado pessoal.
+- Os gráficos são do [Apache ECharts](https://echarts.apache.org/) 6.1.0 (licença Apache 2.0), guardado em `galeria_web/` e
+  conferido pelo sha256 a cada geração. Ele deixa cada arquivo com cerca de 1,2 MB.
+- As cores vêm de `docs/marca/marca.json`: são do projeto, não a marca de uma empresa.
+
+O exemplo está em [exemplos/carteira/galeria.html](exemplos/carteira/galeria.html). Para saber o que sugerir sem abrir a página:
+
+```bash
+python3 paineis_html/galeria.py sugerir paineis_html/exemplos/carteira "por onde a equipe deve começar?"
+```
+
 ## Apresentações: os mesmos números por público
 
 `apresentacao.py` usa a mesma pasta do painel (`painel.yml` e `dados.json`), então não consulta nada e não gasta cota:

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 31/12/2026 18:16. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 31/12/2026 18:30. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -132,8 +132,10 @@
 | `paineis_html` | `estudio_marca.py` | Marca da empresa no estúdio: logo, cores, fontes e regras que a pessoa envia para a sessão. |
 | `paineis_html` | `estudio_powerbi.py` | Estúdio: trazer um relatório do Power BI (link, arquivo ou pasta com vários). Quem lê, traduz e gera é powerbi_migracao/migrar.py; aqui |
 | `paineis_html` | `estudio_teams.py` | Bot do Teams: a pessoa escreve o pedido e recebe um cartão com os números, um gráfico e o link do painel (opção T2). |
+| `paineis_html` | `galeria.py` | Galeria de modelos de relatório: o mesmo pedido e os mesmos números em modelos animados, para a pessoa escolher. |
 | `paineis_html` | `painel_html.py` | Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha. |
 | `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |
+| `paineis_html` | `testes_galeria.py` | A galeria de modelos: contas, sugestão e página. Tudo fictício, sem rede. |
 | `powerbi_migracao` | `aparencia.py` | A aparência do relatório original: fonte, cor, rótulo, fundo, borda, eixo, legenda, forma e imagem de cada visual. |
 | `powerbi_migracao` | `assessment.py` | Assessment do Power BI na leitura: os big numbers do que existe (tabelas, colunas, joins, regras, indicadores, páginas e |
 | `powerbi_migracao` | `catalogo_uc.py` | Liga a origem do Power BI ao Unity Catalog: cada tabela do modelo que lê o Databricks é procurada no catálogo, e a |

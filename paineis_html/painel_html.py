@@ -990,6 +990,14 @@ def cmd_appkit(pasta: pathlib.Path):
 
 # ---------- exemplo fictício ----------
 
+def _repartir(nomes, pesos, fim) -> list:
+    """Reparte o saldo e a quantidade do último mês entre os produtos, sem sobra."""
+    sv, sq = sum(v for v, _ in pesos), sum(q for _, q in pesos)
+    vs, qs = [round(fim[1] * v / sv, 2) for v, _ in pesos], [round(fim[2] * q / sq) for _, q in pesos]
+    vs[0], qs[0] = round(fim[1] - sum(vs[1:]), 2), fim[2] - sum(qs[1:])
+    return list(zip(nomes, vs, qs))
+
+
 def dados_exemplo() -> dict:
     """Números fictícios e determinísticos, só para mostrar o desenho (a H2 troca isso pelo warehouse)."""
     rnd = random.Random(20261215)
@@ -1008,12 +1016,15 @@ def dados_exemplo() -> dict:
         saldo *= 1 + rnd.uniform(-0.035, 0.05)
         pend = int(pend * (1 + rnd.uniform(-0.03, 0.045)))
         ev.append([m, round(saldo, 2), pend, round(rnd.uniform(0.27, 0.36), 4)])
-    add("ds_evolucao", ["mes", "saldo_em_aberto", "pendencias_em_aberto", "pct_saldo_acima_60_dias"], ev, None)
     pesos = [0.38, 0.22, 0.14, 0.14, 0.12]
     fx = []
-    for m, s, *_ in ev[-6:]:
-        for f, p in zip(faixas, pesos):
-            fx.append([m, f, round(s * p * rnd.uniform(0.9, 1.1), 2)])
+    for e in ev[-6:]:      # as faixas somam o saldo do mês, e o percentual acima de 60 dias sai delas
+        partes = [p * rnd.uniform(0.9, 1.1) for p in pesos]
+        vs = [round(e[1] * p / sum(partes), 2) for p in partes]
+        vs[0] = round(e[1] - sum(vs[1:]), 2)
+        e[3] = round(sum(vs[2:]) / e[1], 4)
+        fx += [[e[0], f, v] for f, v in zip(faixas, vs)]
+    add("ds_evolucao", ["mes", "saldo_em_aberto", "pendencias_em_aberto", "pct_saldo_acima_60_dias"], ev, None)
     add("ds_faixa", ["mes", "faixa_atraso", "saldo_em_aberto"], fx, None)
     rec = []
     for m in meses[-6:]:
@@ -1023,8 +1034,7 @@ def dados_exemplo() -> dict:
     add("ds_safra", ["safra", "taxa_recuperacao"], [[s, round(rnd.uniform(0.42, 0.78), 4)] for s in safras], None)
     prod = ["Vida Individual", "Vida Prestamista", "Vida em Grupo", "Acidentes Pessoais", "Funeral"]
     add("ds_produto", ["produto", "saldo_em_aberto", "pendencias_em_aberto", "ticket_medio_pendencia"],
-        [[p, round(v, 2), q, round(v / q, 2)] for p, v, q in
-         [(p, rnd.uniform(3e6, 16e6), rnd.randint(1500, 7000)) for p in prod]], None)
+        [[p, v, q, round(v / q, 2)] for p, v, q in _repartir(prod, [(rnd.uniform(3e6, 16e6), rnd.randint(1500, 7000)) for _ in prod], ev[-1])], None)
     return {"gerado_em": "2026-12-15", "origem": "gerador fictício (painel_html.py exemplo)", "ficticio": True, "datasets": ds}
 
 

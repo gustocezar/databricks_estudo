@@ -49,7 +49,7 @@ SCRIPT = re.compile(r"([\w./\\-]+\.py)['\"]?[ \t]+([^;&|\n]+)")
 GASTA = {"aplicar", "consultar", "conferir", "refazer", "publicar", "executar", "implantar", "coletar", "coletar_api", "descobrir", "analisar", "avaliar", "validar", "uso",
          "preparar", "conceder", "limpar", "provar", "pausar", "ligar", "exportar", "rodar", "qualidade", "ler", "recortes", "homologar", "detectar", "criar", "cadastrar"}
 # os mesmos nomes, em scripts que só leem arquivos desta máquina
-SEM_COTA = {("bootstrap.py", "conferir"), ("painel_html.py", "conferir"), ("funcionalidades.py", "rodar"), ("regressao_ensaios.py", "rodar"), ("maturidade.py", "avaliar"),
+SEM_COTA = {("bootstrap.py", "conferir"), ("painel_html.py", "conferir"), ("galeria.py", "conferir"), ("funcionalidades.py", "rodar"), ("regressao_ensaios.py", "rodar"), ("maturidade.py", "avaliar"),
             ("modulos.py", "avaliar"), ("eval_vigencia.py", "avaliar"), ("gerar_catalogo.py", "validar"), ("contratos.py", "validar"), ("brief.py", "validar"),
             ("apelidos.py", "aplicar"), ("simular.py", "rodar"), ("apresentacao.py", "conferir"), ("mudar.py", "conferir")}
 NO_PROJETO = {("mudar.py", "aplicar"), ("mudar.py", "desfazer")}          # não gastam cota: escrevem no projeto do Power BI da pessoa
