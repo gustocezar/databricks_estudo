@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### Skills permitidas no teste externo, e a carga pedida pelo dono
+- **O que mudou:** a D-108 registra que as skills do repositório são permitidas no ambiente do teste externo; a D-102 fica aberta só para os hooks e o rastro em arquivo. A carga diária foi rodada a pedido do dono e avançou a simulação em um dia.
+- **Por quê:** resposta e pedido do dono em 01/01.
+- **Onde:** `specs/harness/DECISOES.md`; job `carga_diaria`, das 13:44 às 13:57.
+- **Conferência:** todas as tarefas da carga com sucesso; bronze e gold com 260 de 260 dias seguidos, de 19/05/2026 a 02/02/2027.
+- **Não verificado:** as skills rodando de fato no ambiente do teste externo; hooks e rastro em arquivo.
+- **Docs atualizadas:** decisões do harness · trilha, playbook e lições: nenhuma
+
 ### Fluxo agêntico no README e na apresentação
 - **O que mudou:**
   - segundo desenho animado no README: pedido, skill, agente, próximo passo, execução, prova e portão, com os módulos embaixo; `docs/gerar_fluxo.py` gera os dois;
