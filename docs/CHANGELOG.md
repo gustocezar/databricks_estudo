@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### Apresentações em dia e a carga de 31/12 conferida
+- **O que mudou:**
+  - as duas apresentações passaram a trazer a galeria de modelos, o relatório migrado com filtros e cliques, o comando `migrar.py proximo` e os totais de hoje (72 testes, 818 travas);
+  - o manual de sustentação e o README da carga diziam que, sem parâmetro, a carga usa o dia da execução; desde a v1.6.1 ela carrega o dia seguinte ao último do bronze.
+- **Por quê:** pedido do dono em 01/01. Ele também pediu para refazer a carga de 31/12, mas não há dia faltando, e a carga não foi rodada.
+- **Onde:** `docs/apresentacoes/`, `docs/07_SUSTENTACAO.md` (5.2 e 6) e `carga_diaria/README.md`.
+- **Conferência:** bronze e gold com 259 dias seguidos, de 19/05/2026 a 01/02/2027 na simulação; a carga das 05:00 de 01/01 terminou às 05:12, no prazo; a queda de volume dos três últimos dias é a de toda virada de mês; cinco dos nove slides mudados vistos numa prévia local, sem texto cortado.
+- **Não verificado:** os slides na tela do Claude; por que nenhum job do workspace começou em 31/12.
+- **Docs atualizadas:** manual 07, README das apresentações e da carga · trilha, playbook e lições: nenhuma
+
 ### Loop noturno de 01/01: leitura das fontes e testes em filas, e históricos da semana
 - **O que mudou:**
   - `noturno.py fontes verificar` lê as páginas do framework em 4 filas, e o `checar` roda os testes sem rede também em 4; a ordem e o julgamento são os mesmos, e os mutantes seguem sozinhos, no fim;

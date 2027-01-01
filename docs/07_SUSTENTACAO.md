@@ -165,6 +165,7 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
     backfill (L103), com o sim do dono.
 - **Como confirmar:** `SELECT 1` pela Statement Execution API (`governanca/sql_util.py`). Enquanto a cota está
   esgotada, ele falha em 1 s e não gasta nada.
+- **Antes de refazer a carga diária:** confira se há buraco no bronze. Com `proximo`, a noite perdida não deixa dia faltando (seção 6).
 
 ### 5.3 Carga não rodou (frescor)
 - **Sintoma:** USO01 cai, `sla_diario` mostra "sem execução da agenda" ou "falhou", e os painéis mostram a foto do dia
@@ -338,7 +339,8 @@ monitor ainda não foram conferidos.
 
 ## 6 · Reprocessamento
 
-- **Intervalo:** o job recebe `data_inicio` e `data_fim`. Sem parâmetros, usa o dia da execução. Para refazer um dia ou
+- **Intervalo:** o job recebe `data_inicio` e `data_fim`. Sem parâmetros (`proximo`), carrega o dia seguinte ao
+  último do bronze (v1.6.1): noite sem execução não deixa buraco, só atrasa a simulação um dia. Para refazer um dia ou
   uma janela:
   `databricks bundle run carga_diaria -t dev --profile dbx-workshop --params data_inicio=AAAA-MM-DD,data_fim=AAAA-MM-DD`.
 - **Idempotência por tarefa:**

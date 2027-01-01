@@ -69,7 +69,7 @@ databricks bundle run carga_setup -t dev --profile dbx-workshop
 # backfill dos 6 meses (ou qualquer intervalo: as parcelas candidatas vão de 90 dias antes do início até o fim, L103)
 databricks bundle run carga_diaria -t dev --profile dbx-workshop --params data_inicio=2026-05-19,data_fim=2026-11-18
 
-# um dia específico (sob demanda); sem --params usa o dia da execução
+# um dia específico (sob demanda); sem --params carrega o dia seguinte ao último do bronze
 databricks bundle run carga_diaria -t dev --profile dbx-workshop --params data_inicio=2026-11-19,data_fim=2026-11-19
 ```
 
