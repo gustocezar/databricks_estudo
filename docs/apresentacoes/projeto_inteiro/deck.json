@@ -16,6 +16,10 @@
  "order": [
   "inicio",
   "indice",
+  "entregas",
+  "entregas_fluxo",
+  "entregas_modulos",
+  "entregas_caminhos",
   "capa",
   "problema",
   "ideia",
@@ -87,6 +91,10 @@
   "s6": {
    "description": "As versões por público e os documentos",
    "start": "por_publico"
+  },
+  "s7": {
+   "description": "O que o framework entrega, como entrega e por onde começar",
+   "start": "entregas"
   }
  },
  "faces": {

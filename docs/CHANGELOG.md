@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### Apresentação única: o que o framework entrega
+- **O que mudou:** quatro slides novos logo depois do índice: as oito entregas com o estado de cada uma, a entrega que sai de cada passo do fluxo, os módulos por trás de cada entrega e por onde começar (base, relatório ou pedido). O índice passou a nove cartões, e a apresentação, a 52 slides.
+- **Por quê:** pedido do dono em 01/01; nenhum slide respondia o que se recebe no final.
+- **Onde:** `docs/apresentacoes/projeto_inteiro/` e a mesma apresentação no Claude.
+- **Conferência:** os quatro slides e o índice vistos numa prévia local, sem texto cortado; cada cartão do índice leva ao número certo do slide na ordem do `deck.json`; o estado das entregas veio do quadro 09 e do docs/README.
+- **Não verificado:** os slides e os links na tela do Claude. Ficaram escritos no slide: o projeto Power BI não foi aberto no Desktop, a Genie não teve uso por pessoas, e diagnóstico e apresentação só rodaram com dado fictício.
+- **Docs atualizadas:** manual 08 · ONDE_ESTA · README das apresentações · trilha, playbook e lições: nenhuma
+
 ### README com fluxo animado e índice, e uma apresentação só
 - **O que mudou:**
   - o README abre com o fluxo animado do projeto, um resumo em cinco linhas, a situação de hoje e um índice para as seções, os documentos e as apresentações; o desenho antigo, com mais detalhe, fica recolhido em "Como funciona";
