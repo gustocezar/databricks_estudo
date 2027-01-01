@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import pathlib
+import random
 import re
 import sys
 import unicodedata
@@ -184,13 +185,97 @@ def m_fila(spec, dados):
     return {"grupos": g, "frases": frases}, []
 
 
+def m_variacao(spec, dados):
+    """Do total de um mês ao do seguinte, item por item. As partes fecham a conta: começo + partes = fim."""
+    c = next((c for c in composicoes(spec, dados) if len(c["x"]) >= 2 and None not in c["somas"] and all(v >= 0 for l in c["valores"] for v in l)), None)
+    if not c:
+        return None, ["um valor que se soma, aberto por item, completo em dois meses ou mais"]
+    ult, f = len(c["x"]) - 1, c["formato"]
+
+    def passo(a, b):
+        ps = sorted(({"item": i, "valor": l[b] - l[a]} for i, l in zip(c["itens"], c["valores"])), key=lambda p: -p["valor"])
+        d, maior = c["somas"][b] - c["somas"][a], max(ps, key=lambda p: abs(p["valor"]))
+        fr = f"De {c['x'][a]} a {c['x'][b]}, o total " + (f"{_sobe(d)} {P.fmt(abs(d), f)}" if d else "não mudou") + (f". A maior mudança veio de “{maior['item']}”: {_sobe(maior['valor'])} {P.fmt(abs(maior['valor']), f)}." if maior["valor"] else ".")
+        return {"rotulo": f"{c['x'][a]} → {c['x'][b]}", "de": c["x"][a], "para": c["x"][b], "inicio": c["somas"][a], "fim": c["somas"][b], "partes": ps, "frase": fr}
+    passos = [passo(k, k + 1) for k in range(ult)] + ([passo(0, ult)] if ult > 1 else [])
+    return {"titulo": c["titulo"], "formato": f, "passos": passos, "itens": c["itens"], "faixas": c["faixas"], "frases": nao_fecha(spec, dados, c)}, []
+
+
+def m_meta(spec, dados):
+    fic = P.fichas()
+    for _, w in P.widgets(spec):
+        if w["tipo"] != "meta":
+            continue
+        ls, f = P.linhas_dict(dados["datasets"][w["dataset"]]), w.get("formato", "numero")
+        if len(ls) < 2 or not all(MES.match(str(x[w["x"]])) for x in ls):
+            continue
+        ls.sort(key=lambda x: str(x[w["x"]]))
+        y, m, xs = _y(w), w["meta"], [periodo(x[w["x"]]) for x in ls]
+        nomes = [(w.get("rotulos") or {}).get(c) or c.replace("_", " ").capitalize() for c in (y, m)]
+        real, meta = [x[y] for x in ls], [x[m] for x in ls]
+        desvio = [None if a is None or b is None else a - b for a, b in zip(real, meta)]
+        parte = [None if f == "percentual" or a is None or not b or b < 0 else a / b for a, b in zip(real, meta)]
+        ok, lado = [d for d in desvio if d is not None], lambda d: "acima" if d > 0 else "abaixo"
+        if not ok:
+            continue
+        k = max(i for i, d in enumerate(desvio) if d is not None)
+        frases = [f"Em {xs[k]}, {nomes[0].lower()}: {P.fmt(real[k], f)}; {nomes[1].lower()}: {P.fmt(meta[k], f)}. " + (f"Ficou {P.fmt_delta(abs(desvio[k]), f)} {lado(desvio[k])}." if desvio[k] else "Ficou igual.")]
+        frases.append(f"Ficou igual ou acima em {sum(d >= 0 for d in ok)} de {len(ok)} meses.")
+        acum = None
+        if fic.get(w.get("kpi"), {}).get("aditividade") == "aditivo" and len(ok) == len(ls):      # só o que se soma entre meses tem acumulado
+            acum = [[sum(v[:i + 1]) for i in range(len(v))] for v in (real, meta)]
+            d = acum[0][-1] - acum[1][-1]
+            frases.append(f"Somando de {xs[0]} a {xs[-1]}, " + (f"está {P.fmt(abs(d), f)} {lado(d)}." if d else "está igual."))
+        if len(ok) < len(ls):
+            frases.append(f"Falta um dos dois valores em {len(ls) - len(ok)} mês(es): esses meses ficam sem desvio.")
+        return {"titulo": w.get("titulo") or nomes[0], "nomes": nomes, "formato": f, "x": xs, "real": real, "meta": meta, "desvio": desvio, "parte": parte, "ultimo": k, "acumulado": acum, "somado": acum and [a - b for a, b in zip(*acum)], "frases": frases}, []
+    return None, ["um valor e a meta (ou o previsto) dele, mês a mês"]
+
+
+def m_safra(spec, dados):
+    for _, w in P.widgets(spec):
+        x, y = w.get("categoria") or w.get("x"), _y(w)
+        if w["tipo"] not in ("barra_h", "barra", "linha", "tendencia") or w.get("serie") or not y or "safra" not in str(x).lower() or w.get("formato") != "percentual":
+            continue
+        ls = sorted((l for l in P.linhas_dict(dados["datasets"][w["dataset"]]) if l[y] is not None and MES.match(str(l[x]))), key=lambda l: str(l[x]))
+        if len(ls) < 3:
+            continue
+        xs, v = [periodo(l[x]) for l in ls], [l[y] for l in ls]
+        a, b = max(range(len(v)), key=lambda k: v[k]), min(range(len(v)), key=lambda k: v[k])
+        frases = [f"A safra com a maior taxa é {xs[a]}, com {P.fmt(v[a], 'percentual')}; a menor é {xs[b]}, com {P.fmt(v[b], 'percentual')}.",
+                  "Safra recente teve menos tempo para pagar: compare safras de idade parecida."]
+        return {"titulo": w.get("titulo") or _rotulo(w, y), "nome": _rotulo(w, y), "x": xs, "y": v, "textos": [P.fmt(i, "percentual") for i in v],
+                "contra": [[P.fmt_delta(abs(i - j), "percentual") + (" a mais" if i > j else " a menos") if i != j else "igual" for i in v] for j in v], "frases": frases}, []
+    return None, ["uma taxa por safra (o mês de entrada), com três safras ou mais"]
+
+
+def m_corrida(spec, dados):
+    c = next((c for c in composicoes(spec, dados) if not c["faixas"] and len(c["x"]) >= 3 and len(c["itens"]) >= 3 and None not in c["somas"]), None)
+    if not c:
+        return None, ["um valor que se soma, por item (forma de pagamento, canal), completo em três meses ou mais"]
+    lider = [max(range(len(c["itens"])), key=lambda i: c["valores"][i][k]) for k in range(len(c["x"]))]
+    k, i = len(c["x"]) - 1, lider[-1]
+    frases = [f"Em {c['x'][k]}, quem lidera é “{c['itens'][i]}”, com {P.fmt(c['valores'][i][k], c['formato'])}" + (f", {P.fmt(c['partes'][i][k], 'percentual')} do total." if c["partes"][i][k] is not None else ".")]
+    trocas = sum(a != b for a, b in zip(lider, lider[1:]))
+    frases.append("A liderança não mudou no período." if not trocas else f"A liderança mudou {trocas} vez(es) no período.")
+    return {"composicao": c, "frases": frases}, []
+
+
 MODELOS = {      # nome: (função, título, prateleira, para quem, o que mostra, palavras do pedido)
     "executivo": (m_executivo, "Resumo executivo", "Executiva", "diretoria", "O número principal, a tendência e de onde veio a mudança do mês.",
-                  "resumo executiv diretor gestor presiden visao geral tendencia evolucao subindo caindo mes comparar meta indicador kpi"),
+                  "resumo executiv diretor gestor presiden visao geral tendencia evolucao subindo caindo indicador kpi"),
     "atraso": (m_atraso, "Inadimplência por atraso", "Seguros", "produto e cobrança", "Um filme mês a mês: quanto do saldo está em cada faixa de atraso.",
                "atraso inadimpl faixa aging vencid dias composicao envelhec cobranca pendencia seguro risco"),
     "fila": (m_fila, "Fila de prioridade", "Operacional", "quem age no dia a dia", "Por onde começar: os grupos em ordem de valor, com o quanto cada um pesa.",
              "fila prioridad operac onde comecar ranking produto quadro lista maior acao agir equipe time dia a dia pareto concentr"),
+    "variacao": (m_variacao, "De onde veio a variação", "Investigação", "quem precisa explicar o número", "Do total de um mês ao do outro: o que empurrou para cima e o que puxou para baixo.",
+                 "variacao variou mudou mudanca causa motivo porque explica investig cascata diferenca aumentou diminuiu"),
+    "meta": (m_meta, "Realizado e meta", "Financeira", "financeiro e gestão", "O que se esperava, o que aconteceu e o desvio de cada mês.",
+             "meta metas previst realizad recebid orcad orcament desvio atingi bateu planejad esperad"),
+    "safra": (m_safra, "Recuperação por safra", "Seguros", "produto e cobrança", "A taxa de cada mês de entrada. Clique numa safra para comparar com as outras.",
+              "safra coorte vintage retencao taxa entrada geracao"),
+    "corrida": (m_corrida, "Corrida do mês a mês", "Financeira", "quem acompanha canais", "Quem lidera em cada mês, com as posições trocando na tela.",
+                "corrida lidera lideranca canal canais forma pagamento boleto pix posicao disputa"),
 }
 PADRAO = "executivo"
 
@@ -261,6 +346,19 @@ def pagina(spec: dict, dados: dict) -> str:
 """
 
 
+EXEMPLO_META = P.EXEMPLO.parent / "recebimento"
+
+
+def dados_meta() -> dict:
+    """Previsto e recebido fictícios, sempre os mesmos."""
+    rnd, ls, prev = random.Random(20261231), [], 4_800_000.0
+    for m in range(1, 13):
+        prev *= 1 + rnd.uniform(-0.01, 0.03)
+        ls.append([f"2026-{m:02d}", round(prev * rnd.uniform(0.86, 1.09), 2), round(prev, 2)])
+    return {"gerado_em": "2026-12-31", "origem": "gerador fictício (galeria.py exemplo)", "ficticio": True,
+            "datasets": {"ds_recebimento": {"colunas": ["mes", "valor_recuperado", "valor_previsto"], "linhas": ls, "executado_em": "2026-12-31T21:00:00-03:00", "hash": P.hash_linhas(ls)}}}
+
+
 def gerar(pasta: pathlib.Path) -> pathlib.Path:
     spec, dados = P.ler(pasta)
     if dados is None:
@@ -284,7 +382,9 @@ def main(a=None) -> int:
         import testes_galeria
         return testes_galeria.rodar()
     if a[:1] == ["exemplo"]:
-        print(f"{gerar(P.EXEMPLO).relative_to(P.RAIZ)} gerado")
+        (EXEMPLO_META / "dados.json").write_text(json.dumps(dados_meta(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        for p in (P.EXEMPLO, EXEMPLO_META):
+            print(f"{gerar(p).relative_to(P.RAIZ).as_posix()} gerado")
         return 0
     if len(a) == 2 and a[0] == "gerar":
         print(f"{gerar(pathlib.Path(a[1]))} gerado")

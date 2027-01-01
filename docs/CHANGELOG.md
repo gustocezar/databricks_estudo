@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 31/12/2026
 
+### Galeria de relatórios: mais quatro modelos
+- **O que mudou:**
+  - entraram na galeria: de onde veio a variação, realizado e meta (serve para previsto × recebido), recuperação por safra e corrida do mês a mês; agora são sete;
+  - a vitrine separa o que combina com o pedido do que também cabe nos dados;
+  - o desvio somado só aparece quando a ficha diz que o indicador se soma entre meses; saldo fica sem ele;
+  - a entrada dos cartões não apaga mais o conteúdo: com a página em segundo plano, a animação parava e a tela ficava em branco;
+  - segundo exemplo fictício, `exemplos/recebimento/`, porque a carteira não tem meta.
+- **Por quê:** o dono viu os três primeiros e pediu mais.
+- **Onde:** `paineis_html/` (`galeria.py`, `galeria_web/`, `testes_galeria.py`, `exemplos/`) e `governanca/mutantes.py`.
+- **Conferência:** `galeria.py testar` 50/50; 30 de 30 mutantes pegos (13 novos); no navegador, computador e tela de celular, sem erro no console; bateria sem rede sem falha.
+- **Não verificado:** dado real; a sugestão numa conversa com um agente; o app React, que não tem estes modelos; Safari, Firefox e um celular de verdade. Sinistralidade, funil e alertas não foram feitos: a base não tem prêmio, sinistro nem etapas.
+- **Docs atualizadas:** README de `paineis_html`, quadro 09, ONDE_ESTA, situação · trilha, playbook e lições: nenhuma
+
 ### Painel HTML: galeria de modelos de relatório animados
 - **O que mudou:**
   - `galeria.py` monta, do mesmo `painel.yml` e `dados.json`, uma página com três modelos: resumo executivo, inadimplência por atraso (com filme mês a mês) e fila de prioridade; a pessoa escreve o que quer e o que mais combina vem primeiro;

@@ -63,6 +63,10 @@ modelo que mais combina vem primeiro, com a prévia feita com os dados dela. Tro
 |---|---|---|---|
 | Resumo executivo | Executiva | um cartão e uma linha com três períodos | indicadores, tendência e o que mudou no último mês |
 | Inadimplência por atraso | Seguros | um valor por faixa de atraso, em dias, em dois meses ou mais | filme mês a mês, peso de cada faixa e mapa de calor |
+| De onde veio a variação | Investigação | um valor que se soma, aberto por item, completo em dois meses ou mais | cascata de um mês ao outro, passo a passo, e a do período inteiro |
+| Realizado e meta | Financeira | um visual do tipo `meta`, mês a mês (serve para previsto × recebido) | o desvio de cada mês e, se o indicador for aditivo na ficha, o desvio somado |
+| Recuperação por safra | Seguros | uma taxa por safra, com três safras ou mais | clicar numa safra compara com as outras |
+| Corrida do mês a mês | Financeira | um valor por item que não é faixa de atraso, completo em três meses ou mais | quem lidera em cada mês |
 | Fila de prioridade | Operacional | uma tabela com um nome e um valor que se soma, em três linhas ou mais | a ordem por valor, com o acumulado, e o destaque ao clicar |
 
 - Modelo sem o dado de que precisa aparece apagado e diz o que falta.
@@ -73,7 +77,8 @@ modelo que mais combina vem primeiro, com a prévia feita com os dados dela. Tro
   conferido pelo sha256 a cada geração. Ele deixa cada arquivo com cerca de 1,2 MB.
 - As cores vêm de `docs/marca/marca.json`: são do projeto, não a marca de uma empresa.
 
-O exemplo está em [exemplos/carteira/galeria.html](exemplos/carteira/galeria.html). Para saber o que sugerir sem abrir a página:
+Há dois exemplos fictícios: [carteira](exemplos/carteira/galeria.html), com seis modelos, e
+[recebimento](exemplos/recebimento/galeria.html), com o da meta. Para saber o que sugerir sem abrir a página:
 
 ```bash
 python3 paineis_html/galeria.py sugerir paineis_html/exemplos/carteira "por onde a equipe deve começar?"

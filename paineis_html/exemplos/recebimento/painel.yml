@@ -1,0 +1,17 @@
+# Exemplo fictício para a galeria: um pedido com previsto e recebido. A tabela não existe; os números saem de `galeria.py exemplo`.
+titulo: Recebimento previsto e realizado
+descricao: Quanto se esperava receber e quanto entrou em cada mês.
+pedido: Quero comparar o previsto com o recebido em cada mês e ver o desvio.
+datasets:
+  ds_recebimento:
+    fonte: exemplo_ficticio.recebimento_mensal
+    sql: |
+      SELECT mes, valor_recuperado, valor_previsto
+      FROM exemplo_ficticio.recebimento_mensal
+      ORDER BY mes
+paginas:
+  - nome: Recebimento
+    widgets:
+      - {tipo: kpi, kpi: valor_recuperado, titulo: Recebido no último mês, dataset: ds_recebimento, coluna: valor_recuperado, agregacao: ultimo, comparacao: anterior, rotulo_comparacao: frente ao mês anterior, formato: moeda, largura: 4}
+      - {tipo: linha, titulo: Recebido por mês, dataset: ds_recebimento, x: mes, y: valor_recuperado, rotulos: {valor_recuperado: Recebido}, formato: moeda, largura: 8}
+      - {tipo: meta, kpi: valor_recuperado, titulo: Recebido e previsto, dataset: ds_recebimento, x: mes, y: valor_recuperado, meta: valor_previsto, rotulos: {valor_recuperado: Recebido, valor_previsto: Previsto}, formato: moeda, largura: 12}

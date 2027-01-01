@@ -799,7 +799,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Galeria de modelos animados (31/12)",
-   "falta": "com dado real; a sugestão feita por um agente (Copilot, Codex) numa conversa; os modelos no app React; Safari, Firefox e um celular de verdade; os outros modelos do plano (metas e desvios, previsto × recebido, safra, sinistralidade, funil, alertas, causas)",
+   "falta": "com dado real; a sugestão feita por um agente (Copilot, Codex) numa conversa; os modelos no app React; Safari, Firefox e um celular de verdade; os outros modelos do plano (sinistralidade, funil por etapa, alertas), que pedem dado que a base não tem",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
