@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### O Copilot pode ler nomes e fórmulas no teste externo
+- **O que mudou:** a D-109 registra que o Copilot pode ler nomes de tabelas, de colunas e fórmulas no ambiente do teste externo; o teste segue com ele.
+- **Por quê:** resposta do dono em 01/01, à pergunta 3 da parte 0 do roteiro.
+- **Onde:** `specs/harness/DECISOES.md`.
+- **Conferência:** testes sem rede, documentação e varredura antes do envio.
+- **Não verificado:** se ele pode ver totais e faixas de valores (até lá, as consultas rodam num terminal separado); hooks e rastro em arquivo (D-102).
+- **Docs atualizadas:** decisões do harness · trilha, playbook e lições: nenhuma
+
 ### Teste externo com e sem hooks e rastro
 - **O que mudou:** a parte 2 do roteiro traz os dois modos, o comando para desligar e religar os hooks na cópia do teste, e os cuidados que valem sempre.
 - **Por quê:** o dono ainda não sabe se hooks e rastro são permitidos (D-102, aberta) e pediu a opção com e sem.
