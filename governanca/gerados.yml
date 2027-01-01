@@ -70,10 +70,11 @@ gerados:
   gerador: '`labs.py` (repositórios ativos da databrickslabs; lista da org em `repos_labs.json`)'
   padroes:
   - referencias/databricks_solutions/labs.json
-- arquivos: '`docs/fluxo_macro.svg` (o fluxo animado do README)'
+- arquivos: '`docs/fluxo_macro.svg` e `docs/fluxo_agentico.svg` (os fluxos animados do README)'
   gerador: '`docs/gerar_fluxo.py` (cores de `docs/marca/marca.json`)'
   padroes:
   - docs/fluxo_macro.svg
+  - docs/fluxo_agentico.svg
 - arquivos: '`docs/INVENTARIO.md`'
   gerador: '`docs/gerar_inventario.py`'
   padroes:

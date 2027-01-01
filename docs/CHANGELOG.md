@@ -18,6 +18,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### Fluxo agêntico no README e na apresentação
+- **O que mudou:**
+  - segundo desenho animado no README: pedido, skill, agente, próximo passo, execução, prova e portão, com os módulos embaixo; `docs/gerar_fluxo.py` gera os dois;
+  - tabela das 5 skills (o que faz, melhor momento, o que esperar e o que abre o passo seguinte) e de onde entram engenharia de dados, análise, engenharia de IA e FDE;
+  - as 10 etapas e os portões G0 a G11 em `docs/12_FLUXOS.md`;
+  - quatro slides na apresentação única (7 a 10), agora com 56, e o índice refeito.
+- **Por quê:** pedido do dono em 01/01, para apresentar aos times técnicos.
+- **Onde:** `README.md`, `docs/gerar_fluxo.py`, `docs/fluxo_agentico.svg`, `docs/12_FLUXOS.md`, `docs/apresentacoes/projeto_inteiro/`.
+- **Conferência:** etapas e portões tirados do SPEC (§ 6 e 7), da skill e do modelo de tarefas; os slides vistos numa prévia local, sem texto cortado; o CI confere os dois desenhos.
+- **Não verificado:** os slides na tela do Claude; a divisão de portões por perfil é sugestão, não regra do SPEC; o Copilot seguindo o fluxo do começo ao fim.
+- **Docs atualizadas:** README · fluxos 12 · manual 08 · ONDE_ESTA · README das apresentações · trilha, playbook e lições: nenhuma
+
 ### Apresentação única: o que o framework entrega
 - **O que mudou:** quatro slides novos logo depois do índice: as oito entregas com o estado de cada uma, a entrega que sai de cada passo do fluxo, os módulos por trás de cada entrega e por onde começar (base, relatório ou pedido). O índice passou a nove cartões, e a apresentação, a 52 slides.
 - **Por quê:** pedido do dono em 01/01; nenhum slide respondia o que se recebe no final.

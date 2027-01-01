@@ -22,6 +22,7 @@ falta está no [quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
 | Nesta página | Documentos principais | Apresentações e exemplos |
 |---|---|---|
 | [Como funciona](#como-funciona) | [Mapa da documentação](docs/README.md) | **[O projeto inteiro](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF)**, com índice central ([cópia](docs/apresentacoes/projeto_inteiro/)) |
+| [Como os agentes trabalham](#como-os-agentes-trabalham) | [Etapas e portões](docs/12_FLUXOS.md#as-etapas-e-os-portões) | [Fluxo agêntico, nos slides](https://claude.ai/artifact/R2vf3ZYk2raNnK5qFwesaF#slide-7) |
 | [O que você quer fazer?](#o-que-você-quer-fazer) | [Onde está cada resposta](docs/ONDE_ESTA.md) | [Do dado bruto à decisão](https://claude.ai/artifact/42ETRwthehBBTmNjmju1X1), sem código ([cópia](docs/apresentacoes/do_dado_bruto_a_decisao/)) |
 | [Comece em 3 passos](#comece-em-3-passos) | [Playbook](docs/02_PLAYBOOK.md) | [Módulos, conexões e comandos](https://claude.ai/artifact/YbMS6bAyi4kxh2DJzjhGgo) ([cópia](docs/apresentacoes/modulos_conexoes_e_comandos/)) |
 | [O que protege você](#o-que-protege-você) | [Manual do cliente](docs/08_MANUAL_DO_CLIENTE.md) | [Apresentações por público](docs/08_MANUAL_DO_CLIENTE.md) |
@@ -81,6 +82,29 @@ flowchart TD
 
 A ontologia já serve os painéis, a Genie e a conferência diária. Ao mudar o Power BI, indicador novo sem ficha pede justificativa. Na migração, por enquanto, ela só avisa
 quando já existe um indicador de mesmo nome. O caminho do dado e os 7 passos para uma base nova têm desenho próprio em [Fluxos](docs/12_FLUXOS.md).
+
+## Como os agentes trabalham
+
+![Fluxo agêntico animado: você pede; a skill dá o passo a passo; o agente lê qual é o próximo passo, executa uma tarefa de um módulo e roda a prova; se falhou, corrige; no portão, você decide; com o sim, segue até a entrega](docs/fluxo_agentico.svg)
+
+O agente não escolhe o que fazer nem declara que deu certo: ele lê **um só próximo passo**, e um comando diz se passou. No **portão**, só você responde.
+
+| Skill | O que faz | Melhor momento | O que esperar | Para passar adiante |
+|---|---|---|---|---|
+| `/aplicar-base-bruta` | organiza uma base, do diagnóstico à operação | a base não tem modelo, regra ou dono | diagnóstico, camadas, regras e painéis, com provas | responder ao [portão da vez](docs/12_FLUXOS.md#as-etapas-e-os-portões), de G0 a G11 |
+| `/migrar-powerbi` | refaz o relatório em HTML, React ou AI/BI | o relatório vai sair do Power BI, ou você quer comparar | relatório refeito, origem do dado e pendências | parecer `HOMOLOGADO` e o seu sim para publicar |
+| `/mudar-powerbi` | cria, altera ou renomeia um indicador por código | o relatório continua no Power BI | proposta, o que mais mudou e volta atrás | regressão não reprovada e o seu sim para aplicar |
+| `/painel-html` | cria painel e apresentação a partir de um pedido | o indicador existe e falta a tela | painel com números conferidos | o sim para consultar e a conferência sem erro |
+| `/fechar-entrega` | registra, testa e resume | no fim de toda mudança | histórico, testes e resumo com provas | testes passando e o seu sim para enviar |
+
+**Onde cada pessoa entra** (divisão sugerida; quem decide em cada portão é sempre o dono da base):
+
+| Perfil | Começa por | O que ganha | Portões em que ajuda |
+|---|---|---|---|
+| Engenharia de dados | `/aplicar-base-bruta` | carga, barreira e manual prontos para adaptar | G1, G2, G5, G6, G8, G9, G10 |
+| Análise de dados | `/painel-html` e `/mudar-powerbi` | indicador com uma conta só e painel conferido | G3 e G4 |
+| Engenharia de IA | Genie, ontologia e as skills | respostas medidas com gabarito e agentes com trava | G7 |
+| FDE, o engenheiro que implanta junto do cliente | diagnóstico, e depois a skill do caso | roteiro repetível e o ganho medido | G0 e G11 |
 
 ## O que você quer fazer?
 

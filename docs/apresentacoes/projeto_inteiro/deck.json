@@ -20,6 +20,10 @@
   "entregas_fluxo",
   "entregas_modulos",
   "entregas_caminhos",
+  "agente_fluxo",
+  "agente_skills",
+  "agente_portoes",
+  "agente_perfis",
   "capa",
   "problema",
   "ideia",
@@ -95,6 +99,10 @@
   "s7": {
    "description": "O que o framework entrega, como entrega e por onde começar",
    "start": "entregas"
+  },
+  "s8": {
+   "description": "Como os agentes trabalham: skills, portões e perfis",
+   "start": "agente_fluxo"
   }
  },
  "faces": {

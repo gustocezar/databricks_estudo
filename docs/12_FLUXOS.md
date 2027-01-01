@@ -1,7 +1,29 @@
 # 12 · Fluxos
 
-Os dois desenhos de detalhe. O fluxo geral, do pedido à entrega, está animado no alto do [README](../README.md)
+As etapas e os portões, e os dois desenhos de detalhe. O fluxo geral, do pedido à entrega, está animado no alto do [README](../README.md)
 (`docs/fluxo_macro.svg`, feito por `gerar_fluxo.py`) e, parado e com mais detalhe, em [Como funciona](../README.md#como-funciona).
+
+## As etapas e os portões
+
+O caminho de uma base, pela skill `/aplicar-base-bruta`. `G` é portão: só o dono responde. Entre um e outro, o agente faz uma tarefa por vez,
+cada uma com a sua prova. O desenho animado está em [Como os agentes trabalham](../README.md#como-os-agentes-trabalham).
+
+| Etapa | O que se espera | Para seguir |
+|---|---|---|
+| E0 · Acesso | bases, desenho e destino definidos | G0 bases · G1 destino · G2 trilha de qualidade |
+| E1 · Ficha | grão, chave e dúvidas respondidas | G3 ficha aceita · G11 módulos escolhidos |
+| E2 · Mapeamento | cada conceito ligado a uma coluna | G4 regras de erro e de aviso aceitas |
+| E3 · Medalhão | bronze, silver e gold que batem entre si | G5 criar objetos · G6 rodar o job |
+| E4 · Qualidade | nota, quarentena e plano de ação | G6 rodar · G8 se usar o app |
+| E5 · Significado | tudo descrito, indicador com dono | conferência sem falha |
+| E6 · Consumo | Genie e painéis conferidos | G7 abrir a Genie · G6 implantar |
+| E7 · Operação | custo com dono e chaves testadas todo dia | G10 tags · G9 ligar agendas, depois da E8 |
+| E8 · Sustentação | prazo, alerta e manual por tarefa | G5 e G6 implantar o painel e o alerta |
+| E9 · Antes × depois | ganho medido, com a fonte | conferência sem falha |
+
+**De quem é a vez:** `python3 governanca/fabrica.py status --pasta specs/<apelido>` responde `SEGUIR` (o agente), `ESPERA_DONO` (você),
+`BLOQUEADO` (falta prova) ou `PRONTO`. O critério completo de cada etapa está no [SPEC](../specs/aplicar-base-bruta/SPEC.md), § 6 e 7.
+Num relatório do Power BI, quem responde é `migrar.py proximo`.
 
 ## O caminho do dado
 
