@@ -3,7 +3,7 @@
 # - verificacoes: roda em todo push e pull request, sem segredo e sem tocar no Databricks. Faz a varredura de
 #   segredos e e-mails (L70), compila os scripts Python, lê os YAML, testa o catálogo de regras (P41) e confere os
 #   links relativos da documentação.
-# - bundles: valida todos os bundles do repositório e roda os 36 cenários BDD das regras de negócio contra o workspace.
+# - bundles: valida todos os bundles do repositório e roda os 42 cenários BDD das regras de negócio contra o workspace.
 #   Só roda quando os segredos DATABRICKS_HOST e DATABRICKS_TOKEN existem (Settings > Secrets and variables > Actions).
 # - deploy: manual (workflow_dispatch), um bundle por vez, no ambiente "dev" do GitHub. Configure revisores nesse
 #   ambiente para exigir aprovação. Agendas e alertas continuam como as variáveis de cada bundle mandam.

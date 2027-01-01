@@ -164,7 +164,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** sempre. É pré-requisito para CI/CD (`databricks-dab-examples`).
 - **Prova:** nenhum token nos arquivos enviados; o GitHub tem os mesmos arquivos que o commit local. Desde 24/11, o
   CI (`.github/workflows/ci.yml`) repete a varredura, compila os scripts, lê os YAML e confere os links em todo push;
-  com os segredos do Databricks, valida todos os bundles do repositório e roda os 36 cenários BDD. Desde 18/12,
+  com os segredos do Databricks, valida todos os bundles do repositório e roda os 42 cenários BDD. Desde 18/12,
   `governanca/workflows.py checar` barra action sem commit fixo, segredo fora do passo que o usa, bundle fora da lista do
   deploy e token em qualquer arquivo do Git.
   **Não verificado:** no CI, a validação dos bundles e os cenários BDD, que só rodam com os segredos do Databricks no GitHub (C06). A varredura, a compilação, os YAML, os testes sem rede e os links rodam em todo push.
@@ -480,15 +480,15 @@ Os outros documentos complementam este:
   [Gherkin](https://cucumber.io/docs/gherkin/reference/) (Cucumber).
 - **Como aplicamos:**
   - Schema `pos_venda.regras`, com 5 funções: faixa de atraso, multa, juros, total pendente e CPF válido.
-  - 36 cenários em português e uma paridade linha a linha contra os dados gravados.
+  - 42 cenários em português (36 até 09/12) e uma paridade linha a linha contra os dados gravados.
   - O portão `05_portao_regras` roda os cenários antes da carga.
   - A silver, a barreira, a gold, a Genie e o DQX Studio usam as mesmas funções.
 - **Por quê:**
   - Escrever o cenário obriga a decidir o que o SQL deixava implícito: a parcela que vence hoje já paga multa?
   - A paridade prova que a função calcula igual antes de substituir o SQL antigo.
 - **Reaplique quando:** a regra de cálculo tem impacto financeiro ou regulatório, ou aparece em mais de um lugar.
-- **Prova:** 36/36 cenários e paridade 100% (29,9 milhões de linhas da gold, 0 divergência).
-  **Não verificado:** no CI, os 36 cenários só rodam com os segredos do Databricks (C06); no workspace, rodam todo dia no portão da carga.
+- **Prova:** 42/42 cenários (36/36 até 09/12) e paridade 100% (29,9 milhões de linhas da gold, 0 divergência).
+  **Não verificado:** no CI, os 42 cenários só rodam com os segredos do Databricks (C06); no workspace, rodam todo dia no portão da carga.
 
 ---
 

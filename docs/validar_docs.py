@@ -58,6 +58,34 @@ def afirmacoes_de_regras(texto, real):
     return erradas
 
 
+# as frases que dizem quantos cenários BDD existem hoje; o resultado de um dia ("36/36", nas trilhas e no CHANGELOG) fica como foi
+FRASES_CENARIOS = r"(?:roda os|Portão:|[oe]s) (\d+) cenários|── (\d+) cenários BDD|^  - (\d+) cenários em português|behave +# (\d+) cenários"
+DOCS_CENARIOS = (".github/workflows/ci.yml", "carga_diaria/README.md", "regras/README.md", "docs/04_FRAMEWORK.md", "docs/05_SKILLS_E_GANHOS.md",
+                 "docs/09_TESTADO_E_PENDENTE.md", "docs/12_FLUXOS.md")
+
+
+def contagem_cenarios(textos):
+    """Cenários dos .feature como o behave conta: cada linha de exemplo de um esquema é um cenário."""
+    total = 0
+    for texto in textos:
+        linhas_de_exemplo = -1          # -1: fora de uma tabela de exemplos
+        for linha in map(str.strip, texto.splitlines()):
+            if linha.startswith("Cenário:"):
+                total += 1
+            if linha.startswith("Exemplos:"):
+                linhas_de_exemplo = 0
+            elif linha.startswith("|") and linhas_de_exemplo >= 0:
+                linhas_de_exemplo += 1
+                total += linhas_de_exemplo > 1          # a primeira linha é o cabeçalho
+            elif linha and not linha.startswith("#"):
+                linhas_de_exemplo = -1
+    return total
+
+
+def afirmacoes_de_cenarios(texto, real):
+    return [m.group(0).strip() for m in re.finditer(FRASES_CENARIOS, texto, re.M) if int(next(g for g in m.groups() if g)) != real]
+
+
 def mds():
     for p in RAIZ.rglob("*.md"):
         if not any(x in p.parts for x in FORA) and not local(p):
@@ -147,6 +175,16 @@ def main():
     check("tamanho do catálogo de regras afirmado = catalogo_regras.yml (N77)", not regras_erradas and frases > 0,
           "; ".join(regras_erradas[:4]) if regras_erradas else
           f"{frases} frases; {real['total']} regras, {real['erros']} erros, {real['avisos']} avisos")
+
+    cenarios = contagem_cenarios(p.read_text(encoding="utf-8") for p in (RAIZ / "regras" / "features").glob("*.feature"))
+    exemplo = "Cenário: um\n  Dado x\nEsquema do Cenário: dois\n  Exemplos:\n  | a |\n  | 1 |\n  | 2 |\n"
+    check("o detector de cenários conta os exemplos, acha a frase errada e aceita a certa",
+          contagem_cenarios([exemplo]) == 3 and afirmacoes_de_cenarios("roda os 2 cenários", 3) and not afirmacoes_de_cenarios("roda os 3 cenários", 3))
+    textos = {d: (RAIZ / d).read_text(encoding="utf-8") for d in DOCS_CENARIOS}
+    errados = [f"{d}: {e}" for d, t in textos.items() for e in afirmacoes_de_cenarios(t, cenarios)]
+    mudos = [d for d, t in textos.items() if not re.search(FRASES_CENARIOS, t, re.M)]
+    check("cenários BDD afirmados = regras/features", not errados and not mudos,
+          "; ".join(errados + [f"{d}: nenhuma frase reconhecida" for d in mudos]) or f"{cenarios} cenários em {len(textos)} documentos")
 
     # referências P## e L## citadas existem
     ruins = []

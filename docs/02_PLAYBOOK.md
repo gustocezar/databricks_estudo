@@ -456,7 +456,7 @@ Ordem para recriar tudo do zero num workspace (perfil `dbx-workshop`). Cada pass
 | 15 | Avaliação independente (opcional) | `governanca/genie/avaliacao_boas_praticas/extrair.py` e `rodar.py` | relatórios + triagem |
 | 16 | Agendar o Studio (nasce pausado) | `cd dqx_studio/regras && python3 registro_studio.py agendar` | 12 tabelas agendadas para 06:30, pausadas |
 | 17 | Ligar as agendas (quando decidir) | `databricks bundle deploy -t dev` sem `--var` na carga, na sustentação e na conformidade (valem as escolhas do target `dev`, L106) e `python3 registro_studio.py ligar` | jobs e alerta UNPAUSED e 12 agendamentos ativos |
-| 18 | Regras de negócio (BDD) | `cd regras && .venv/bin/python funcoes.py && .venv/bin/behave && .venv/bin/python paridade.py` (antes do passo 3 numa reconstrução: o job depende das funções) | 5 funções, 36/36 cenários, paridade 100% |
+| 18 | Regras de negócio (BDD) | `cd regras && .venv/bin/python funcoes.py && .venv/bin/behave && .venv/bin/python paridade.py` (antes do passo 3 numa reconstrução: o job depende das funções) | 5 funções, 42/42 cenários, paridade 100% |
 | 19 | Prontidão com histórico (opcional) | `cd governanca/ontologia_readiness && python3 implantar_app.py && python3 avaliar.py rodar base` | `history_ready`, nota gravada |
 | 20 | Sustentação | `python3 sustentacao/gerar_sustentacao.py testar && python3 sustentacao/gerar_sustentacao.py aplicar && python3 sustentacao/gerar_sustentacao.py conferir`; depois `cd sustentacao && databricks bundle deploy -t dev --var="alerta_status=PAUSED"` (sem `--var`, o target liga o alerta) | conferência ok; painel publicado; alerta pausado |
 

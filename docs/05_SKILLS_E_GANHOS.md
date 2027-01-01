@@ -74,7 +74,7 @@ foi feita em 24/11 a partir do conteúdo de cada fase.
 |---|---|---|---|---|
 | `databricks-core` | 0, 21 | P01, P02, P03 | perfil `dbx-workshop`, [AGENTS.md](../AGENTS.md) | um perfil para tudo; nenhum segredo no repositório público, com varredura antes de cada push |
 | `databricks-pipelines` | 2, 3, 4 | P05, P06, P07, P09 | [`medalhao/`](../medalhao/README.md) | 1,72 mi eventos na bronze; Auto CDC monta a história; a barreira separou 6.712 eventos com erro, cada um com o motivo |
-| `databricks-jobs` | 3, 16, 19 | P02, P11, P20 | [`carga_diaria/`](../carga_diaria/README.md) | o portão roda os 36 cenários antes da carga; se um falha, a carga não roda; o Studio avalia 12 tabelas depois da carga |
+| `databricks-jobs` | 3, 16, 19 | P02, P11, P20 | [`carga_diaria/`](../carga_diaria/README.md) | o portão roda os 42 cenários antes da carga; se um falha, a carga não roda; o Studio avalia 12 tabelas depois da carga |
 | `databricks-serverless` | 3, 5, 16 | P01, P02 | `carga_diaria/databricks.yml`, `dqx_studio/` | jobs e tarefas do Studio sem cluster para administrar no Free Edition |
 | `databricks-dabs` | 2, 3, 6, 11, 20 | P02, P12, P22 | 4 bundles: `medalhao`, `carga_diaria`, `paineis_financeiros`, `dqx_studio/painel` | implantação repetível; o painel mantém o mesmo link a cada deploy |
 | `databricks-unity-catalog` | 8, 14, 15, 17, 22, 23, 24, 29 | P13 a P17, P30, P35, P37, P42 | [`governanca/`](../governanca/README.md), [`finops/`](../finops/README.md), [`conformidade/`](../conformidade/README.md) | 1.977 de 1.977 colunas principais e 682 de 682 legadas descritas; `dado_pessoal` em 380 + 152 colunas; 28 regras de conformidade; US$ 1.229 com dono atribuído |

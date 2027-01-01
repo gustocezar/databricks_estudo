@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/01/2027
 
+### O loop noturno roda todos os testes do CI, e a contagem de cenários fica certa
+- **O que mudou:** o `checar` do loop lia o `ci.yml` com uma expressão própria e pulava 4 testes: `estudio.py testar`, `descricoes_views.py testar`, `eval_vigencia.py avaliar` e `regressao_ensaios.py rodar`. Agora usa a mesma lista do `testes_sem_rede.py`, 73 comandos. Os textos que falam de hoje dizem 42 cenários BDD; os resultados com data ficam como foram. O `validar_docs.py` conta os cenários dos `.feature` e reprova a frase errada em 7 documentos.
+- **Por quê:** a revisão independente de 01/01 sobre o commit `d05940c` achou os dois; o loop envia direto ao `main`, e um teste pulado só apareceria depois do envio.
+- **Onde:** `noturno/noturno.py`, `governanca/testes_sem_rede.py`, `governanca/mutantes.py`, `docs/validar_docs.py` e os documentos com a contagem.
+- **Conferência:** o teste novo falhou com o código antigo, apontando os 4, e passou com o novo; 5 de 5 mutantes do loop pegos; 42 cenários contados nos `.feature`; bateria sem rede completa.
+- **Não verificado:** uma noite do loop com a lista nova; os cenários não foram rodados hoje contra o Databricks. Dos outros achados, o aviso de evidência antiga na maturidade fica para depois do teste externo, e os links das apresentações são intencionais.
+- **Docs atualizadas:** framework, playbook, fluxos, sustentação, skills, quadro e situação · lições: nenhuma
+
 ### v1.20.0: a migração do Power BI que se parece com o original
 - **O que mudou:** versão nova, que reúne o que entrou desde a v1.19.1; a página do repositório no GitHub ganha descrição e tópicos.
 - **Por quê:** pedido do dono; o teste externo passa a ter uma versão exata para citar.

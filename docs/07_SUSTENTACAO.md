@@ -146,7 +146,7 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
   negócio mudou? Ou foi o timeout da Statement Execution API (L58)?
 - **Ação:** corrigir a função (`regras/funcoes.py`) ou o cenário (`regras/features/`). Depois, rodar os cenários e a
   paridade localmente ([regras/README.md](../regras/README.md)) e rodar o job de novo.
-- **Como confirmar:** o portão volta a `SUCCEEDED` com 36/36 cenários, e a carga do dia termina.
+- **Como confirmar:** o portão volta a `SUCCEEDED` com 42/42 cenários, e a carga do dia termina.
 
 ### 5.2 Cota esgotada (L01)
 - **Sintoma:** "free daily limit" ou "The request could not be processed by the warehouse"; o warehouse fica

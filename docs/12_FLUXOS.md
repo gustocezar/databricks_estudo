@@ -36,7 +36,7 @@ flowchart TD
 
     subgraph carga ["Carga diária · 05:00"]
         direction TB
-        PR{{"Portão: 36 cenários<br/>de regra de negócio<br/>se um falha, nada roda"}}
+        PR{{"Portão: 42 cenários<br/>de regra de negócio<br/>se um falha, nada roda"}}
         B["Bronze<br/>eventos como chegaram"]
         BA{{"Barreira de qualidade"}}
         QT["Quarentena<br/>a linha com erro e o motivo"]

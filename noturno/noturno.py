@@ -1119,10 +1119,10 @@ def testar_preflight():
     casos.append(("job da carga ilegível: só sem warehouse", not ok and sem_wh and CARGA_DESCONHECIDA in m))
     ok, sem_wh, cod, m = cenario(runs="falha", sujo=" M x.py")
     casos.append(("desconhecido mais clone sujo: bloqueia tudo", not ok and not sem_wh))
-    exemplo = ("      - run: python a.py testar\n          python a.py testar\n          python3 b/c.py validar\n"
-               "          python d.py aplicar\n          python e.py testar --rede\n")
-    casos.append(("testes do CI: lê run e bloco, sem repetir, e ignora aplicar e testes com argumento",
-                  testes_do_ci(exemplo) == [("a.py", "testar"), ("b/c.py", "validar")]))
+    exemplo = ("      - run: python a.py testar\n          python a.py testar\n          python b/c.py validar\n"
+               "          python e.py testar   # comentário\n          python f.py avaliar\n          python docs/validar_docs.py\n")
+    casos.append(("testes do CI: lê run e bloco, sem repetir, com comentário no fim e com qualquer verbo; a documentação já roda à parte",
+                  testes_do_ci(exemplo) == [("a.py", "testar"), ("b/c.py", "validar"), ("e.py", "testar"), ("f.py", "avaliar")]))
     reais = testes_do_ci()
     casos.append(("testes do CI reais: o checar roda o modulos.py testar e o catálogo de regras",
                   ("governanca/modulos.py", "testar") in reais and ("regras/catalogo/gerar_catalogo.py", "validar") in reais))
@@ -1141,19 +1141,14 @@ def testar_preflight():
     return 1 if falhas else 0
 
 
-TESTE_CI = re.compile(r"^\s*(?:run:\s*)?python3? ([\w./-]+\.py) (testar|validar|checar)\s*$")
+VALIDAR_DOCS = ("docs/validar_docs.py",)          # o checar já roda num passo próprio
 
 
 def testes_do_ci(texto=None):
-    """Os testes sem rede do CI (script e ação), na ordem do ci.yml e sem repetir."""
-    if texto is None:
-        texto = (RAIZ / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    vistos = []
-    for linha in texto.splitlines():
-        m = TESTE_CI.match(linha)
-        if m and m.groups() not in vistos:
-            vistos.append(m.groups())
-    return vistos
+    """Os comandos sem rede do CI, na ordem do ci.yml e sem repetir. A leitura é a do `testes_sem_rede.py`: com duas
+    leituras, o checar pulava 4 testes sem avisar (01/01/2027)."""
+    import testes_sem_rede  # governanca/ já está no sys.path
+    return testes_sem_rede.comandos(texto, fora={VALIDAR_DOCS})
 
 
 def um_passo(pedido):
@@ -1167,7 +1162,7 @@ def um_passo(pedido):
 def rodar_testes(testes):
     """Os testes sem rede em poucas filas, com o resultado na ordem do CI. Os mutantes rodam sozinhos, depois: eles já
     usam várias filas e copiam a árvore de trabalho, que outro teste poderia estar usando."""
-    pedidos = [(f"{s} {a}", [sys.executable, s, a], True, None) for s, a in testes]
+    pedidos = [(" ".join(c), [sys.executable, *c], True, None) for c in testes]
     sozinhos = [p for p in pedidos if "mutantes.py" in p[0]]
     juntos = [p for p in pedidos if p not in sozinhos]
     feitos = {r[0]: r for r in em_filas(um_passo, juntos) + em_filas(um_passo, sozinhos, 1)}
@@ -1189,6 +1184,9 @@ def testar_filas():
     casos.append(("todo teste pedido sai uma vez, na ordem do CI", [r[0] for r in saida] == [f"{s} {a}" for s, a in testes]))
     casos.append(("só o teste que quebrou sai como falha, com a mensagem",
                   [r[1] for r in saida] == [True, False, True] and "quebrou" in saida[1][2]))
+    import testes_sem_rede          # governanca/ já está no sys.path
+    faltam = {*testes_sem_rede.comandos(), *testes_sem_rede.FORA} - {*testes_do_ci(), VALIDAR_DOCS}
+    casos.append((f"testes do CI reais: nenhum fica de fora do checar{': ' + str(sorted(faltam)) if faltam else ''}", not faltam))
     for n, ok in casos:
         print(f"{'ok   ' if ok else 'FALHA'} {n}")
     return 0 if all(ok for _, ok in casos) else 1

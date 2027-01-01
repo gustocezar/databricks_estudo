@@ -4,7 +4,7 @@ Simula um sistema de origem que, **todo dia**, envia eventos de pagamentos pende
 eventos até o star schema. Dados 100% sintéticos.
 
 ```
-                   [0] portão das regras ── 36 cenários BDD contra pos_venda.regras.*; se falhar, nada roda
+                   [0] portão das regras ── 42 cenários BDD contra pos_venda.regras.*; se falhar, nada roda
                                                          │
 fonte.apolices ──► [1] gerar eventos ──► bronze.pagamentos_pendentes_eventos   (append-only)
  (cadastro)            (notebook)                       │

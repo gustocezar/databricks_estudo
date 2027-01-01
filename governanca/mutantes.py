@@ -1121,6 +1121,9 @@ PORTOES = {
          "a página de um endereço fica com o conteúdo de outro"),
         ("mutantes-esquecidos", "em_filas(um_passo, juntos) + em_filas(um_passo, sozinhos, 1)}", "em_filas(um_passo, juntos)}",
          "o checar deixa de rodar os mutantes"),
+        ("teste-do-ci-pulado", "return testes_sem_rede.comandos(texto, fora={VALIDAR_DOCS})",
+         "return [c for c in testes_sem_rede.comandos(texto, fora={VALIDAR_DOCS}) if c[1] in ('testar', 'validar', 'checar')]",
+         "o loop envia ao main sem rodar todo teste do CI"),
     ]),
     "brief": ("noturno/brief.py", [
         ("bloco-aberto", "return resto.split(FECHA, 1)[0] if FECHA in resto else None", "return resto.split(FECHA, 1)[0]",

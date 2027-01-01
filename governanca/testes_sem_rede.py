@@ -18,11 +18,11 @@ FORA = {("governanca/mutantes.py", "checar")}
 LINHA = re.compile(r"^\s*(?:-?\s*run:\s*)?python ([\w./-]+\.py)([^#\n]*)", re.M)
 
 
-def comandos(texto: str | None = None) -> list[tuple[str, ...]]:
-    """Os `python <script> <opções>` do ci.yml, na ordem e sem repetir."""
+def comandos(texto: str | None = None, fora=FORA) -> list[tuple[str, ...]]:
+    """Os `python <script> <opções>` do ci.yml, na ordem e sem repetir, menos os de `fora`. O checar do loop noturno usa esta mesma lista."""
     texto = (RAIZ / ".github/workflows/ci.yml").read_text(encoding="utf-8") if texto is None else texto
     achados = dict.fromkeys((a, *resto.split()) for a, resto in LINHA.findall(texto))
-    return [c for c in achados if c not in FORA]
+    return [c for c in achados if c not in fora]
 
 
 def rodar(c: tuple[str, ...]) -> tuple[tuple[str, ...], int, str]:
